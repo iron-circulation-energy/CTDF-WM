@@ -9,17 +9,19 @@ This source snapshot accompanies the manuscript **Cross-regional iron circulatio
 - Optional GPU support requires a compatible MATLAB GPU environment. CPU execution is supported.
 - Network access for historical weather acquisition; API availability and quotas affect downloads.
 
-## Missing design-selection artifact
+## Recovered design configuration
 
-`config/params_paper.m` reads `config/design_point.mat`. Without it, `p.design.ready` is false and the paper preflight rejects the configuration. The source ZIP does not include this file or the scan/selection records supporting it. The shared tests include paper-protocol checks, so the synthetic smoke entry point is also affected.
+`config/params_paper.m` reads `config/design_point.mat`. The original source ZIP omitted this file. It is now included, recovered by copying the complete `p.design` structure from the supplied run's `config.mat`. Ten separately supplied configurations contain exactly the same design structure. See [the recovery record](config/DESIGN_POINT.md) for values, hashes and limitations.
 
-The supplied manuscript describes 3,825 MW charging power and 1.75 million tonnes of circulating mass. The unspecialized configuration defaults to 2.0 million tonnes. These are not interchangeable reproduction settings.
+The recovered design selects power multiplier 0.75, 1.75 million tonnes of circulating mass and kappa 1.04. The three stations each have 1,275 MW charging power, totaling 3,825 MW. The saved selection rule and scan timestamps are preserved. The fallback configuration without the artifact defaults to 2.0 million tonnes; removing the file is not an equivalent reproduction setup.
 
-To complete the paper release, restore the author-generated `design_point.mat`, together with the scan tables, validation-year episode records, selection rule and source revision that produced it. Alternatively, reproduce the original validation-only scan and selection procedure from its complete candidate grid and prepared weather inputs. Do not create an artifact simply by copying reported final numbers.
+This recovery restores the selected parameter structure, not the original selection experiment. The original standalone MAT file, candidate scan tables and validation-year episode records were not supplied. The recovered file does not contain the original candidate table `T`. Those materials are still needed to independently verify why this design was selected or to reproduce the selection procedure.
 
-`designScan(pMults, cMasses, merge)` evaluates candidates and writes an initial minimum-cost selection. `designSelect(stamps, 1)` then applies the paired one-standard-error rule and selects the lowest unserved load among statistically tied designs. Its input stamps refer to scan directories under `results/designScan/`. The default `designScan()` grid omits the reported 1.75 Mt candidate and is not documented as the full manuscript scan grid. The original grid and any boundary expansions must be recovered before claiming paper reproduction.
+`designScan(pMults, cMasses, merge)` evaluates candidates and writes an initial minimum-cost selection. `designSelect(stamps, 1)` then applies the paired one-standard-error rule and selects the lowest unserved load among statistically tied designs. Its input stamps refer to scan directories under `results/designScan/`. The default `designScan()` grid omits the reported 1.75 Mt candidate and is not documented as the full manuscript scan grid. The original grid and any boundary expansions must be recovered before claiming reproduction of the design-selection experiment.
 
-`main` does not automatically run either design-selection function. Its `import` stage runs the paper preflight. Weather preparation and design selection therefore require explicit setup before the full pipeline; the supplied ZIP does not establish a verified clean-checkout bootstrap procedure.
+`main` does not automatically run either design-selection function. Its `import` stage runs the paper preflight. With the recovered design, the static protocol checks and unit tests pass. A complete clean-checkout weather-download, training and numerical reproduction run has not been performed.
+
+The supplied final run fingerprint lists 194 MATLAB source paths: 155 files still present in this repository match their recorded hashes exactly, and 39 recorded paths are absent. Three absent paths are included by the training-source comparison (`policies/policyTheorem1.m`, `utils/linearCostCrossing.m`, `utils/v2RuntimeInfo.m`), so compatibility with historical training caches must be reconciled before reusing them. The log also records resumed runs after source changes; the final fingerprint does not establish the generating revision of every cached experiment block.
 
 ## Data boundaries
 

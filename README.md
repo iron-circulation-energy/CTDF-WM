@@ -4,7 +4,7 @@ MATLAB code for the manuscript *Cross-regional iron circulation bridges the low-
 
 Authors: Yuqian Liu, Guojian Sun, Peng Sun, Mao Yang and Zhe Chen.
 
-**Status: initial research-code publication.** This source snapshot is not yet a verified reproduction release: `config/design_point.mat` and the supporting design-selection records are absent. Paper-protocol checks require this artifact, including tests reached by the smoke entry point. Geographic assets are also excluded pending provenance confirmation, so map-based figures require separate inputs. Read [REPRODUCING.md](REPRODUCING.md) before running. An article DOI and a project Zenodo archive are not yet available.
+**Status: research-code publication with a recovered design configuration.** `config/design_point.mat` has been recovered from a supplied saved run configuration; all 177 unit tests pass in the local validation recorded on 2026-11-16. See [design provenance](config/DESIGN_POINT.md) and [validation](VALIDATION.md). This is not yet a verified reproduction of all manuscript results: original design-scan records, complete weather inputs and trained checkpoints are not included, and map-based figures require separate geographic inputs. Read [REPRODUCING.md](REPRODUCING.md) before running. An article DOI and a project Zenodo archive are not yet available.
 
 Maintained by the [Iron Circulation Energy organization](https://github.com/iron-circulation-energy).
 
@@ -45,11 +45,11 @@ disp(table(testResults));
 assert(all([testResults.Passed]), 'Tests failed or were incomplete.');
 ```
 
-The manifest contains 39 test classes. Missing research artifacts can cause failures; see [REPRODUCING.md](REPRODUCING.md).
+The manifest contains 39 test classes and 177 tests. The selected design is included; see [VALIDATION.md](VALIDATION.md) for the tested environment and scope.
 
 ## Pipeline entry points
 
-After the design-selection prerequisite and required input data are available:
+The selected design configuration is included. The paper pipeline additionally requires its weather inputs and processing stages:
 
 ```matlab
 main(struct('case', 'smoke', 'debug', true)) % synthetic diagnostic; still runs the shared test suite
@@ -74,7 +74,7 @@ Outputs are written to `results/` (experiment results, tables and figures) and `
 - Comparisons between methods are paired on identical test years and random-number streams.
 - `tests/` contains the unit tests run by the `tests` stage, listed in `tests/TEST_MANIFEST.txt`.
 - `reproduceRun.m` re-evaluates a stored run from its saved configuration.
-- Weather downloads, trained checkpoints, the selected design artifact and complete paper results are not included in this source snapshot.
+- The selected design artifact is included with a recovery record. Weather downloads, trained checkpoints, original design-scan records and complete paper results are not included in this source snapshot.
 - Generated supplementary tables are Tables 2, 3, 4, 6 and 8; remaining tables and the two schematics require separate manuscript materials.
 
 ## Data sources

@@ -1,0 +1,70 @@
+{
+  "recovered_on": "2026-11-16",
+  "original_source_file": "config.mat",
+  "source_sha256": "36ba800f872c5fb37a8df7c91ee57754315ae6abc047092a097bd40efe84ae85",
+  "source_variable": "p.design",
+  "design": {
+    "pMult": 0.75,
+    "cNominal": 1750000.0,
+    "kappa": 1.04,
+    "rule": "validation years, fixed candidates; least annualised total cost within 1 paired standard error (ties) and, among ties, least unserved load",
+    "stamp": "20261106_114007+20261106_122556",
+    "totalAnnual": 10224031833.5539,
+    "minCostMult": 0.5,
+    "minCostC": 1500000.0,
+    "ready": true
+  },
+  "station_power_mw": [
+    1275,
+    1275,
+    1275
+  ],
+  "corroborating_configurations": [
+    {
+      "file": "config(1).mat",
+      "design_matches": true
+    },
+    {
+      "file": "config(2).mat",
+      "design_matches": true
+    },
+    {
+      "file": "config(3).mat",
+      "design_matches": true
+    },
+    {
+      "file": "config(4).mat",
+      "design_matches": true
+    },
+    {
+      "file": "config(5).mat",
+      "design_matches": true
+    },
+    {
+      "file": "config(6).mat",
+      "design_matches": true
+    },
+    {
+      "file": "config(7).mat",
+      "design_matches": true
+    },
+    {
+      "file": "config.mat",
+      "design_matches": true
+    },
+    {
+      "file": "expanded/capacity/20261106_131641/config.mat",
+      "design_matches": true
+    },
+    {
+      "file": "expanded/checks/20261106_131641/config.mat",
+      "design_matches": true
+    }
+  ],
+  "recovered_file_sha256": "9d35cb77ca41e3c919c3446452dba3d59cc6c1dfe904da53007cc7f2571093f0",
+  "method": "Exact copy of saved p.design; no parameter inference or optimization rerun.",
+  "limitations": [
+    "Original standalone design_point.mat and candidate scan table were not supplied.",
+    "Complete designScan/designSelect records and validation episodes remain unavailable."
+  ]
+}

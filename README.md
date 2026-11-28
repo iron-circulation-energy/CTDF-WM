@@ -1,3 +1,6 @@
+[![Code DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24053372.svg)](https://doi.org/10.5281/zenodo.24053372)
+[![Data DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24053519.svg)](https://doi.org/10.5281/zenodo.24053519)
+
 # CTDF-WM
 
 **Cross-regional iron circulation for coal-plant reuse and long-duration renewable storage**
@@ -48,7 +51,7 @@ The example uses the included [paper artifacts](artifacts/paper/README.md) and t
 
 This repository snapshot includes research code, the recovered selected design configuration, and a small E2/E3 result package with [file hashes and provenance](artifacts/paper/manifest.csv). The [validation record](VALIDATION.md) separates unit tests, saved-data consistency and figure redrawing.
 
-Full independent reproduction of the manuscript remains unverified. Original design-scan records, complete weather inputs/provenance and trained checkpoints are not included in this snapshot. Map-based figures require separately sourced geographic inputs. These requirements are listed beside the affected outputs in the [figure index](docs/FIGURE_INDEX.md) and explained in [REPRODUCING.md](REPRODUCING.md).
+The [dataset archive](https://doi.org/10.5281/zenodo.24053519) provides additional weather files, experiment structures and figure/table exports; follow the [installation paths](REPRODUCING.md#3-install-the-zenodo-data). Full independent reproduction remains unverified. Original design-scan records, historical training checkpoints and gaps in weather provenance remain outstanding; map-based figures require separately sourced geographic inputs. These conditions are listed beside the affected outputs in the [figure index](docs/FIGURE_INDEX.md).
 
 ## Environment and code
 
@@ -64,11 +67,20 @@ The project targets **MATLAB R2023b or later**, with the **Deep Learning Toolbox
 | [`plots/`](plots) | Main and supplementary figure functions |
 | [`artifacts/paper/`](artifacts/paper), [`examples/`](examples) | Curated saved results and their redraw entry point |
 
-Fresh experiments use [`main.m`](main.m), whose stages cover data preparation, tests, training, evaluation, national assessment and figures. Read the [reproduction guide](REPRODUCING.md) before running this pipeline: a stage-selection command is not necessarily a standalone redraw command.
+Fresh experiments use [`main.m`](main.m). After [placing the archived data](REPRODUCING.md#3-install-the-zenodo-data) and checking the remaining inputs, run from the repository root in MATLAB:
+
+```matlab
+out = main;
+out.summary
+```
+
+The paper workflow runs `download → import → tests → train → proposed → comparison → national → figures`. Rerun the same command after an interruption to resume compatible local progress in `results/main_progress_paper.mat`. Completed stages are skipped except `figures`, which refreshes the exports. Inspect `out.summary`: failed or waiting stages do not necessarily make MATLAB exit with an error. See [full workflow and resume details](REPRODUCING.md#4-run-and-resume-the-paper-workflow), including the distinction between archived results and a local resume cache.
 
 ## Cite and contribute
 
-Use [CITATION.cff](CITATION.cff) for software attribution and record the exact commit used (`git rev-parse HEAD`). No article or archive DOI has yet been verified for this iron-circulation project. The [artifact README](artifacts/paper/README.md) explains attribution for the included saved results.
+Use [CITATION.cff](CITATION.cff) for software attribution: [software v1.0.0](https://doi.org/10.5281/zenodo.24053372) and [dataset v1.0.0](https://doi.org/10.5281/zenodo.24053519) are archived on Zenodo. These are version-specific DOIs. The live GitHub repository contains later documentation and examples; also record the exact commit used (`git rev-parse HEAD`). No article DOI is claimed. The [artifact README](artifacts/paper/README.md) explains attribution for the included saved results.
+
+Archives are maintained manually through **New version** on the existing Zenodo records. See [archive versions and maintenance](docs/ARCHIVING.md) for the all-version concept DOIs, reciprocal links and the release checklist.
 
 Issues are welcome for installation, data and reproducibility problems. Pull requests should explain their scientific impact and validation. See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md) for the shared maintenance workflow.
 

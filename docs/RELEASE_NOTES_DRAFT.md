@@ -18,6 +18,6 @@ Existing scientific MATLAB files, model parameters, numerical inputs and test as
 
 ## Archive boundary
 
-Before issuing a formal release, record the exact integrated commit, archive file hashes, software version and applicable artifact terms. Link an archive DOI only after its public metadata and files identify this iron-circulation project. The current [citation file](../CITATION.cff) identifies the repository without claiming an archive DOI.
+Before issuing a formal release, record the exact integrated commit, archive file hashes, software version and applicable artifact terms. The current [citation file](../CITATION.cff) links the verified software v1.0.0 archive. That earlier archive does not contain this GitHub upgrade's added examples and documentation. Use [New version on the existing deposits](ARCHIVING.md) when archiving this upgrade; do not present the existing v1.0.0 DOI as its archive.
 
 Full independent reproduction remains unverified. Original design-scan evidence, complete weather provenance, trained checkpoints and permitted map inputs remain outstanding. The [figure index](FIGURE_INDEX.md) also records caption/renderer differences that require author reconciliation before a full figure release. This upgrade establishes a saved-result redraw and code checks; it does not regenerate all manuscript experiments.

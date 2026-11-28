@@ -1,0 +1,2143 @@
+{
+  "baseline_commit": "6116677c7c8a4168178097f48445c8d4328eb9c9",
+  "matlab_files_checked": 291,
+  "matlab_comment_tokens_translated": 2506,
+  "matlab_message_literals_translated": 281,
+  "python_comment_tokens_translated": 6,
+  "python_docstrings_translated": 1,
+  "python_message_literals_translated": 1,
+  "changed_source_files": 241,
+  "noncomment_tokens_equal_except_allowlisted_messages": true,
+  "message_format_specifiers_and_escapes_preserved": true,
+  "python_ast_equal_except_docstring_and_message": true,
+  "numeric_files_byte_identical": 16,
+  "files": [
+    {
+      "path": "Fig6Panels.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 2,
+      "sha256": "8f725c384592e55bee98992f4188b9b979e3e9b3ed5531a8ba01e7de193c0d86"
+    },
+    {
+      "path": "SFig12.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 1,
+      "sha256": "ab5857a44e68b5c0733d987bfcc125164bd8821ac714d9116ce05ef8f9e90ea0"
+    },
+    {
+      "path": "baselines/mpcCapacityBlock.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "db100d1b7624ff43877d74cd01a3c4ee893f5162d0743af3d5081e96991a7665"
+    },
+    {
+      "path": "baselines/mpcSetup.m",
+      "changed": true,
+      "comments": 15,
+      "messages": 2,
+      "sha256": "09e3946c2bf73a6361645e1b8ca67cdc600765f0c1569ecd9a8aa4e901bf7a46"
+    },
+    {
+      "path": "baselines/referencePolicy.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "8bdce5d4b86f75fab921f1e489dfdfdf74f535fa0ec5da96ec21d05c3154c569"
+    },
+    {
+      "path": "baselines/retirementCounterfactual.m",
+      "changed": true,
+      "comments": 18,
+      "messages": 1,
+      "sha256": "5ae07e456388f0723573407ce5c4e4774c02063da8961fa59c3d0e6586924711"
+    },
+    {
+      "path": "baselines/stepwiseWM.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 0,
+      "sha256": "71da6bdf2206252751067bcb71271058b817a2cfb7fa3b9b793f7f0951b75640"
+    },
+    {
+      "path": "baselines/stochasticMPC.m",
+      "changed": true,
+      "comments": 35,
+      "messages": 1,
+      "sha256": "305a7752c48c217f42d00f33daf6d32cf9793266b03548bf9c4d694bbaa30e9b"
+    },
+    {
+      "path": "baselines/storageDispatchLP.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 1,
+      "sha256": "c7887fb36f3e36df083ad97816f68a3c07edb0970562062e4c60b902fb77d9a0"
+    },
+    {
+      "path": "capacity/checkCriticalMass.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "17827a81be6018908e0c31c74deea660c1e87dd43dcb092893adb4af0877d8a3"
+    },
+    {
+      "path": "capacity/checkCriticalMassNetwork.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 0,
+      "sha256": "26c489a298af88d97ea06810e6e6a670b8035eb036bbcf617e066ca361322eae"
+    },
+    {
+      "path": "capacity/checkEventRisk.m",
+      "changed": true,
+      "comments": 10,
+      "messages": 0,
+      "sha256": "793e133a472d397a759c8c859458c9a4cdf43183054ea708c3e7a65ee4a4c0c0"
+    },
+    {
+      "path": "capacity/checkMassBalance.m",
+      "changed": true,
+      "comments": 13,
+      "messages": 0,
+      "sha256": "98723d19dc17e9e158218a5ed921b0a48b0837aecd662c9fa0d118fcb9ffae5c"
+    },
+    {
+      "path": "capacity/checkedBufferSpec.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "22eda6221091efc2246b111cebfd6a4addf64fff8c2ddf9638a303096a97ef16"
+    },
+    {
+      "path": "capacity/criticalMass.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "f1d22b9aa04d6e135ad570ba87d75a8c09e6ecfab6deb48e3c946a77b172b5e0"
+    },
+    {
+      "path": "capacity/fluidLoopSim.m",
+      "changed": true,
+      "comments": 19,
+      "messages": 1,
+      "sha256": "315217ec7cc329e039a218e199430dfff109b18f5eafdebeed1c7823a551a3a6"
+    },
+    {
+      "path": "capacity/fluidParams.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "db2e2284d2f0c025442d4750de1e6dd057aa6cb76c07100b26bd4aaacc30ffd3"
+    },
+    {
+      "path": "capacity/makeBufferSpec.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "f955d7aac1bf4495682d85e9a96e1ce8ba74d9b19cfc514cb621deac940bc739"
+    },
+    {
+      "path": "capacity/preparedBufferSim.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "c4e05fc2fe40c547ad421cd926aa14b2434ba64b376d1f1adf8d5ee898afd64c"
+    },
+    {
+      "path": "capacity/worstCaseSequence.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "fe4c48ff3e1b642c4d1cd02f3aa4d7f6abf71a10e204bb5e24567f6c5d8b407b"
+    },
+    {
+      "path": "config/deriveParams.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "7c4c1ad4e021d3aeab020d4d5662a5ad949ab8b1109133b37b62e1c605e4c6b2"
+    },
+    {
+      "path": "config/natSources.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "a93feee1a02073f7913cc91520dd3b8abb2a3e50d3ddf54ed9e9a0247115f6d1"
+    },
+    {
+      "path": "config/paramSources.m",
+      "changed": true,
+      "comments": 6,
+      "messages": 0,
+      "sha256": "cd849ee44269f1b064a9b8c4740defef0bd595612870f91b73b1bff4afb72bcf"
+    },
+    {
+      "path": "config/params_default.m",
+      "changed": true,
+      "comments": 354,
+      "messages": 1,
+      "sha256": "247005c96dd8400c3ffc0bc321975d7a65583c8fff726e7c411ab9fe43d82236"
+    },
+    {
+      "path": "config/params_national.m",
+      "changed": true,
+      "comments": 115,
+      "messages": 0,
+      "sha256": "720b497f923f31874c663635553bcc55fd43001876806af9db4a8c712d909db6"
+    },
+    {
+      "path": "config/params_paper.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 0,
+      "sha256": "9e35311a1d82a02177e247c94debe2099ad8bfde409c7b75757c128b3c2828cf"
+    },
+    {
+      "path": "ctdf/adamwStep.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "5d63354899fe8180b4f53a554e534b759d3c4a516bafb3f76d8b8733439d0b0e"
+    },
+    {
+      "path": "ctdf/buildNormalizer.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "15e10e252bb9e6659eef1207e2393feb56603054a751bb64953a6716f140f755"
+    },
+    {
+      "path": "ctdf/buildVelocityNet.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 0,
+      "sha256": "9c933f2af5e3d1512e7384b708156ed9ef6e7cd32f747aa1b839c02dc28e54d4"
+    },
+    {
+      "path": "ctdf/datasetSignature.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "e1d57acec001b9560fe97972f97e480bbd1b4c7b73221a5899931fb654769aa7"
+    },
+    {
+      "path": "ctdf/embeddingsFromIds.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "068caa4a8916212d508ef10f4c35b987a190708fd4f26840602b1a17fcb85dcc"
+    },
+    {
+      "path": "ctdf/fromModel.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "01d6e19b035de1267cfba6f6c5ad6c8667c841726528d3c31ea2bccaaa329e33"
+    },
+    {
+      "path": "ctdf/gpiSelect.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 0,
+      "sha256": "dece54f36208ce22aac03a33f413f2654de9ab307bc70f7e2ef5ecf50c5a86fe"
+    },
+    {
+      "path": "ctdf/nullSpaceProj.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "51db4f9dc1f38316bb7988622c971cfe750b7fc43f1e15ee86c1200758716bc5"
+    },
+    {
+      "path": "ctdf/odeMidpoint.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "990b1e98c040d285c5bef1c1bf8938e00d9d6364715ceb0d82aaf5132ab492f1"
+    },
+    {
+      "path": "ctdf/prepareGHMParams.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "c2af4978de174783f1b61fb40814704defa032c6ddaaf816b562e44d6f619478"
+    },
+    {
+      "path": "ctdf/projectSimplex.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "f133954fa40467226fd82d185973e09e7c9c5297698f802eebfaab4419373cb0"
+    },
+    {
+      "path": "ctdf/riskValue.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 1,
+      "sha256": "e9632daf4c13f983d48ddde5bd08c68df213bb4826767f83bc1087e38a5e180a"
+    },
+    {
+      "path": "ctdf/sampleDirichlet.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "0f84d7ebb44a5b28040cf5d7942a75c6930aa66a7b1b083c0a26d495d79dadc1"
+    },
+    {
+      "path": "ctdf/sampleGHM.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 0,
+      "sha256": "a3807cd4ef045a6d2c4a617db656fb3fe85662099beaa58564a69a611dbd7836"
+    },
+    {
+      "path": "ctdf/sampleSource.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 1,
+      "sha256": "80ff1bb3b8b9b54f7fd055be32093e1989d52e5e1983005813b4cb6409158a40"
+    },
+    {
+      "path": "ctdf/sinusoidalEmbed.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "f96b742e94dc95137ee33c13faf2049c3ea34bb695ec3770bd7db765dfcf4e42"
+    },
+    {
+      "path": "ctdf/stateReward.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "486467fadc4a66ce3e1e38048b2920cb764b3bbc0a9a16db930d1e83793097f8"
+    },
+    {
+      "path": "ctdf/td2Loss.m",
+      "changed": true,
+      "comments": 7,
+      "messages": 0,
+      "sha256": "90ea889e5ebc32cecc5320f6891bb733318e4391eb967993b89995c70db6affa"
+    },
+    {
+      "path": "ctdf/toModel.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "c2010b6df325957fd3f14f730e2430bd9b51ef2ee1a87475e4e0617a23aab04e"
+    },
+    {
+      "path": "ctdf/trainCTDF.m",
+      "changed": true,
+      "comments": 46,
+      "messages": 6,
+      "sha256": "2409e451d446b74011f93118a15d8eaa7c66e09c3e102fee32fa2d19b9aece93"
+    },
+    {
+      "path": "ctdf/velocityCondition.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "6cd8112afc2d0a85ad6e82a143c2268fa969e6d2c15284f55cdaef6c5442ff98"
+    },
+    {
+      "path": "ctdf/velocityForward.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "32a02db0b996e2cfee7d2b660b8eb8cb0f98110727ea871657c59e1e51343041"
+    },
+    {
+      "path": "data/buildSegment.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 1,
+      "sha256": "92053e4fdb43cbf140f6931e6e07577c2b2c5a7248815aeaee362ef5f99975c5"
+    },
+    {
+      "path": "data/calibrateWindAlpha.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "e53d2cff65301888a488b6f88f7ce465b8a494944560658b2b5ba54e24eb039f"
+    },
+    {
+      "path": "data/classifyRegime.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "bca1bf4f7087dcf9179fc64593eaffac1ac58f19489557bb84e8e5d10039173c"
+    },
+    {
+      "path": "data/collectDataset.m",
+      "changed": true,
+      "comments": 17,
+      "messages": 0,
+      "sha256": "846e5a7c93012b4bfdfcb5042011e6b7a6820518baf01557d6eec1f6a1c39066"
+    },
+    {
+      "path": "data/dailyDerived.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 0,
+      "sha256": "d9e06c786d37305fa78f9c6fbf461c495fe410200251090838100a1f39d5b138"
+    },
+    {
+      "path": "data/downloadWeather.m",
+      "changed": true,
+      "comments": 11,
+      "messages": 8,
+      "sha256": "9ffc0703018c3fe3a40cce623b53e1a08f9cd5c6d284e907565bb21d280b1f20"
+    },
+    {
+      "path": "data/era5ToHourly.m",
+      "changed": true,
+      "comments": 24,
+      "messages": 2,
+      "sha256": "381473a57eae96f4282fba15f832d154949bcee0975ee7b96b645ffeeefa30f6"
+    },
+    {
+      "path": "data/estimateStats.m",
+      "changed": true,
+      "comments": 14,
+      "messages": 0,
+      "sha256": "40657d7f343a9a372e286ee67e8467d04e4a1084cb30340a9f754a53ce286930"
+    },
+    {
+      "path": "data/fetchERA5OpenMeteo.m",
+      "changed": true,
+      "comments": 24,
+      "messages": 6,
+      "sha256": "f318bfbb61d457e1703c867936a0f75707b7de2a9eec12b83633608ed0962b6c"
+    },
+    {
+      "path": "data/fitWeatherModel.m",
+      "changed": true,
+      "comments": 22,
+      "messages": 1,
+      "sha256": "4e6d8bc9a4afa1201ea42a79eaa59a0131bec12cc491490d92ed7dfe5a6f45d1"
+    },
+    {
+      "path": "data/forecaster.m",
+      "changed": true,
+      "comments": 12,
+      "messages": 1,
+      "sha256": "84579c2e96134e4ce3a1cd469bb839d88c5e8a2febfde67a76f3393666d72406"
+    },
+    {
+      "path": "data/genWeatherYears.m",
+      "changed": true,
+      "comments": 10,
+      "messages": 0,
+      "sha256": "7bce0113a881ae675199f61d06df77eee6ae65305f1d0f9a05404fd7293ebe3c"
+    },
+    {
+      "path": "data/hourlyProfiles.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 0,
+      "sha256": "bdf49f847150278fec9106e55bedbcfc5947621e302cc429d6313974816a47ab"
+    },
+    {
+      "path": "data/injectExtremes.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 1,
+      "sha256": "b545e864ac83ce8c224a9eec3be61f38997cec1c19d88557285969246963a771"
+    },
+    {
+      "path": "data/prepareRealData.m",
+      "changed": true,
+      "comments": 32,
+      "messages": 6,
+      "sha256": "7599ce0c8eae4a07001fa5d67ecb8f5abc2b96c80a3a547d8ac37ce651cec2da"
+    },
+    {
+      "path": "data/readWeatherCSV.m",
+      "changed": true,
+      "comments": 13,
+      "messages": 7,
+      "sha256": "9ee6f207537b7b61cb551a819850b76cc5b4a969192ee306ed998d2e764c2df0"
+    },
+    {
+      "path": "data/simulateWeather.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "889d45ba51d1c87e9a97b81e93f7b8c6ba51c48be81533bc8da118904492454e"
+    },
+    {
+      "path": "data/validWeatherStarts.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "455f8d97e598b8b35a5b0f018e5926a258065744f5678be0ba445fdc5afa1fad"
+    },
+    {
+      "path": "data/weatherEnergies.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "b9eae3501087e652c9cdf36a2e66cd5e608376c379cadf012791e69a2eb67863"
+    },
+    {
+      "path": "data/windCF.m",
+      "changed": true,
+      "comments": 7,
+      "messages": 0,
+      "sha256": "33dd12ccd647bdf40d57a49b0af121cc9bcf0bfb97bf0111b35376d7972ee78a"
+    },
+    {
+      "path": "data/writeWeatherProvenance.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "a8824b6ddd599bc60ca1f176d7bc83b6da4fa3be4cc9c1cddb139e14f7fc2563"
+    },
+    {
+      "path": "designScan.m",
+      "changed": true,
+      "comments": 12,
+      "messages": 5,
+      "sha256": "8642bd32b1270a243909b749c2fa6e3a76e674cac6159240da9afe8cd4f55d84"
+    },
+    {
+      "path": "designSelect.m",
+      "changed": true,
+      "comments": 7,
+      "messages": 3,
+      "sha256": "699e4b53e0830fe31d1d71a9317d329857143470894fcd8293aac1bef2e267ef"
+    },
+    {
+      "path": "docs/validation/verify_saved_results.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "3e29e498ba4c1ebacd3c6393bb886e03c6e0943adf9abfd1d14dbbe91f697488"
+    },
+    {
+      "path": "env/IronRustEnv.m",
+      "changed": true,
+      "comments": 46,
+      "messages": 4,
+      "sha256": "42d8ad884b7e2c80b6cebdbdaf4f8ca48afe48937c8efba54973adf348d0bef3"
+    },
+    {
+      "path": "env/buildCapacityMap.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "eab1e5fe6d8fc4ac8dbf73e8b134515b1c5c667e01fb05ac421f0b67142e5807"
+    },
+    {
+      "path": "env/buildContext.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 0,
+      "sha256": "adc0f8ad0432d36dca7307505f75495ffabe9f25d46346348154c9b8dc614c45"
+    },
+    {
+      "path": "env/buildInnerLPTemplate.m",
+      "changed": true,
+      "comments": 11,
+      "messages": 0,
+      "sha256": "76fb55929378932d1e58c31347fa5734cd11f821c0a917445d1c84a64022854b"
+    },
+    {
+      "path": "env/buildPTDF.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 3,
+      "sha256": "0af4fc3861ca6150964457afcfa5062ca6fce3718a179963ab2f02e14c997d2b"
+    },
+    {
+      "path": "env/checkStorageCapacity.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "66f26dc0c5a63beb26600481ee77d9a30d29bb0ba1e7b0cb0391b3130c024c51"
+    },
+    {
+      "path": "env/computeMargins.m",
+      "changed": true,
+      "comments": 7,
+      "messages": 0,
+      "sha256": "4a725f8264f7ba21f34e2532d128908297ea913abd16ab56d82b4db72959a33e"
+    },
+    {
+      "path": "env/frozenPlanMargins.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "44c0017d10ea3461eba8d7c20e6448561a6a3829398dd577ac5e0b2aafd66a4f"
+    },
+    {
+      "path": "env/initMaterial.m",
+      "changed": true,
+      "comments": 10,
+      "messages": 1,
+      "sha256": "778be6a1caf61bfa3f4ff7ade59dfc7b2360ce746e8b874eeb734423dc14c345"
+    },
+    {
+      "path": "env/innerDispatchLP.m",
+      "changed": true,
+      "comments": 12,
+      "messages": 1,
+      "sha256": "c920300377f54f7d78a745200d1ade7abf68fcdf07d0e3c9b53e0641284da7b5"
+    },
+    {
+      "path": "env/physicalQuantityCost.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "007927c4e023b7184f0a730519606b513eb3e235d8c6cadd602e403d5c7c9f0a"
+    },
+    {
+      "path": "env/plantMinEnergy.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "f83d36928d4591e65038b192bc96ad3c6b3d4a8b912cca06dd7e31b91f44dc05"
+    },
+    {
+      "path": "env/solveLP.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 1,
+      "sha256": "3c62a671ee5190c313457bfe5162aba07fbc687766f933981b7e2f30f6ce5947"
+    },
+    {
+      "path": "env/stateLayout.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 0,
+      "sha256": "0cf499be1df98479b48321e1967b5c696598eb5177d5c3d8b446c84435156d9b"
+    },
+    {
+      "path": "eval/CalibStore.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "647b6ad4cde6322541971734cb299d861dd0c23e6083846c5e7ecfa3b17f936a"
+    },
+    {
+      "path": "eval/TruthStore.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "5204d810be12b32bf9919eb53b8fa1da49d469fff45248d3787b3c98a5fdf7a0"
+    },
+    {
+      "path": "eval/affineRiskBound.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "1f47343b081705104b6acd2f4003e076b30560bfd70eaf8f2c70b3fd9460a063"
+    },
+    {
+      "path": "eval/applyVariant.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 3,
+      "sha256": "c8b83b98a046cdbe616ed73efaf19daef8aaf0a7708ad361ddbaafd05e13eaa3"
+    },
+    {
+      "path": "eval/assertFreshRunDirectory.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "e9d3fa27fb49e195fce6c1da211f701d14bf0281c4323477851600259026dcc9"
+    },
+    {
+      "path": "eval/buildCase.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 1,
+      "sha256": "a0f93105091ae2718459bf4ac32030d090f92ba3f6e5fc5edcdeb13f7f649f6e"
+    },
+    {
+      "path": "eval/buildEvalSegment.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 1,
+      "sha256": "16071faf5d44076671ac0a518cb168ca06d26187e0d028835881666beb7cea5b"
+    },
+    {
+      "path": "eval/cappedPathRisk.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "ddca32fd769ea4df40b3055370f7fcdf266710402383ebb6dc12e1e24bfa3a94"
+    },
+    {
+      "path": "eval/checkExactOperator.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "571d3a7453adca231a6b7e10b5498572e73a2ae5a363c7bf13cfaee30864267c"
+    },
+    {
+      "path": "eval/checkModelProperties.m",
+      "changed": true,
+      "comments": 25,
+      "messages": 1,
+      "sha256": "a7dcedf82eba26d3c4adf85f3c18e09225e547101a9894e783ae6a02f26a7678"
+    },
+    {
+      "path": "eval/controllerAct.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 1,
+      "sha256": "9912c14314ed9690a9138579d5c6239603b9ccd2b80ba2d94c1a5d2343af6672"
+    },
+    {
+      "path": "eval/e1Comprehensive.m",
+      "changed": true,
+      "comments": 55,
+      "messages": 0,
+      "sha256": "ad2033414b383533dec1720596ca9287f1773aea202ee9fe6c4c14fbadef264a"
+    },
+    {
+      "path": "eval/evalEpisodes.m",
+      "changed": true,
+      "comments": 13,
+      "messages": 0,
+      "sha256": "caa066adc0661f6596ff84fabbc6351efc037ffebaf8de5696e2b0dacfd43f0d"
+    },
+    {
+      "path": "eval/eventWindowMetrics.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "5e87048f2ded1eade93a8e1badd102b222db17b1c607ae5b291282d1c07faa1c"
+    },
+    {
+      "path": "eval/exactSuccessorKernel.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "931cf8f0fe2894b02ea1ee091a317202da9c0f3a9a2cc2e0ac8dee3cbd4dbc22"
+    },
+    {
+      "path": "eval/exactSuccessorUpdate.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "6fb2efc5025bd4d0ec848efda1c1af1106a0b87887d66171d8201276a9c45823"
+    },
+    {
+      "path": "eval/exportTables.m",
+      "changed": true,
+      "comments": 7,
+      "messages": 0,
+      "sha256": "8df1623590c6eb0fbf79bb46a3c785d9432636ffe8488290d7763414e334c6f4"
+    },
+    {
+      "path": "eval/gpiSelectCRN.m",
+      "changed": true,
+      "comments": 13,
+      "messages": 0,
+      "sha256": "afd234540406c44c733ccf74416ecd50d85afbd9eed3b5727b1bde5322d90fd9"
+    },
+    {
+      "path": "eval/groundTruthSM.m",
+      "changed": true,
+      "comments": 15,
+      "messages": 0,
+      "sha256": "ed357d4e398376cbca6a97c353d6cedd01aa1bd5874e5cc822418fc714b472d8"
+    },
+    {
+      "path": "eval/logE1Comprehensive.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 7,
+      "sha256": "69c926a1c811f4bfaabbd62560c479779b7514112121ea29d54c6e95949a3abb"
+    },
+    {
+      "path": "eval/makeController.m",
+      "changed": true,
+      "comments": 13,
+      "messages": 1,
+      "sha256": "6eaf64ac6c00a2d56eef7bb61ea6b0370d6f71ee3d78b10e73da20c6b9bd665e"
+    },
+    {
+      "path": "eval/makeDecisionController.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 1,
+      "sha256": "60f5d65537f1fa903fb6d8d6ce9745624ae90f775383ceced00ee5e46a1f5805"
+    },
+    {
+      "path": "eval/makeEvalSpecs.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "539b5ac599157a3d81f04668c9b2876b3aa03ad279aa2158e882e94997d8c954"
+    },
+    {
+      "path": "eval/paperProtocolPreflight.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "39b2f9616d0b3d31307f69bcd8c9e91ba52c35ee5832af3c5651f0b773a696f0"
+    },
+    {
+      "path": "eval/predictionAccuracyRows.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "825567db1be31de85937bae648fd5015de601e944afc97a03e6db80d6c83f6dc"
+    },
+    {
+      "path": "eval/predictionSamplingPlan.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "7dc92c7ad84ad946023fa65b2fc383529feb61e75b34bbee590d6f642c59feb0"
+    },
+    {
+      "path": "eval/realizedIronShortfall.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "c311bd1b6e7a6e4a2202c4f4d465ba4b2b0f00d4bf4a5ba5dc3f559480066d73"
+    },
+    {
+      "path": "eval/retirementForesight.m",
+      "changed": true,
+      "comments": 12,
+      "messages": 1,
+      "sha256": "075fdcc6b024be0e0da012c87763640c4b477e82c5f304fa23a5d4b5ea561c75"
+    },
+    {
+      "path": "eval/riskValueCRN.m",
+      "changed": true,
+      "comments": 14,
+      "messages": 1,
+      "sha256": "e341666d335c44d3725e122380e25cf288d3493e9f7bcff38675e02f9ca72a71"
+    },
+    {
+      "path": "eval/runDiagGPI.m",
+      "changed": true,
+      "comments": 15,
+      "messages": 1,
+      "sha256": "66cb80415344db389c6b17ddaafb028f4213b51b6177039621f21be3c4353bdc"
+    },
+    {
+      "path": "eval/runDiagGPI2.m",
+      "changed": true,
+      "comments": 12,
+      "messages": 1,
+      "sha256": "a48ee7a01b17d61cff6d6422b7e45732e7d51203c7259cc2bd4b12f33d20ab15"
+    },
+    {
+      "path": "eval/runDiagGPI3.m",
+      "changed": true,
+      "comments": 12,
+      "messages": 3,
+      "sha256": "00898313d1a229ad64cb9697948bc74de2f10998c35a1d3953c5baceeeb81dda"
+    },
+    {
+      "path": "eval/runDiagGPI4.m",
+      "changed": true,
+      "comments": 11,
+      "messages": 0,
+      "sha256": "5b885dc392193b81a304da6ed1a7f5330afd0694a2c802217ccd526b3a71e448"
+    },
+    {
+      "path": "eval/runDiagMass.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "04fbbcd4427d36a1e8dd398ad34bd2f87863a3e63d5f66f58c868bba51e30eba"
+    },
+    {
+      "path": "eval/runDiagShed.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 0,
+      "sha256": "3975e91f8c52f76e86b8faa79345cc61f87708b53c81b8e21b35e2b13587ac36"
+    },
+    {
+      "path": "eval/runDiagSizing.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 1,
+      "sha256": "3b8193b4deffe6c38c419341c47387269f69c426b8770d2b1004b688ead4081b"
+    },
+    {
+      "path": "eval/runE1Retirement.m",
+      "changed": true,
+      "comments": 24,
+      "messages": 2,
+      "sha256": "b05335b7bc8655919849eb14fc1acbca25d2757b5f374eabf60008fdcb650b3f"
+    },
+    {
+      "path": "eval/runE2CriticalMass.m",
+      "changed": true,
+      "comments": 24,
+      "messages": 0,
+      "sha256": "8eb05173d4d6cf1355bc56e2712c200d760095801b16b21c34c1f408ae62235e"
+    },
+    {
+      "path": "eval/runE3Comparison.m",
+      "changed": true,
+      "comments": 11,
+      "messages": 0,
+      "sha256": "af3ea58a4adc27dc123b5a53959fc52f9d0fcb5ed98b914ea5f5cdb08a122ba6"
+    },
+    {
+      "path": "eval/runE4Horizon.m",
+      "changed": true,
+      "comments": 10,
+      "messages": 0,
+      "sha256": "bec5c12b9dd368219af57e90751d0c71830c00ac3b2e18273eddfb7f2c6f260b"
+    },
+    {
+      "path": "eval/runE5Elements.m",
+      "changed": true,
+      "comments": 11,
+      "messages": 0,
+      "sha256": "849deab949b7c956d3b149d5f2638f45fa8df62f1bc312e21ca273d5e9fc7ed5"
+    },
+    {
+      "path": "eval/runE6Sensitivity.m",
+      "changed": true,
+      "comments": 26,
+      "messages": 0,
+      "sha256": "426cb104431d14296b3b8c09c33d4be600c46a5ad16c9245b00a6639871dd3ec"
+    },
+    {
+      "path": "eval/runE7Scaling.m",
+      "changed": true,
+      "comments": 11,
+      "messages": 0,
+      "sha256": "7626ecb75bb79a72e902f657d36c2e80ac60d9404806bca1e339e90da879c889"
+    },
+    {
+      "path": "eval/runEpisode.m",
+      "changed": true,
+      "comments": 21,
+      "messages": 0,
+      "sha256": "4171c2790b396ce787f3276fc2c2f555ac9200a257175d9d4cf47207dbee767a"
+    },
+    {
+      "path": "eval/runExperiments.m",
+      "changed": true,
+      "comments": 103,
+      "messages": 93,
+      "sha256": "796dd8adee046f703ca23dec07901bfa5f5fcc0649b369233d106a11086095a1"
+    },
+    {
+      "path": "eval/sampleStates.m",
+      "changed": true,
+      "comments": 6,
+      "messages": 0,
+      "sha256": "a66d893c9cb4ac5487fcfdb3e451d3eda7d77072b9eaca001d58d8a8b860664c"
+    },
+    {
+      "path": "eval/statsUtils.m",
+      "changed": true,
+      "comments": 11,
+      "messages": 1,
+      "sha256": "61281ee0fab039452498bec180ac766ed9d2ab6f2e36f6af3b862685c40a3174"
+    },
+    {
+      "path": "eval/storageDispatchRolling.m",
+      "changed": true,
+      "comments": 7,
+      "messages": 0,
+      "sha256": "6afb87187832f80d5f43ec2b5179ce53e79fec3f2892f1c84add40afb34f66ea"
+    },
+    {
+      "path": "eval/storageWindowLP.m",
+      "changed": true,
+      "comments": 18,
+      "messages": 1,
+      "sha256": "bd9cfb1582b022a7aaaa1b3a0fa11570450b4d339b760c00d3b457780ac1c16f"
+    },
+    {
+      "path": "eval/summarizePredictionAccuracy.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "9c5c33edc1cbebad9d65c9258d26cb684e7f4742ad0fa3ef9cc1248eff90722c"
+    },
+    {
+      "path": "eval/wasserstein1.m",
+      "changed": true,
+      "comments": 7,
+      "messages": 1,
+      "sha256": "91100c1080b59d98ca651e49113e42f3fe96c7e3bb8163b1ecab8aac563e0747"
+    },
+    {
+      "path": "eval/weightedW1.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "c357626c257ad5bd09eab736002dc3b36f583c33399caf7656fc7e8a3b5de00a"
+    },
+    {
+      "path": "examples/redraw_saved_result.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "662ac428e1c7ea046b7dbb65344eea956487f88331e6ad32fbd877d7d79e2343"
+    },
+    {
+      "path": "main.m",
+      "changed": true,
+      "comments": 35,
+      "messages": 28,
+      "sha256": "e3992bd4ed495a08a3acba73684e28d1667ed86fb318fa3ffa02bbad3b13a1a1"
+    },
+    {
+      "path": "national/natAssess.m",
+      "changed": true,
+      "comments": 62,
+      "messages": 5,
+      "sha256": "218f7a702b360ac88651b2c5aa2b641a78b0701a7002927d5be3bc0cf5eff912"
+    },
+    {
+      "path": "national/natCapacityCheck.m",
+      "changed": true,
+      "comments": 11,
+      "messages": 0,
+      "sha256": "14839f41569fd5f75cb4d71b60b0ff3b8823ac10a90e925f635f3b1697188763"
+    },
+    {
+      "path": "national/natClimate.m",
+      "changed": true,
+      "comments": 20,
+      "messages": 13,
+      "sha256": "6d3ea95be6748b8dd81ffbe6719af34453e8d94fbc60eb5af22d760098c92f05"
+    },
+    {
+      "path": "national/natCost.m",
+      "changed": true,
+      "comments": 20,
+      "messages": 1,
+      "sha256": "543822e65ae36c293e67cb2294c0218245624cfdb75ed3f7bd4abf9f792edece"
+    },
+    {
+      "path": "national/natFigures.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 1,
+      "sha256": "576ec25a994b15aec84e858c4a32f4d45adb392d6e88e25431c14f94bd56a547"
+    },
+    {
+      "path": "national/natHaversine.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "31077f0aa0da8204ca1e54bec992bf8c1f44960db774f36eab6d178ea0b70c10"
+    },
+    {
+      "path": "national/natLoadInputs.m",
+      "changed": true,
+      "comments": 21,
+      "messages": 5,
+      "sha256": "86bfd97dd884373d035f65764b1c0865bc5df87ce61393d0494081f8dd48bfe4"
+    },
+    {
+      "path": "national/natMonteCarlo.m",
+      "changed": true,
+      "comments": 12,
+      "messages": 4,
+      "sha256": "820b388594c2596a8d4cffd4bffed3f35a9e4e8bb3de52237b03be8cd92230a8"
+    },
+    {
+      "path": "national/natPortfolio.m",
+      "changed": true,
+      "comments": 25,
+      "messages": 1,
+      "sha256": "3c7867466e95084f6be6e345574eac7a327b197b4f891d9ef745da6b5a03ca5b"
+    },
+    {
+      "path": "national/natRouteService.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "8274edc0ca868579b16c98277c0d70b2a5fceba5b43bd0eaa4ff3a66e23b5e0f"
+    },
+    {
+      "path": "national/natStorage.m",
+      "changed": true,
+      "comments": 20,
+      "messages": 1,
+      "sha256": "841ef98cd52363d7f66132605b71a489f96b98c88e92ec208494fa91a98eb39c"
+    },
+    {
+      "path": "national/natSustain.m",
+      "changed": true,
+      "comments": 18,
+      "messages": 2,
+      "sha256": "5883ea9e064780da34539149dc416e3b82cc4a367d313e89fce77910f7d17a40"
+    },
+    {
+      "path": "plots/F01_corridorMap.m",
+      "changed": true,
+      "comments": 14,
+      "messages": 1,
+      "sha256": "99989cd8ca157d41fc24e49466b6fe6f7ef4166dbe40c4485867a402080b8e8e"
+    },
+    {
+      "path": "plots/F02_resourceSurface.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 0,
+      "sha256": "28592dadbfa85f74422c42510616f5d41afa199afde68c6dd8f0d760ba538921"
+    },
+    {
+      "path": "plots/F03_yearRidges.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "c7b82ac962757b67f91906bf1c3282a6025c360f30ab49c95a05da1ee26bd5bf"
+    },
+    {
+      "path": "plots/F04_reLoadJoint.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "476e4ef79508f7dde8f431d1a441480780c168a9a3f2a9d0604e82ffba503986"
+    },
+    {
+      "path": "plots/F05_criticalRidges.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 0,
+      "sha256": "6f4bcc34237c11d783aa2e31907283ca6ddfe30b8b1d83e3c22fad03bb240ad1"
+    },
+    {
+      "path": "plots/F06_socHeatmap.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "32eabe087385237064a0a78d5991fb8f5a9d82660ab608362773bbd86f8f372f"
+    },
+    {
+      "path": "plots/F07_parallelMetrics.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "5737553c153559104736f76b4bf6f3308b3a6684229264acaa48737ecd0e771e"
+    },
+    {
+      "path": "plots/F08_dailyCostBox.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "2f69e633721054b4551d235b5004a04896c34415fecb8c19edf3e0542ab0b0aa"
+    },
+    {
+      "path": "plots/F09_droughtWaterfall.m",
+      "changed": true,
+      "comments": 12,
+      "messages": 0,
+      "sha256": "fecccaa521a6091a6597fc6aa61b49409ec7c876df68434d807709ade57ab18c"
+    },
+    {
+      "path": "plots/F10_horizonBubbles.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 0,
+      "sha256": "e7ab6ca1c29c72245ec0bad717323727915010dbcd71db166855ec8fcb59033c"
+    },
+    {
+      "path": "plots/F11_elementGain.m",
+      "changed": true,
+      "comments": 12,
+      "messages": 0,
+      "sha256": "ac26b7c6463ea0826a5a4de9ab520f7dbf1471181739e1c89bdeb6dda513ddef"
+    },
+    {
+      "path": "plots/F12_sensSurface.m",
+      "changed": true,
+      "comments": 6,
+      "messages": 0,
+      "sha256": "b6157d2c6f0274b70652836c35e82f6d796149d9bf9717794631cbfd42f1a838"
+    },
+    {
+      "path": "plots/F13_policyHexbin.m",
+      "changed": true,
+      "comments": 6,
+      "messages": 0,
+      "sha256": "81a7ddc480aea56fd20baa98b8e5e6a31293691463a7e1887b1cbfd3d00bda37"
+    },
+    {
+      "path": "plots/F14_breakeven.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "a74911ca36c06d8b2d261b2389a926ee586881cd2948e39ced8158caa1bfaba4"
+    },
+    {
+      "path": "plots/F15_gradVarSurface.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "7329baa77e48e75b609cfe854c857326dce3650fa004e62af89da3221e0f5b8e"
+    },
+    {
+      "path": "plots/F16_corrMatrix.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "aa236388b6fbbf0a7ea7dbe60f2d11a7dc5ed16c3f501ff6b5acf9f2726f6f8f"
+    },
+    {
+      "path": "plots/F17_retireHeatmap.m",
+      "changed": true,
+      "comments": 13,
+      "messages": 0,
+      "sha256": "3051ad1c79f45e1d2bdb82bf6084975b068125ff2f48b69c2bcca18d5885c0f8"
+    },
+    {
+      "path": "plots/F18_tornadoHeatmap.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "9be84d63c5e06a2b6f3ee8908f12cf6352b6f4811d6cb42d760e9b806b299ced"
+    },
+    {
+      "path": "plots/F19_scaling.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "529c050db8dfd6b74a9e17a8febb078beba1e4f17f557b9593e7e49e94079ca0"
+    },
+    {
+      "path": "plots/F20_stateVector.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "4be67a1b4133a8f138ed7dbd02d119cdf4a681760946041f0d70788ae57ea42a"
+    },
+    {
+      "path": "plots/F21_reliabilityCurve.m",
+      "changed": true,
+      "comments": 14,
+      "messages": 0,
+      "sha256": "3ab3592af50a95cc1b3ba11a74cabb2ce3b7a1f2d340389b6b54d38028c038a6"
+    },
+    {
+      "path": "plots/F22_eventTail.m",
+      "changed": true,
+      "comments": 6,
+      "messages": 0,
+      "sha256": "6e1befecf527c5dc1e867c1502763b410009c53d304df1f68444a2a48e411797"
+    },
+    {
+      "path": "plots/F23_stressBox.m",
+      "changed": true,
+      "comments": 6,
+      "messages": 0,
+      "sha256": "58815b5e85689045aa85e9c8b8ee05dd70be20343bce6c784dd22d1ce2c93329"
+    },
+    {
+      "path": "plots/F24_reliabilityValue.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "364beb544029ca1866ad0fa13d7a907cc514a26080007428713ffac10e8eb8c9"
+    },
+    {
+      "path": "plots/F25_designMap.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "f3d5a2c6bf1bdb86fcc91010cb0ea351bbfb00a87f077b8c8956b07935af80d1"
+    },
+    {
+      "path": "plots/F26_accountWaterfall.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "a9bfa177d2f5052d6eccda1937859d9217f1c7be24b64be6b424f5e4e7ba1aab"
+    },
+    {
+      "path": "plots/N01_storageCoalMap.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "24ca466638670113d428b2cdfdc9657d953024b63329a8515fd9e24c8fe3b9ba"
+    },
+    {
+      "path": "plots/N02_ironMassMap.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "6dbc6fa81b7c50d6ee10cabdb94fbc5742cfdc33621674457363d9c40a8d116d"
+    },
+    {
+      "path": "plots/N03_routeMap.m",
+      "changed": true,
+      "comments": 15,
+      "messages": 0,
+      "sha256": "5815532e274b573556dca2bacceee02d6449662d7c641ed79e4b48cf39c3e383"
+    },
+    {
+      "path": "plots/N04_lcosCurves.m",
+      "changed": true,
+      "comments": 12,
+      "messages": 0,
+      "sha256": "4e0764c7b9b335ce6e9341ad0bc81301ca597944549d09648a5a7e89d254e1c1"
+    },
+    {
+      "path": "plots/N05_capacityCheck.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "62f6a47d2c51e50eed469866ec2b439491899838358efb8a95a75e02653a6126"
+    },
+    {
+      "path": "plots/N06_scenarioWinners.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 0,
+      "sha256": "ed99da6579c1ac9281223200451e0f1b5063975df65c051812b8db052c5eaede"
+    },
+    {
+      "path": "plots/N07_sustainability.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 0,
+      "sha256": "56bfb20cee03d356aa64894b21f260d54260c682f029ad737cfc092269c0ae45"
+    },
+    {
+      "path": "plots/N08_mcRobustness.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "9e365eed3c5e21f6804bc175c4b4bcbb6dee3e480dfe41dd2970536ec0b7b3d2"
+    },
+    {
+      "path": "plots/N09_portfolioMix.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 1,
+      "sha256": "847084a19750dea0167b735f11ef9299f54f7539bc775d2aac240ffb661295d9"
+    },
+    {
+      "path": "plots/addNanhaiInset.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "d7bf56e2321463a412b98c1f92f971486a67690a94775bbd9e1ac3f5abc1c94c"
+    },
+    {
+      "path": "plots/addNote.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "920cfd546c926d0257380ed3eba0fe1f057a1d8668ed971f104f3be506dcee8f"
+    },
+    {
+      "path": "plots/badge.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "82cf988a7f9288e53cfe7e995884196b23ee324b8585d2dd8ae3a5538b1ccbe3"
+    },
+    {
+      "path": "plots/bezierArc.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "cef92c4a2992f657fe57b873c0f27e3bd857de0d51dd59613b64fc5a24c4f380"
+    },
+    {
+      "path": "plots/drawChinaMap.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "5a529230382e4c98caff82b7a99c65cafd0c77dfb69a300dc6172d49244c660d"
+    },
+    {
+      "path": "plots/drawColorbar.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "12c44f255605cbacff2e4c14ca422af9f4451f69a0d3b20445ca211304887ec2"
+    },
+    {
+      "path": "plots/drawLegendBox.m",
+      "changed": true,
+      "comments": 7,
+      "messages": 0,
+      "sha256": "424db83874912f23edd72c256a91408eac7892fb91d4c8e73d3e03d7eab11919"
+    },
+    {
+      "path": "plots/drawProvMap.m",
+      "changed": true,
+      "comments": 10,
+      "messages": 0,
+      "sha256": "5b7b66d033f7562e8946a2292fd98ea7beda7ea59ed23c8a9e764827c63b9b95"
+    },
+    {
+      "path": "plots/enText.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 0,
+      "sha256": "cfafa9de32fd421583316b35cccaa0de4adb3a994d8d0f42e6b22aa7a7d28ece"
+    },
+    {
+      "path": "plots/eventFloor.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "573b86b0af222220eeeacce09b0449235035a89deecfd12e96f6429be0a2c72c"
+    },
+    {
+      "path": "plots/finishFigure.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "d82ef0d75e0b734a812fffab6b1778cc83c948348c99ccfc830503c43198193a"
+    },
+    {
+      "path": "plots/hdrLevels.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "1e261b47c2a3d1e266f1a54adf0487f7c8472c1a64ca933f4f4ddecc8eb2d688"
+    },
+    {
+      "path": "plots/hexbinPatch.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "88f673f48b428d636039da2f76510b30cd90522b9d03b2b741b54fc204a41cbd"
+    },
+    {
+      "path": "plots/hlBox.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "71c80bea3a3ec7f4de8c82ae2c01cb4c19617de5bfdb79a4530c224a70bf77ed"
+    },
+    {
+      "path": "plots/jit.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "77258f8a4f7ce8cf2f68053a44f7d5d577763d36200770efb969430b087f20b7"
+    },
+    {
+      "path": "plots/kde1.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "d84d14dab94e134b3568057688745910a56fdbd474a3a867b852dd6db86da98c"
+    },
+    {
+      "path": "plots/kde2.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "0369622e023a85ac4d6943c103dda0edb9af9b9c856e72a0bab70dbf4ebdb2a6"
+    },
+    {
+      "path": "plots/lab.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "7a6787d76cb4d3b7e71aa50b3982170194aeca25f339f0c3ed0a857d298d78d7"
+    },
+    {
+      "path": "plots/loadChinaMap.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 1,
+      "sha256": "a4f30d91f9da38aa04416d8de5d38487708383df6711dbf0db141f8316d9a89a"
+    },
+    {
+      "path": "plots/mapColors.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "3bb3a800efa5829b82a77e3e85504233d3cf5d3621238bdbbf2252c512544873"
+    },
+    {
+      "path": "plots/mline.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "5f6313e10dbadfe6a70dbea71d168ec91a307a88b4c5707256b623e964a76ed5"
+    },
+    {
+      "path": "plots/natRouteStyle.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "b11d23eedb1d3fce39a5c66be94740b87b837dba290b35d16688e0636242a4dd"
+    },
+    {
+      "path": "plots/panelHost.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "f7579dd5d03298985cc5226323a5c10f9f5427433caa2e23ae250f85773e9c1f"
+    },
+    {
+      "path": "plots/paperFigures.m",
+      "changed": true,
+      "comments": 19,
+      "messages": 1,
+      "sha256": "9d8f8d342e3f153b39bc77c1423aacc27d8c8dbb14187dbd6c320632f378051b"
+    },
+    {
+      "path": "plots/plotStyle.m",
+      "changed": true,
+      "comments": 22,
+      "messages": 0,
+      "sha256": "fb2aaec791e34a4c886647d1a0fa97e104ae280de1c09676ced0fc8de02db51f"
+    },
+    {
+      "path": "plots/provEnglish.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "6d526f8e49cec3539a950dfdb102e84aca04e2e3338f97acb7b2aa6893db6ebf"
+    },
+    {
+      "path": "plots/refreshFigure.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "2d4fffef8e5fa6d8a2b6ae114ee174ee90e9de56759aab2edca113733e9f3b30"
+    },
+    {
+      "path": "plots/saveFigure.m",
+      "changed": true,
+      "comments": 6,
+      "messages": 0,
+      "sha256": "d86c0164c11152c57fdc636439aacd57b1b45f3f3b5e14bd2008d8bff99f1f5d"
+    },
+    {
+      "path": "plots/scaleForExport.m",
+      "changed": true,
+      "comments": 10,
+      "messages": 1,
+      "sha256": "1c666060b0a113fd9255915c6545a0b4d347d144ed3dd0e5943c6a17125dd426"
+    },
+    {
+      "path": "plots/siteEnglish.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "147cbc0f22bba0f9a47f1311a5c30a727040815432c44055f4486f1065cfcbee"
+    },
+    {
+      "path": "plots/softFill.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "582c44ab18c30a2e4f28e1301f0496872c9a884cc3bdefb39766aeb30c7dd895"
+    },
+    {
+      "path": "plots/style3d.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "f02cb8c0d6d43f0c134353a4a898bbe985a29eee5077435c21213d235890745d"
+    },
+    {
+      "path": "plots/styleAxes.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "5a3bbadb8a25345844e9b9c821060244d5c0c1ecad28aa81bf303fff68f497e8"
+    },
+    {
+      "path": "plots/styleColorbar.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "577090cf19408eeeac910918a81a548385ef4903cda69279c82eb43b10aa61b8"
+    },
+    {
+      "path": "plots/styledFigure.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "108d59cb7e23c6a37042e4849bd7c9ca1be5746485870418ba33116d13990992"
+    },
+    {
+      "path": "plots/tcol.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "207cd87b64fdf82299bc5f2ad370954073b6ebcd674db8e13f3d553b99c23167"
+    },
+    {
+      "path": "plots/tieRank.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "9a96ff956d53043d0b18ab455dd4adf67f140e71ea2b8744744700595408b516"
+    },
+    {
+      "path": "plots/twoSlope.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "6dbe3950926e9da844eaf6abf842e4797e2872398d6f61634147efe8f76ebc63"
+    },
+    {
+      "path": "policies/behaviorPolicy.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 0,
+      "sha256": "0fce5b3b98195cd2b577083125c5ae88d7c5a1ad47f7b792b98d3b90bf5a52aa"
+    },
+    {
+      "path": "policies/freeCapacity.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "b29165aa80ce0b2577e30b070f46293d1c133491eb1f0d79e1ff648758c3ce77"
+    },
+    {
+      "path": "policies/jointPolicy.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "3b9a20862ef0f459449748b69cc966dbdb8c06d7c43c739a9249ae0270a93e19"
+    },
+    {
+      "path": "policies/minCover.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "42da208ce2479668a39a536b2f3dd04ca24018a6267ca8f44b4fd3a4f0d04b47"
+    },
+    {
+      "path": "policies/policyAct.m",
+      "changed": true,
+      "comments": 19,
+      "messages": 0,
+      "sha256": "1c54387ad2ccca10622d8cc7a991af591570f4c80e6ad9bde7c4cf36ae67215d"
+    },
+    {
+      "path": "policies/policyBaseStock.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "e627d4279f6b2ed442a39b616bdc036b4f872fb7d283df1e6510252cbb4cfd78"
+    },
+    {
+      "path": "policies/policyEmbedding.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "ef5518a257370342d66bfa65668d6aba3e777cf7d758250637c6d0bb9ead705f"
+    },
+    {
+      "path": "policies/policyLibrary.m",
+      "changed": true,
+      "comments": 13,
+      "messages": 0,
+      "sha256": "1fca918a892efde2ec69d9e13148d045134c7d330d3eae95227594ae457b58ee"
+    },
+    {
+      "path": "policies/waterfill.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "6b561ab6e004a96810dbefcc5751e71354b297ca56b823e24382684b4cf16cf1"
+    },
+    {
+      "path": "reproduceRun.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "eced481c12ca76a8844807a46172e8b475b240247ed3cfcb0c124abd974a7e53"
+    },
+    {
+      "path": "setupPaths.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 2,
+      "sha256": "efe318f13e99a7ab441994f8c7010a87ef39e7ea24818288558851ca37d3fa6c"
+    },
+    {
+      "path": "showFigures.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 3,
+      "sha256": "cce6ec0babdef69394b6feb2ccefea29e47f711a2ccba96bff39cefcef0e7d68"
+    },
+    {
+      "path": "tests/TestCTDFReference.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "0c7502f36c1cd19afe07eda7036c28f90f0ec8370a7781537152866e94730aec"
+    },
+    {
+      "path": "tests/TestCTDFRegressions.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "0ca1d52b5ccf779eedbe3ccb520245099abe1de78358a23157a0abce6541216e"
+    },
+    {
+      "path": "tests/TestConservation.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "3391736409d01cc3a8abef9274b0f41d82ceee7abecc5758268106b4b30eae7c"
+    },
+    {
+      "path": "tests/TestCriticalMassSmall.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "b85e6459c12dc363de7c0bac48ebcdedfcbea1660fc35ad443f2c3b69c258119"
+    },
+    {
+      "path": "tests/TestDataEntrypoints.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "41e48d11d1d3284c80e65cb3ece4ee0383667927238bf33ca877e3b55b1d4665"
+    },
+    {
+      "path": "tests/TestDegenerateTail.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "1c954fba2021942e0f3e88578974ab32b156679e06a31399dbbfd3d6ba210576"
+    },
+    {
+      "path": "tests/TestDirichlet.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "2ee3631fd78c03cfc102c15bb2e32a63a8c3d40f9e4596128d9e068b1cc709c6"
+    },
+    {
+      "path": "tests/TestEventRiskDomain.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "dec935426fba00f3254c4731b86b506d4e6f094e10829b68a76521e7b5618d25"
+    },
+    {
+      "path": "tests/TestExactCTDFOperator.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "2e8894ac39f7c1e4b5036afe3335cc82a3b8c4336d3e143de20ecc7d359f6a66"
+    },
+    {
+      "path": "tests/TestExperimentSelection.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "1b97d6441302d9c2dbc434d7f75673bfc48eb1228016af5dd826d9ff24408b15"
+    },
+    {
+      "path": "tests/TestFrozenPlanMargins.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "fc1642bb3ffad7387731925622e4857008ad8799005363cd248b11132bdaf46a"
+    },
+    {
+      "path": "tests/TestInnerLP.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "73c310308d4ea7b23decf1156f4fc972a2fd0a0bab2aeeda27c6d1b3f04f4b82"
+    },
+    {
+      "path": "tests/TestMPCExecution.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "dd01638e2c83365622e5c8d705db0bfcb81448932cdcc2df0190330dc8509d3e"
+    },
+    {
+      "path": "tests/TestNational.m",
+      "changed": true,
+      "comments": 10,
+      "messages": 0,
+      "sha256": "c16c9382a373bd4270710fae62dd363ddce6566964134aefe551978f7fd5d172"
+    },
+    {
+      "path": "tests/TestNationalContinuity.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "541d72500f180588398f55d1b2e1ff14d61e9edc4306ba41d36eecce72101f0e"
+    },
+    {
+      "path": "tests/TestNationalFinance.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "26810482ce7e2114d073814ea78281ce25a6c98f2ae7e875849a9941e37b0b99"
+    },
+    {
+      "path": "tests/TestNullSpace.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "bd2a83adf8d96648c74d097b603a8d2ac13b64c94c3d8d2cbbf1b8ef92d26cd3"
+    },
+    {
+      "path": "tests/TestODE.m",
+      "changed": true,
+      "comments": 5,
+      "messages": 0,
+      "sha256": "0c8d7766d133b1329681bdc4e2a76b198efda5b11af329c82eb5c1a1dd2cdb2d"
+    },
+    {
+      "path": "tests/TestObservedCapacity.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "da8283632da528373595469f479783a738034cd0a4e08890631b42c5bc3b1479"
+    },
+    {
+      "path": "tests/TestPaperDefinitions.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "a9647e5aaf595bb73ec93c1385d79d5942a7b42ce059ae7646d1381ccd23d608"
+    },
+    {
+      "path": "tests/TestPaperEvaluation.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "2d864ab438086288cf83ba8781302a5fb8a03c0ed39d0ec0cf85e88e4bf566ef"
+    },
+    {
+      "path": "tests/TestPaperExports.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "f5a537f65c51d718afeb9ddcbc9951184506c9b5128e17f31373f97682b528e6"
+    },
+    {
+      "path": "tests/TestPaperProtocol.m",
+      "changed": true,
+      "comments": 3,
+      "messages": 0,
+      "sha256": "7bd34f90c2bac96bcc6455cdb0a0a5f9a07f23b404cad43f0b6eb238ed6619b2"
+    },
+    {
+      "path": "tests/TestPhysicsCorrections.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "f7eeb9689b94831db5e74d6e899675c2b05912279ae65e8c4ae50e93c1783873"
+    },
+    {
+      "path": "tests/TestPipelineShift.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "1d95ef19563aabf8bcb37d343d5c92a216d61036623c3d2a645af37ae527ac59"
+    },
+    {
+      "path": "tests/TestPredictionAccuracy.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "5bccb8706b375aa2316e8136c8bf7e8c2dceaa67699af35e8987b9ff8f368913"
+    },
+    {
+      "path": "tests/TestPreparedBuffers.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "3fd55a4c8c485f8426f1eba57e3b9734eb8259cbe611dedd1e5233088f9f55c5"
+    },
+    {
+      "path": "tests/TestReferenceCalendar.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "70b2205aefab24008d62da562ae292a04db9c28020d938769d37555a13cc7696"
+    },
+    {
+      "path": "tests/TestResearchProtocol.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "bbb9a726943aa95ac3b600354c31a387e303ef4a349321d455f230405b2a9ec2"
+    },
+    {
+      "path": "tests/TestRetirementAccounting.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "abd5116b17200f48b005db9cc74a0e606e66ba9db83d01bac4f4edcbc0042af9"
+    },
+    {
+      "path": "tests/TestRunProvenanceCollision.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "de919c75bdb04df71d4ea182cb9bafbea74e1caf2f54854a4404613395c366f8"
+    },
+    {
+      "path": "tests/TestScalingTiming.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "106cbd43ff3e5563ece5a97f417afddde39b1fceae6ff185e34cf61d3a6adac4"
+    },
+    {
+      "path": "tests/TestSimplexProjection.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "af8c2c09b3bce9748b11073516107a4f1a53b1f4a36bac2f86322dbe4e700aba"
+    },
+    {
+      "path": "tests/TestStepOrder.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 0,
+      "sha256": "c1e1b18c0950977153e589a22340e8e3b2ca668e1a9b106d0e441f0c50b76bf1"
+    },
+    {
+      "path": "tests/TestStorageCapacity.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "bd36e5da45d89cf6de2939992ec514bd68d7cf938329d434e2a284797ccb9d64"
+    },
+    {
+      "path": "tests/TestTurnoverTiming.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "ddaedea3ff5bcdf998a85c9df268815ec26eb3fbf5949927a4c3d4b91fccada4"
+    },
+    {
+      "path": "tests/TestW1.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "810839081fd90b188ede93ff26e8f20beeb53a99fbc0794f6f95f6710326d5a1"
+    },
+    {
+      "path": "tests/TestWeatherEventStats.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "bba4e5dad54233c61f5e33e92f8801c47d76d78a490b783bf028fe289a8e6050"
+    },
+    {
+      "path": "tests/TestWeatherFit.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 0,
+      "sha256": "6b9fc8b2d4ee96a81af96eec5a8bd384148feba982f8e57fd9042e4a45737c3a"
+    },
+    {
+      "path": "tests/makeTestCase.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "8c7b7924a6157d5225d213772b5fc8fa02c3ae5ca064b7e7c11dacaafa3eec67"
+    },
+    {
+      "path": "tests/makeTinyCTDFCase.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "c43fc07b384dbbfde0d661be4d936db2994a53668fc6c44da670f360ed20299e"
+    },
+    {
+      "path": "topo/buildScaledCase.m",
+      "changed": true,
+      "comments": 10,
+      "messages": 1,
+      "sha256": "d6e2d508dba444016b93d5b3244b18f93f8921689be78b6dac51ad5956663d4f"
+    },
+    {
+      "path": "topo/buildStateIndex.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 0,
+      "sha256": "ce78591b8deeccbed7d982a97789afe74a35e7807d1a97b3e964b2285e26c9e5"
+    },
+    {
+      "path": "topo/buildTopology.m",
+      "changed": true,
+      "comments": 9,
+      "messages": 12,
+      "sha256": "c9cb89d7de8e0b19f3458e18ddb14d0c8391ae8017f6f7fb0bf3f85c6ba9db2b"
+    },
+    {
+      "path": "topo/computeTloop.m",
+      "changed": true,
+      "comments": 8,
+      "messages": 2,
+      "sha256": "064a99c2168137c2fce938de57a645d005f83b1c5accdd170dd6d3a9e46ca80d"
+    },
+    {
+      "path": "utils/configureRuntime.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "73ceda490ce8c8174d1677e6a7fb535358db371ff63ae9a8f89f58c7adfdf29a"
+    },
+    {
+      "path": "utils/fileSHA256.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "db9aaffbb671f4c3a9e45bf6230f86dd52d635827bfb591b6d68d6d44a27be55"
+    },
+    {
+      "path": "utils/loadChunked.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "cd78647c5eb675283b4860ea87852365b635fa5f88a98e24cc18d5e1e5290264"
+    },
+    {
+      "path": "utils/logMsg.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "e490fea3959072de11571e6020d8e0cf4ab90a2dd6f5a95b3b059f3789c7afae"
+    },
+    {
+      "path": "utils/newRunDir.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 4,
+      "sha256": "27f778877a5e693e91b085bf2db20779190fd97536a79fe771477c0be0d94322"
+    },
+    {
+      "path": "utils/quantileLin.m",
+      "changed": true,
+      "comments": 2,
+      "messages": 0,
+      "sha256": "2aed3fb4decbb7aa0bfce48348a44e3a381b6a9f3ee3e8691c703a69f2cb3d36"
+    },
+    {
+      "path": "utils/runLengths.m",
+      "changed": true,
+      "comments": 1,
+      "messages": 0,
+      "sha256": "a05fd0a4888be445ff4e1e32c6f160d638892795c2e19a31a90967493d5be9c4"
+    },
+    {
+      "path": "utils/saveChunked.m",
+      "changed": true,
+      "comments": 4,
+      "messages": 0,
+      "sha256": "1df9212a6eb8c3d3563898e600c4e79d908f0e847f049b5fd8ba282957ef9f3c"
+    },
+    {
+      "path": "utils/sourceFingerprint.m",
+      "changed": false,
+      "comments": 0,
+      "messages": 0,
+      "sha256": "ed9d320e52e4fa31211e9df501bee34b5033280ef2c318dff230dcca4293c241"
+    },
+    {
+      "path": "data/national/prep/make_national.py",
+      "changed": true,
+      "comments": 6,
+      "docstrings": 1,
+      "messages": 1,
+      "sha256": "71f9c26291180047fb6d6830ae33763bb1e0416632f9a0a0762f497495b17c85"
+    }
+  ],
+  "numeric_files": [
+    {
+      "path": "artifacts/paper/E2_episodes.csv",
+      "bytes": 173023,
+      "sha256": "abb888a1b55119a0077174e9f759486143dc09a19ab6d06854746acf05164079"
+    },
+    {
+      "path": "artifacts/paper/E2_summary.csv",
+      "bytes": 16208,
+      "sha256": "c16e32ea263114f1b7c9be1e6a27bced0e7fde855f1bba03dede675d4e34be08"
+    },
+    {
+      "path": "artifacts/paper/E3_episodes.csv",
+      "bytes": 100173,
+      "sha256": "2f952351e5bdc73b466e0600e889ef5d7142944156eb8e3f44e7afcc8b95011d"
+    },
+    {
+      "path": "artifacts/paper/E3_summary.csv",
+      "bytes": 19537,
+      "sha256": "9da08f8dd1fd1890674203e4a88aa264e22108c3ed1a6da9a2996eec9f074de2"
+    },
+    {
+      "path": "artifacts/paper/e2_results.mat",
+      "bytes": 537783,
+      "sha256": "c7625676eb7348ebb8909203c2ed334c44ace1950504f00bfa6c61828ed7d39e"
+    },
+    {
+      "path": "artifacts/paper/manifest.csv",
+      "bytes": 1220,
+      "sha256": "8167cc4d5f2609ea9f20c0fb3bb267ccfeccc8fbecbdc4ae41cbb6c72adef213"
+    },
+    {
+      "path": "config/design_point.mat",
+      "bytes": 796,
+      "sha256": "9d35cb77ca41e3c919c3446452dba3d59cc6c1dfe904da53007cc7f2571093f0"
+    },
+    {
+      "path": "data/national/coal_plants_cn.csv",
+      "bytes": 108718,
+      "sha256": "36cd5f9fae1b92eaebe09b7476b782aa3540a8c7fd0fd821c12d62b37ee8f597"
+    },
+    {
+      "path": "data/national/prov_stats_2019.csv",
+      "bytes": 2093,
+      "sha256": "39948cba29f1ecfe544cf03b34a6409d1edd3ae69b1e868bff2354446b295306"
+    },
+    {
+      "path": "data/national/provinces_cn.csv",
+      "bytes": 1724,
+      "sha256": "6ed41b1869881997c5c6358371631cc7a51c2e2c8f72aeef5936a0b99d33af25"
+    },
+    {
+      "path": "data/national/re_points_cn.csv",
+      "bytes": 4937,
+      "sha256": "c46fd055297b0668b528c1bef2227221828b4b2a63665e4ecf0a98c88ba710b2"
+    },
+    {
+      "path": "data/national/salt_cn.csv",
+      "bytes": 1626,
+      "sha256": "aa14e983ac63caea80c44b13775fb0a6ed9d6afdc414ef2db61d73a9950994a7"
+    },
+    {
+      "path": "data/national/uhv_dc_cn.csv",
+      "bytes": 2832,
+      "sha256": "a2538b6a47859bccacfd42cd856608ef30272de6a73ff1a538f80f5f60f590db"
+    },
+    {
+      "path": "docs/validation/2026-11-28/saved-summary-comparison.csv",
+      "bytes": 6231,
+      "sha256": "5425cc2058105c47d5f4917ff61bd0ae5de751a0ae8d970b695bd1b39c67717b"
+    },
+    {
+      "path": "docs/validation/2026-11-28/static-checks.csv",
+      "bytes": 6514,
+      "sha256": "1efcf43775afae5ef9a92ba6e42297443a6755af9166bd9d2081ca6a970fae8a"
+    },
+    {
+      "path": "docs/validation/2026-11-28/tests.csv",
+      "bytes": 13938,
+      "sha256": "e8a4a0c2761b01dd8d47c798d15020e81d7bbe4a4e823d7814356e906da70827"
+    }
+  ]
+}

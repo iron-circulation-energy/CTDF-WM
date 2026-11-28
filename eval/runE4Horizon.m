@@ -1,14 +1,14 @@
 function e4 = runE4Horizon(C, gt, models, seed)
-%RUNE4HORIZON E4 长时域预测精度：γ ∈ gt.gammas 下比较 M1、M3、M4。
-%   M1、M4：取 γ 课程中训练到该 γ 的阶段目标网络（model.stage(g).ema）一次采样；
-%   M3：一步模型逐步展开 T ~ Geometric(1 − γ) 步（截断于 p.exp.stepwiseTcap），每步施加终端投影；
-%   与 groundTruthSM 的真值样本比较：
-%     W1        保留的兼容列名；distanceMethod 区分精确经验 W1 与 sqrt(D) 缩放切片距离；
+%RUNE4HORIZON E4 long-horizon prediction accuracy: compare M1, M3, M4 for γ ∈ gt.gammas.
+%   M1, M4: sample once using the stage target network trained to that γ in the γ curriculum (model.stage(g).ema);
+%   M3: roll out the one-step model for T ~ Geometric(1 − γ) steps (truncated at p.exp.stepwiseTcap), applying terminal projection at every step;
+%   compare against ground-truth samples from groundTruthSM:
+%     W1        Retained for column-name compatibility; distanceMethod distinguishes exact empirical W1 from sqrt(D)-scaled sliced distance;
 %     valueErr  |Q̃ − Q| / |Q|，Q = mean r(X)/(1 − γ)，r = −1ᵀz/C_ref；
-%     consErr   最终样本的最大守恒相对误差 max|1ᵀx − c|/c；negFrac 含负分量的样本比例。
-%   models：结构体，字段 M1、M3、M4（缺失的方法跳过）。
-%   输出 e4.raw：逐状态/年/种子/γ 记录；e4.table：先种子再状态再天气年份聚合，
-%   95% CI 基于天气年份均值；无来源年份或不足两年时 CI 为 NaN。
+%     consErr   Maximum relative conservation error of final samples max|1ᵀx − c|/c; negFrac fraction of samples with negative components.
+%   models: struct with M1, M3, M4 fields (skip missing methods).
+%   Output e4.raw: records by state/year/seed/γ; e4.table: aggregate over seeds, then states, then weather years;
+%   95% CIs are based on weather-year means; CI is NaN when source years are absent or fewer than two years are available.
 
 p = C.p;
 ctx = C.ctx;
@@ -28,7 +28,7 @@ for g = 1:numel(gt.gammas)
         if ~strcmp(names{a}, 'M3')
             gi = find(abs([mdl.stage.gamma] - gam) < 1e-9, 1);
             if isempty(gi)
-                continue;                      % 该模型未训练到此 γ（例如时域课程的对照模型）
+                continue;                      % This model was not trained to this γ (e.g., the horizon-curriculum ablation).
             end
         end
         plan=predictionSamplingPlan(p,gt,g,names{a});

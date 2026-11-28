@@ -1,7 +1,7 @@
 function F14_breakeven(e6, p, S, outBase)
-%F14_BREAKEVEN 图 F14：铁路、水运单位千瓦时运费（含铁锈回运）随运距的变化与特高压单位输电成本（E6）。
-%   运费 = c^tr·d·(1 + m_Ox)/(η̄·h_Fe·1000)（元/kWh），η̄ 为改造机组平均效率；圆点为盈亏平衡运距；
-%   竖虚线为还原站—枢纽干线的实际运距；p.transport.railCostRange 存在时以阴影表示铁路运价范围。
+%F14_BREAKEVEN F14: rail and waterborne freight per kWh (including rust return) versus distance, and UHV unit transmission costs (E6).
+%   Freight = c^tr·d·(1 + m_Ox)/(η̄·h_Fe·1000) (CNY/kWh), where η̄ is mean retrofit-unit efficiency; dots mark breakeven distances;
+%   vertical dashed lines mark actual station—hub trunk distances; if p.transport.railCostRange exists, shade the rail-freight-rate range.
 
 be = e6.breakeven;
 d = be.d(:)';
@@ -57,7 +57,7 @@ saveFigure(fig, outBase);
 end
 
 function [dist, nm] = trunkDistances(p)
-% 还原站 → 枢纽（或电厂）铁粉线路的运距与名称（同一运距只保留一条）
+% Distances and names of station → hub (or plant) iron-powder routes (retain only one route per distinct distance)
 N = p.net.nodes;
 L = p.net.lines;
 dist = [];

@@ -1,24 +1,24 @@
 function [p, rep] = prepareRealData(p)
-%PREPAREREALDATA 实测气象数据准备（浩吉算例）：ERA5 逐时再分析 → 风光容量因子与负荷指数 → 偏差校正
-%   → 日尺度 CSV（readWeatherCSV 格式）→ 用训练年份估计气象过程参数并写回 p.weather。
-%   [p, rep] = prepareRealData(p)，配置见 p.weather.era5（params_default 的 haoji 算例）。
+%PREPAREREALDATA Prepare measured weather data (Haoji case): ERA5 hourly reanalysis → wind/solar capacity factors and load index → bias correction
+%   → daily CSV (readWeatherCSV format) → estimate weather-process parameters from training years and write to p.weather.
+%   [p, rep] = prepareRealData(p); see p.weather.era5 for configuration (Haoji case in params_default).
 %
-%   流程：
-%   1 下载：fetchERA5OpenMeteo 按站点、年份下载（首次运行需联网，约 (还原侧站点 + 负荷站点) × 年数 次请求；
-%     原始数据缓存在 era5.dataDir/raw/，再次运行或中断后重跑只下载缺失年份）。年份为 era5.years 与尾部年
-%     era5.tailYear（尾部年只作为最后一个模型年的前瞻尾部，不进入训练、验证或测试）。
-%   2 风电：等效风速 U（密度修正，era5ToHourly）→ 通用功率曲线 windCF；偏差校正系数 α_k 使站点 k 在校正年
-%     era5.windCalYear 的年平均容量因子等于其所在省区官方风电利用小时数/8760（era5.windTarget），
-%     α 对全部年份统一使用（只用一个年度统计量，不使用测试年份数据）；windBiasCorrect = false 时 α = 1。
-%   3 光伏：era5ToHourly 的固定倾角模型；era5.pvTarget 为有限值时同样按校正年做比例校正，否则不校正。
-%   4 多站点按 windWeight、pvWeight 加权得到系统容量因子；日电量 E = cap·24·日平均容量因子。
-%   5 负荷：负荷站点日平均气温按 loadWeight 加权，指数 l = 1 + aC·max(T − TC, 0) + aH·max(TH − T, 0)，
-%     再除以训练年份均值（年均负荷 = p.load.mean）；era5.loadFile 非空时改用该文件（列 year, day, load）。
-%   6 规模：rescaleCap 为真时按“训练年平均风光电量与合成算例相同”换算风光装机（保持原规模校准的能量平衡），
-%     换算系数写入 rep。
-%   7 写出 CSV 与报告（dataDir/haoji_daily.csv、era5_report.csv、fit_report.mat，后者含训练年月份 × 时刻平均容量因子
-%     monthHourW、monthHourS，供图 F02 使用），并调用 fitWeatherModel。
-%   全部计算由缓存的原始数据确定性地得到，同一参数重复调用结果一致（断点续跑的参数核对据此通过）。
+%   Procedure:
+%   1 Download: fetchERA5OpenMeteo downloads by site and year (network required on first run; about (reduction-side sites + load sites) × years requests;
+%     raw data cached in era5.dataDir/raw/; reruns or restarts after interruption download only missing years). Years include era5.years and tail year
+%     era5.tailYear (used only as the final model year's look-ahead tail, excluded from training, validation, and testing).
+%   2 Wind: equivalent wind speed U (density-corrected, era5ToHourly) → generic power curve windCF; bias factor α_k makes site k's annual mean capacity factor in calibration year
+%     era5.windCalYear equal its province's official wind utilization hours/8760 (era5.windTarget),
+%     with the same α applied to all years (uses one annual statistic, no test-year data); α = 1 when windBiasCorrect = false.
+%   3 PV: fixed-tilt model in era5ToHourly; if era5.pvTarget is finite, apply proportional correction in the calibration year, otherwise leave uncorrected.
+%   4 Weight sites by windWeight and pvWeight to obtain system capacity factors; daily energy E = cap·24·daily mean capacity factor.
+%   5 Load: weight load-site daily mean temperatures by loadWeight; index l = 1 + aC·max(T − TC, 0) + aH·max(TH − T, 0),
+%     then divide by the training-year mean (annual mean load = p.load.mean); if era5.loadFile is nonempty, use that file instead (columns year, day, load).
+%   6 Scaling: if rescaleCap is true, scale wind/solar capacity to match the synthetic case's training-year mean wind/solar energy (preserving the energy balance calibrated at the original scale),
+%     and write the scaling factors to rep.
+%   7 Write CSV and reports (dataDir/haoji_daily.csv, era5_report.csv, fit_report.mat; the latter contains training-year mean capacity factors by month × hour,
+%     monthHourW and monthHourS, for Figure F02), then call fitWeatherModel.
+%   All calculations are deterministic from cached raw data, so repeated calls with identical parameters agree (allowing parameter checks when resuming).
 
 e = p.weather.era5;
 w0 = p.weather;
@@ -34,10 +34,10 @@ tr = w0.train;
 cal = find(allY == e.windCalYear, 1);
 fo = struct('vars', {e.vars}, 'rawDir', rawDir, 'pause', e.pause, 'model', e.model, 'timezone', e.timezone, ...
     'url', e.url);
-fprintf('准备 ERA5 数据：还原侧站点 %d 个、负荷站点 %d 个、%d—%d 年（首次运行需下载）。\n', numel(e.reSites), ...
+fprintf('Preparing ERA5 data: %d reduction sites, %d load sites, years %d–%d (downloads required on the first run).\n', numel(e.reSites), ...
     numel(e.loadSites), allY(1), allY(end));
 
-% 风光
+% Wind and solar
 nS = numel(e.reSites);
 cfWh = zeros(24, 365, nA);
 cfSh = zeros(24, 365, nA);
@@ -57,7 +57,7 @@ for k = 1:nS
     end
     if e.windBiasCorrect
         if isempty(cal)
-            error('prepareRealData:cal', '校正年 %d 不在下载年份内。', e.windCalYear);
+            error('prepareRealData:cal', 'Calibration year %d is outside the downloaded years.', e.windCalYear);
         end
         alpha(k) = calibrateAlpha(U(:, :, cal), s.windTarget / 8760, e);
     end
@@ -78,14 +78,14 @@ cfSh = cfSh / ss;
 cfWd = squeeze(mean(cfWh, 1))';          % nA×365
 cfSd = squeeze(mean(cfSh, 1))';
 
-% 负荷
+% Load
 if ~isempty(e.loadFile)
     L = readtable(e.loadFile);
     lraw = zeros(nA, 365);
     for m = 1:nA
         v = L.load(L.year == allY(m));
         if numel(v) < 365
-            error('prepareRealData:load', '负荷文件中 %d 年不足 365 天。', allY(m));
+            error('prepareRealData:load', 'The load file contains fewer than 365 days for year %d.', allY(m));
         end
         lraw(m, :) = v(1:365);
     end
@@ -93,7 +93,7 @@ else
     Tm = zeros(nA, 365);
     wl = [e.loadSites.weight];
     foT = fo;
-    foT.vars = {'temperature_2m'};               % 负荷站点只需气温
+    foT.vars = {'temperature_2m'};               % Load sites need only temperature
     for k = 1:numel(e.loadSites)
         s = e.loadSites(k);
         H = fetchERA5OpenMeteo(s, allY, foT);
@@ -106,7 +106,7 @@ else
 end
 lidx = lraw / mean(reshape(lraw(tr, :), [], 1));
 
-% 规模换算（保持训练年平均风光电量与合成算例相同）
+% Capacity scaling (match training-year mean wind/solar energy to the synthetic case)
 kW = 1;
 kS = 1;
 if e.rescaleCap
@@ -118,7 +118,7 @@ if e.rescaleCap
     p.re.capS = round(p.re.capS * kS / 10) * 10;
 end
 
-% 日电量与 CSV
+% Daily energy and CSV
 EWa = p.re.capW * 24 * cfWd;
 ESa = p.re.capS * 24 * cfSd;
 ELa = p.load.mean * 24 * lidx;
@@ -129,21 +129,21 @@ T = table(yy(:), dd(:), reshape(EWa', [], 1), reshape(ESa', [], 1), reshape(ELa'
     'VariableNames', {'year', 'day', 'EW', 'ES', 'EL'});
 writetable(T, csvFile, 'Encoding', 'UTF-8');
 
-% 逐时统计（日内形状）
+% Hourly statistics (intraday shapes)
 hs.windProfile = mean(reshape(cfWh(:, :, tr), 24, []), 2);
 [hs.dayLen, hs.noon] = pvSpread(cfSh(:, :, 1:Y));
 
-% 写回参数并估计气象过程
+% Write back parameters and estimate the weather process
 p.weather.source = 'csv';
 p.weather.csvFile = csvFile;
 p.weather.csvLastIsTail = true;
 p.weather.Y = Y;
 [p, fit] = fitWeatherModel(p, EWa(1:Y, :), ESa(1:Y, :), ELa(1:Y, :), tr, hs);
 
-% 报告
+% Report
 rep = struct('alpha', alpha, 'pvScale', pvScale, 'siteHours', siteHours, 'capScale', [kW, kS], ...
     'capW', p.re.capW, 'capS', p.re.capS, 'fit', fit, 'years', allY, 'csvFile', csvFile);
-% 训练年月份 × 时刻平均容量因子（图 F02）
+% Training-year mean capacity factors by month × hour (Figure F02)
 mo = month(datetime(2001, 1, 1) + caldays(0:364));
 rep.monthHourW = zeros(12, 24);
 rep.monthHourS = zeros(12, 24);
@@ -156,23 +156,23 @@ R = table(allY(:), 8760 * mean(cfWd, 2), 8760 * mean(cfSd, 2), mean(lidx, 2), ..
 writetable(R, fullfile(e.dataDir, 'era5_report.csv'), 'Encoding', 'UTF-8');
 save(fullfile(e.dataDir, 'fit_report.mat'), 'rep');
 [~, p.weather.provenanceFile] = writeWeatherProvenance(p, rep);
-fprintf(['ERA5 数据准备完成：风电偏差校正系数 α = %s；训练年平均利用小时数 风电 %.0f h、光伏 %.0f h；', ...
-    '风光装机换算为 %d / %d MW；低风光状态频率 %.3f，平均持续 %.1f d，训练年最长连续 %d d。\n'], ...
+fprintf(['ERA5 data prepared: wind bias-correction factor alpha = %s; mean training-year full-load hours: wind %.0f h, PV %.0f h; ', ...
+    'wind/PV capacity scaled to %d / %d MW; low-renewable regime frequency %.3f, mean duration %.1f d, longest training-year spell %d d.\n'], ...
     mat2str(alpha, 3), 8760 * fit.meanCfW, 8760 * fit.meanCfS, p.re.capW, p.re.capS, fit.freq(2), ...
     fit.meanLowDays, fit.maxLowRunTrain);
 end
 
 function a = calibrateAlpha(U, target, e)
-% 切出风速造成非单调性；按切出断点分段找可达根。
+% Cut-out wind speed causes nonmonotonicity; search for attainable roots in intervals separated by cut-out breakpoints.
 [a,matched] = calibrateWindAlpha(U,target,e);
 if ~matched
-    error('prepareRealData:alpha', '偏差校正无解：目标容量因子 %.3f 超出 α ∈ [0.3, 3] 的可达范围，请检查站点或目标值。', ...
+    error('prepareRealData:alpha', 'Bias correction has no solution: target capacity factor %.3f is unreachable for alpha in [0.3, 3]; check the site or target.', ...
         target);
 end
 end
 
 function m = synthMeanCF(w, kind)
-% 合成气象过程的平均容量因子（平稳分布加权的状态乘子 × 季节均值，忽略截断与 AR 项的二阶效应）
+% Mean capacity factors of the synthetic weather process (stationary-distribution-weighted regime multipliers × seasonal means, ignoring second-order clipping and AR effects)
 [V, Dg] = eig(w.P');
 [~, k] = min(abs(diag(Dg) - 1));
 pis = real(V(:, k));
@@ -185,8 +185,8 @@ end
 end
 
 function [dl, noon] = pvSpread(C)
-% 逐日光伏有效日照时长与出力重心：以逐时容量因子为权重的时刻均值 μ 与方差 v，
-% 对 sin 形状（hourlyProfiles）有 v = dl²·(1/4 − 2/π²)，故 dl = sqrt(v/(1/4 − 2/π²))；日电量过小（< 0.01·24）时记 NaN
+% Daily effective PV daylight duration and output centroid: time mean μ and variance v weighted by hourly capacity factors;
+% for the sinusoidal shape (hourlyProfiles), v = dl²·(1/4 − 2/π²), hence dl = sqrt(v/(1/4 − 2/π²)); record NaN when daily energy is too small (< 0.01·24)
 t = (1:24)' - 0.5;
 Y = size(C, 3);
 dl = NaN(Y, 365);

@@ -1,12 +1,12 @@
 function [loss, grads, l1, l2] = td2Loss(net, Xt1, u1, Xt2, u2, cond, wEmb, t, gamma, meta, cfg)
-%TD2LOSS 守恒约束 TD²-CFM 损失及其对网络参数的梯度（供 dlfeval 调用）。
+%TD2LOSS Conservation-constrained TD²-CFM loss and gradients with respect to network parameters (called by dlfeval).
 %   L(θ) = (1−γ)·E‖P·v_θ(X_t | s, w, t) − (S′ − X_0)‖² + γ·E‖P·v_θ(X̂_t | s, w, t) − P·v_θ̄(X̂_t | s′, w, t)‖²
-%   第一项：X_t = (1−t)·X_0 + t·S′（直线路径），回归一步转移的条件速度；
-%   第二项：X̂_t 为目标网络在条件 (s′, w) 下自 X_0 积分到 t 的状态，回归目标网络的投影速度（自举）。
-%   Dirichlet 源下两项目标满足 1ᵀu_mat = 0，投影不增加损失。
-%   采用 Gaussian 源的对照模型，其一步目标不满足该条件。
-%   γ = 0 时只含第一项（逐步推演模型 M3 的一步模型）。损失按维数 D 平均。
-%   输入 Xt1、u1、Xt2、u2、cond、wEmb、t 为数值数组；net 为 dlarray 参数结构体。
+%   First term: X_t = (1−t)·X_0 + t·S′ (straight path), regressing the one-step transition's conditional velocity;
+%   second term: X̂_t is the target-network state integrated from X_0 to t under condition (s′, w), regressing the target network's projected velocity (bootstrapping).
+%   With a Dirichlet source, both targets satisfy 1ᵀu_mat = 0, and projection does not increase the loss.
+%   The Gaussian-source control model's one-step target does not satisfy this condition.
+%   At γ = 0 only the first term remains (the one-step model used for stepwise M3 rollout). Average loss over dimension D.
+%   Inputs Xt1, u1, Xt2, u2, cond, wEmb, t are numeric arrays; net is a struct of dlarray parameters.
 
 D = meta.dimX;
 c = velocityCondition(net, cond, wEmb);

@@ -1,7 +1,7 @@
 function [h, cnt] = hexbinPatch(ax, x, y, nx, ny, xl, yl)
-%HEXBINPATCH 六边形分箱密度图（与 matplotlib hexbin 的网格定义一致，不依赖工具箱）。
-%   nx、ny 为横、纵向六边形个数，xl、yl 为范围；颜色为 log10(计数)（使用坐标轴当前色图，CDataMapping 为 scaled），
-%   边线白色。输出 patch 句柄与各六边形计数。
+%HEXBINPATCH Hexagonal-bin density plot (same grid definition as matplotlib hexbin, no toolbox dependency).
+%   nx and ny are horizontal and vertical hexagon counts, xl and yl are ranges; color is log10(count) (current axes colormap, CDataMapping scaled),
+%   with white edges. Return the patch handle and counts for each hexagon.
 
 x = double(x(:));
 y = double(y(:));

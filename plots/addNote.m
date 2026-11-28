@@ -1,6 +1,6 @@
 function addNote(fig, S, txt)
-%ADDNOTE 在图窗右下角标注说明文字（如数据性质、近似位置）；S.note（冒烟算例提示）非空时一并标注。
-%   文字按 TeX 解释（可写 P_F、W_1 等下标），说明中不要出现未转义的 \ 与 ^。
+%ADDNOTE Add explanatory text at the lower right of the figure (e.g., data type or approximate locations); also include S.note (smoke-test notice) if nonempty.
+%   Interpret text as TeX (allowing subscripts such as P_F, W_1); do not include unescaped \ or ^ in notes.
 
 parts = {};
 if nargin >= 3 && ~isempty(txt)

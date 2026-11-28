@@ -1,26 +1,26 @@
 function model = trainCTDF(ds, norm, ctx, lib, cfg, opts)
-%TRAINCTDF 训练守恒约束时序差分流世界模型（CTDF-WM）。
-%   训练样本为未扰动转移 (s, w, s′)（a = π_w(s)），以策略嵌入 w 为条件学习 m^{π_w}(·|s)。
-%   每步：抽取批量，t ~ U(0,1)（逐样本）；
-%     第一项：X_0 ~ m_0，X_t = (1−t)·X_0 + t·S′，目标 S′ − X_0；
-%     第二项：X_0′ ~ m_0，X̂_t = 目标网络在 (s′, w) 下自 X_0′ 以中点法（步长 t/nOde）积分到 t，
-%             目标为目标网络在 (X̂_t, s′, w, t) 的投影速度；在线网络在 (X̂_t, s, w, t) 求值；
-%   AdamW（解耦权重衰减）+ 梯度裁剪；目标网络按 EMA 更新（系数 cfg.ema）。
-%   γ 课程：cfg.useGammaCurriculum 为真时依次训练 cfg.gammaStages 并热启动；否则只训练最后一个 γ，
-%   总步数相同（单要素对照 E5）。
-%   学习诊断（补充图 10）：每 diagEvery 步把批量拆为 nMicro 个微批分别求梯度，以 Tr Cov 估计梯度方差；
-%   每阶段末在验证状态上计算模型样本与后继测度真值的切片 W1（opts.gtVal，可选）。
-%   分布收缩经验检验：最后阶段每 snapEvery 步保存目标网络快照（至多 maxSnaps 个）。
-%   断点续训（opts.ckptFile 非空时）：每 cfg.ckptEvery 步（按累计步数 iter）与每个 γ 阶段结束时保存检查点——在线网络
-%   （移回 CPU）、目标网络、Adam 一阶/二阶矩、累计步数、刚完成的阶段序号 stageIdx 与该阶段内步序号 stepIdx、
-%   阶段末处理是否已完成 stageDone、两个随机流的状态、诊断量、快照、各阶段结果与键（tag、种子、训练设置、可用转移数、
-%   γ 阶段与各阶段步数）。先写同目录临时文件再改名（原子写入）。启动时若检查点存在且键一致，则恢复全部状态并从下一步
-%   继续（CPU 上与不中断的训练逐位一致）；键不一致或文件无法读取时警告、删除旧检查点并从头训练。正常结束后删除检查点。
+%TRAINCTDF Train a conservation-constrained temporal-difference flow world model (CTDF-WM).
+%   Training samples are unperturbed transitions (s, w, s′) (a = π_w(s)); learn m^{π_w}(·|s) conditioned on policy embedding w.
+%   Each step: sample a batch and t ~ U(0,1) per sample;
+%     First term: X_0 ~ m_0, X_t = (1−t)·X_0 + t·S′, target S′ − X_0;
+%     Second term: X_0′ ~ m_0; X̂_t is obtained by integrating the target network from X_0′ to t under (s′, w), using midpoint steps of t/nOde;
+%             the target is the target network's projected velocity at (X̂_t, s′, w, t); evaluate the online network at (X̂_t, s, w, t);
+%   AdamW (decoupled weight decay) + gradient clipping; update the target network by EMA (coefficient cfg.ema).
+%   γ curriculum: if cfg.useGammaCurriculum is true, train cfg.gammaStages sequentially with warm starts; otherwise train only the final γ,
+%   with the same total number of steps (single-component comparison E5).
+%   Learning diagnostics (Supplementary Figure 10): every diagEvery steps, split the batch into nMicro microbatches, compute their gradients, and estimate gradient variance as Tr Cov;
+%   at each stage end, compute sliced W1 between model samples and ground-truth successor measures on validation states (optional opts.gtVal).
+%   Empirical distribution-contraction check: save target-network snapshots every snapEvery steps in the final stage (at most maxSnaps).
+%   Resumable training (nonempty opts.ckptFile): save a checkpoint every cfg.ckptEvery cumulative steps iter and at each γ-stage end, containing the online network
+%   (moved to CPU), target network, Adam first/second moments, cumulative steps, last completed stage index stageIdx and within-stage step index stepIdx,
+%   stage-end-processing flag stageDone, both random-stream states, diagnostics, snapshots, stage results, and a key (tag, seed, training settings, available transition count,
+%   γ stages and steps per stage). Write a temporary file in the same directory, then rename it (atomic write). If an existing checkpoint has a matching key, restore all state and resume from the next step
+%   (bitwise identical to uninterrupted training on CPU); if the key mismatches or the file is unreadable, warn, delete the old checkpoint, and restart training. Delete the checkpoint after normal completion.
 %
-%   opts 字段：seed、tag、gtVal（可选，见 groundTruthSM）、verbose、gammaStages（可覆盖 cfg）、
-%             ckptFile（可选，检查点文件路径；缺省不保存检查点）。
-%   输出 model：ema（数值参数，采样用）、net（dlarray 在线参数）、meta、cfg、norm、gammaFinal、
-%              stage（各阶段 γ 与 EMA 快照）、snaps、diag。
+%   opts fields: seed, tag, gtVal (optional; see groundTruthSM), verbose, gammaStages (can override cfg),
+%             ckptFile (optional checkpoint path; no checkpoint is saved by default).
+%   Output model: ema (numeric parameters for sampling), net (dlarray online parameters), meta, cfg, norm, gammaFinal,
+%              stage (γ and EMA snapshot for each stage), snaps, diag.
 
 if nargin < 6
     opts = struct();
@@ -31,7 +31,7 @@ verbose = getOpt(opts, 'verbose', true);
 stages = getOpt(opts, 'gammaStages', cfg.gammaStages);
 ckptFile = getOpt(opts, 'ckptFile', '');
 rs = RandStream('twister', 'Seed', seed);
-rsEval = RandStream('twister', 'Seed', seed + 7919);   % 诊断评估用独立随机流，不扰动训练随机数（单要素对照可比）
+rsEval = RandStream('twister', 'Seed', seed + 7919);   % Diagnostics use an independent random stream without disturbing training draws (comparable single-component ablations)
 
 n = norm.n;
 D = norm.D;
@@ -46,7 +46,7 @@ ema = paramsToNumeric(net);
 
 elig = find(~ds.pert);
 if isempty(elig)
-    error('trainCTDF:data', '没有可用于训练的未扰动转移。');
+    error('trainCTDF:data', 'No unperturbed transitions are available for training.');
 end
 Wemb = single(embeddingsFromIds(lib, ds.id(:, elig)));
 cFrom = ds.c(ds.from(elig));
@@ -59,7 +59,7 @@ else
     stepsList = cfg.stepsPerStage * numel(stages);
 end
 if any(stageList > 0) && 1 / (1 - stageList(end)) < ctx.Tl.mean
-    warning('trainCTDF:horizon', '最终有效时域 %.1f d 短于闭环周转时间 %.1f d。', 1 / (1 - stageList(end)), ctx.Tl.mean);
+    warning('trainCTDF:horizon', 'The final effective horizon %.1f d is shorter than the closed-loop turnaround time %.1f d.', 1 / (1 - stageList(end)), ctx.Tl.mean);
 end
 
 avgG = [];
@@ -69,17 +69,17 @@ dgn.loss = [];
 dgn.l1 = [];
 dgn.l2 = [];
 dgn.gnorm = [];
-dgn.gradVar = zeros(0, 3);          % [阶段, 步, Tr Cov]
+dgn.gradVar = zeros(0, 3);          % [stage, step, Tr Cov]
 dgn.stageGamma = stageList;
 dgn.horizonW1 = nan(numel(stageList), 1);
 snaps = {};
 stage = struct('gamma', {}, 'ema', {});
 prec = cfg.precision;
 
-% ---------------- 断点续训：读取检查点 ----------------
-% 检查点记录最近完成的阶段序号 stageIdx 与该阶段内的步序号 stepIdx；stageDone 表示该阶段的阶段末处理（记录阶段
-% 快照、阶段末 W1）是否已执行：为真时从第 stageIdx + 1 阶段的第 1 步开始，否则从第 stageIdx 阶段的第 stepIdx + 1 步
-% 继续（stepIdx 等于该阶段步数时内层循环为空，只执行一次尚未执行的阶段末处理）。
+% ---------------- Resume training: read checkpoint ----------------
+% The checkpoint records the latest completed stageIdx and its within-stage stepIdx; stageDone indicates whether stage-end processing (stage
+% snapshot and stage-end W1) has run: if true, start at step 1 of stage stageIdx + 1; otherwise resume at step stepIdx + 1 of stage stageIdx
+% (if stepIdx equals the stage length, the inner loop is empty and only the pending stage-end processing runs, once).
 useCk = ~isempty(ckptFile);
 ckEvery = getOpt(cfg, 'ckptEvery', inf);
 stepCk = useCk && isfinite(ckEvery) && ckEvery >= 1;
@@ -91,8 +91,8 @@ if useCk
     key.normalizer = norm;
     key.library = lib;
 end
-s0 = 1;                 % 开始（继续）训练的阶段
-it0 = 0;                % 该阶段已完成的步数
+s0 = 1;                 % Stage at which to start (resume) training
+it0 = 0;                % Number of completed steps in this stage
 if useCk && isfile(ckptFile)
     ck = readCkpt(ckptFile, key, tag);
     if ~isempty(ck)
@@ -120,7 +120,7 @@ if useCk && isfile(ckptFile)
             it0 = ck.stepIdx;
         end
         if verbose
-            fprintf('[%s] 从检查点恢复（%s）：累计已完成 %d 步。\n', tag, ckptFile, iter);
+            fprintf('[%s] Resumed from checkpoint (%s): %d steps completed in total.\n', tag, ckptFile, iter);
         end
     end
 end
@@ -129,7 +129,7 @@ for sIdx = s0:numel(stageList)
     gamma = stageList(sIdx);
     itStart = 1;
     if sIdx == s0
-        itStart = it0 + 1;              % 续训：跳过检查点之前已完成的步
+        itStart = it0 + 1;              % Resume: skip steps already completed before the checkpoint
     end
     for it = itStart:stepsList(sIdx)
         iter = iter + 1;
@@ -174,7 +174,7 @@ for sIdx = s0:numel(stageList)
         dgn.l2(end + 1) = metrics(3);
         dgn.gnorm(end + 1) = gn;
 
-        % 梯度方差诊断
+        % Gradient-variance diagnostics
         if mod(it, cfg.diagEvery) == 0 || it == stepsList(sIdx)
             mB = floor(B / cfg.nMicro);
             s1 = 0;
@@ -188,10 +188,10 @@ for sIdx = s0:numel(stageList)
                 s2 = s2 + sum(gv .^ 2);
             end
             gbar = s1 / cfg.nMicro;
-            trCov = s2 / cfg.nMicro - sum(gbar .^ 2);        % 微批梯度协方差的迹（Welford 等价形式）
+            trCov = s2 / cfg.nMicro - sum(gbar .^ 2);        % Trace of microbatch-gradient covariance (Welford-equivalent form)
             dgn.gradVar(end + 1, :) = [sIdx, it, double(gather(trCov))];
         end
-        % 分布收缩快照（最后阶段）
+        % Distribution-contraction snapshots (final stage)
         if sIdx == numel(stageList) && mod(it, cfg.snapEvery) == 0
             snaps{end + 1} = paramsToCPU(ema); %#ok<AGROW>
             if numel(snaps) > cfg.maxSnaps
@@ -199,17 +199,17 @@ for sIdx = s0:numel(stageList)
             end
         end
         if verbose && (it == 1 || mod(it, max(1, floor(stepsList(sIdx) / 5))) == 0)
-            fprintf('[%s] γ=%.2f 步 %d/%d  损失 %.4e（一步项 %.4e，自举项 %.4e）\n', tag, gamma, it, ...
+            fprintf('[%s] gamma=%.2f, step %d/%d, loss %.4e (one-step term %.4e, bootstrap term %.4e)\n', tag, gamma, it, ...
                 stepsList(sIdx), dgn.loss(end), dgn.l1(end), dgn.l2(end));
         end
-        % 断点续训：本步全部状态更新（含诊断与快照）之后保存检查点
+        % Resume support: save checkpoint after all state updates for this step (including diagnostics and snapshots)
         if stepCk && mod(iter, ckEvery) == 0
             saveCkpt(ckptFile, key, net, ema, avgG, avgSq, iter, sIdx, it, false, rs, rsEval, dgn, snaps, stage);
         end
     end
     stage(sIdx).gamma = gamma;
     stage(sIdx).ema = paramsToCPU(ema);
-    % 阶段末预测误差（相对后继测度真值）
+    % Stage-end prediction error (relative to ground-truth successor measures)
     if isfield(opts, 'gtVal') && ~isempty(opts.gtVal)
         gv = opts.gtVal;
         gi = find(abs(gv.gammas - gamma) < 1e-9, 1);
@@ -218,13 +218,13 @@ for sIdx = s0:numel(stageList)
             dgn.horizonW1(sIdx) = evalAgainstGT(tmpModel, gv, gi, rsEval, ctx);
         end
     end
-    % 断点续训：阶段末保存检查点（stageDone = true，续训时从下一阶段开始，本阶段的阶段末处理不会重复执行）
+    % Resume support: save checkpoint at stage end (stageDone = true; resume at the next stage without repeating this stage's end processing)
     if useCk
         saveCkpt(ckptFile, key, net, ema, avgG, avgSq, iter, sIdx, stepsList(sIdx), true, rs, rsEval, dgn, snaps, stage);
     end
 end
 
-model.net = dlupdate(@gather, net);          % 在线网络参数移回 CPU，缓存的模型可在无 GPU 的机器上读取
+model.net = dlupdate(@gather, net);          % Move online-network parameters to CPU so cached models can be loaded on machines without a GPU
 model.ema = paramsToCPU(ema);
 model.meta = meta;
 model.cfg = cfg;
@@ -235,14 +235,14 @@ model.snaps = snaps;
 model.diag = dgn;
 model.useGPU = useGPU;
 model.tag = tag;
-% 训练正常结束：删除检查点（及中断时可能残留的临时文件）
+% Normal training completion: delete checkpoint (and any temporary files left by interruption)
 if useCk
     deleteIfExists(ckptFile);
     deleteIfExists(ckptTmpName(ckptFile));
 end
 end
 
-% ---------------- 局部函数 ----------------
+% ---------------- Local functions ----------------
 function v = getOpt(s, f, d)
 if isfield(s, f) && ~isempty(s.(f))
     v = s.(f);
@@ -323,13 +323,13 @@ w1 = mean(vals);
 end
 
 function c = trainingCfg(cfg)
-% 检查点键中的训练设置：去掉不影响训练数值的字段（检查点间隔；决策设置与设备选择，与模型缓存指纹一致）
+% Training settings in checkpoint key: omit fields that do not affect training numerics (checkpoint interval, decision settings, and device selection; consistent with the model-cache fingerprint)
 c = rmfield(cfg, intersect(fieldnames(cfg), {'ckptEvery', 'lambda', 'lambdaGrid', 'K', 'gpiMode', 'varthetaDays', ...
     'useGPU'}));
 end
 
 function ck = readCkpt(f, key, tag)
-% 读取检查点；键不一致（训练设置、数据、种子或阶段已改变）或文件无法读取时警告、删除旧文件并返回空（从头训练）
+% Read checkpoint; if its key mismatches (changed training settings, data, seed, or stages) or the file is unreadable, warn, delete the old file, and return empty (train from scratch)
 ck = [];
 try
     L = load(f, 'ck');
@@ -337,17 +337,17 @@ try
         ck = L.ck;
         return;
     end
-    warning('trainCTDF:ckpt', '[%s] 检查点 %s 与当前训练设置不一致，删除后从头训练。', tag, f);
+    warning('trainCTDF:ckpt', '[%s] Checkpoint %s does not match the current training settings; deleting it and restarting training.', tag, f);
 catch
-    warning('trainCTDF:ckpt', '[%s] 检查点 %s 无法读取（文件损坏或格式不符），删除后从头训练。', tag, f);
+    warning('trainCTDF:ckpt', '[%s] Checkpoint %s cannot be read (corrupt file or incompatible format); deleting it and restarting training.', tag, f);
 end
 delete(f);
 end
 
 function saveCkpt(f, key, net, ema, avgG, avgSq, iter, sIdx, it, stageDone, rs, rsEval, dgn, snaps, stage)
-% 原子写入检查点：先保存到同目录的临时文件，再改名覆盖（中断时不会留下损坏的检查点）
+% Atomic checkpoint write: save to a temporary file in the same directory, then rename to replace the target (interruption cannot leave a corrupt checkpoint)
 ck.key = key;
-ck.net = dlupdate(@gather, net);          % 在线网络移回 CPU
+ck.net = dlupdate(@gather, net);          % Move online network to CPU
 ck.ema = paramsToCPU(ema);
 ck.avgG = avgG;
 ck.avgSq = avgSq;
@@ -356,9 +356,9 @@ if ~isempty(avgG)
     ck.avgSq = dlupdate(@gather, avgSq);
 end
 ck.iter = iter;
-ck.stageIdx = sIdx;                       % 最近完成的阶段序号
-ck.stepIdx = it;                          % 该阶段内最近完成的步序号
-ck.stageDone = stageDone;                 % 该阶段的阶段末处理是否已完成
+ck.stageIdx = sIdx;                       % Latest completed stage index
+ck.stepIdx = it;                          % Latest completed step index within that stage
+ck.stageDone = stageDone;                 % Whether stage-end processing has completed
 ck.rsState = rs.State;
 ck.rsEvalState = rsEval.State;
 ck.dgn = dgn;

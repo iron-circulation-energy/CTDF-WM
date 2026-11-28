@@ -1,13 +1,13 @@
 function [x, gInv, gLine] = initMaterial(c, soc, ctx, mode, rs)
-%INITMATERIAL 按循环铁总质量 c 与初始荷电状态 soc 初始化物料分布与载体品质。
-%   虚拟储备 V = reserveFrac·c（缺省 0）；铁 c_Fe = soc·(c − V)，锈 c_Ox = (1 − soc)·(c − V)。
-%   mode = 'deterministic'：按 p.init.feSplit / oxSplit 在 电厂/还原站/枢纽/管道 间分配
-%          （电厂按容量份额、还原站按还原功率份额、枢纽与管道格均分），品质指数为 1；
-%   mode = 'random'：在全部铁分量（含在途铁）与全部锈分量上分别按 Dirichlet(1) 随机分配，
-%          品质指数在 [floor, 1] 上均匀抽样（数据采集用，保证状态覆盖）。
-%   对两种物料分别按目的库存+全部在途预留的仓容约束重分配；保留总量与SOC。
-%   要求的Fe或Ox总量超过各自总仓容时明确报错，不裁掉物料。
-%   输出满足 1ᵀx = c、x ≥ 0、capacityMap*x ≤ capInv。
+%INITMATERIAL Initialize material distribution and carrier quality from total circulating iron mass c and initial state of charge soc.
+%   Virtual reserve V = reserveFrac·c (default 0); iron c_Fe = soc·(c − V), oxide c_Ox = (1 − soc)·(c − V).
+%   mode = 'deterministic': allocate among power plants/reduction stations/hubs/pipelines using p.init.feSplit / oxSplit
+%          (plants by capacity share, reduction stations by reduction-power share, hubs and pipeline cells equally), with quality index 1;
+%   mode = 'random': independently allocate across all iron components (including in-transit iron) and all oxide components using Dirichlet(1),
+%          with quality indices sampled uniformly from [floor, 1] (for data collection to ensure state coverage).
+%   Reallocate each material separately subject to storage constraints on destination inventory + all in-transit reservations; preserve total mass and SOC.
+%   Explicitly error if requested Fe or Ox mass exceeds its total storage capacity; do not discard material.
+%   Output satisfies 1ᵀx = c, x ≥ 0, capacityMap*x ≤ capInv.
 
 p = ctx.p;
 idx = ctx.idx;
@@ -62,7 +62,7 @@ switch lower(mode)
         gInv = lo + (1 - lo) * rand(rs, idx.nInv, 1);
         gLine = lo + (1 - lo) * rand(rs, topo.nE, 1);
     otherwise
-        error('initMaterial:mode', '未知初始化方式 %s。', mode);
+        error('initMaterial:mode', 'Unknown initialization mode %s.', mode);
 end
 % Project each material's proposed allocation onto destination-group capacity.
 % Preserve Fe/Ox totals and within-group proportions; do not discard excess.
@@ -88,7 +88,7 @@ for mat = 1:2
         end
     end
 end
-% 消除舍入误差，使 1ᵀx = c 精确成立（残差计入最大分量，保持 V 的设定值与非负性）
+% Remove rounding error so 1ᵀx = c holds exactly (add residual to the largest component, preserving the specified V and nonnegativity)
 [~, im] = max(x);
 x(im) = x(im) + (c - sum(x));
 checkStorageCapacity(x,ctx);

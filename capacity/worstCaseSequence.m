@@ -1,9 +1,9 @@
 function seqs = worstCaseSequence(Dmax, Umax, gap, reps)
-%WORSTCASESEQUENCE 有界扰动集下的对抗事件序列族（临界循环质量检查）。
-%   'N' 常规日，'D' 低风光日，'U' 富余日；相邻事件之间留 gap 天恢复期（A4）。
-%   族：DU（低风光与富余交替，低风光先）、UD（富余先）、DD（连续低风光事件）、UU（连续富余事件）、
-%       D1（单次低风光）、U1（单次富余）。各事件取最大持续天数 D_max、U_max。
-%   输出 seqs：结构体，各字段为字符行向量。
+%WORSTCASESEQUENCE Adversarial event-sequence families under bounded disturbances (critical circulating-mass check).
+%   'N' normal day, 'D' low-wind/solar day, 'U' surplus day; adjacent events have a gap-day recovery interval (A4).
+%   Families: DU (alternating low-wind/solar and surplus, deficit first), UD (surplus first), DD (consecutive low-wind/solar events), UU (consecutive surplus events),
+%       D1 (single low-wind/solar event), U1 (single surplus event). Each event uses the maximum duration D_max or U_max.
+%   Output seqs: a structure with character row vectors as fields.
 
 if nargin < 4
     reps = 3;

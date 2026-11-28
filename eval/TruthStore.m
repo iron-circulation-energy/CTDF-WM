@@ -1,6 +1,6 @@
 classdef TruthStore < handle
-    %TRUTHSTORE 各候选固定策略在训练年上的实测日均成本（按循环质量缓存），供价值校准使用（见 CalibStore）。
-    %   每个质量 c 只计算一次：候选 × 训练年 × 常规工况的固定策略回合（逐回合缓存于 epDir，并行执行）。
+    %TRUTHSTORE Observed mean daily fixed-policy costs for each candidate over training years (cached by circulating mass), for value calibration (see CalibStore).
+    %   Compute once per mass c: candidate × training year × normal-operation fixed-policy episodes (cached per episode in epDir, executed in parallel).
     properties
         ctx
         W

@@ -1,10 +1,10 @@
 function F02_resourceSurface(mh, W, p, S, outBase)
-%F02_RESOURCESURFACE 补充图 2：风电容量因子的月份 × 时刻分布（模板“月份 × 时刻热力图 + 右侧月均值 + 红框 + 下方日内曲线”）。
-%   mh：12×24 训练年月份 × 时刻平均容量因子（0—1，prepareRealData 由 ERA5 逐时数据计算，保存在 fit_report.mat）；
-%   为空时由模型表示（训练年日电量 × 典型日形状，hourlyProfiles）计算。
-%   底色为月份 × 时刻容量因子（%），红框标出最大值单元，深色框标出最小值单元；
-%   同一坐标区以右侧副轴叠加冬季（12—2 月）与夏季（6—8 月）日内曲线：细线为逐训练年，阴影为 25%—75% 分位，
-%   白衬粗线为均值。函数名沿用旧版（三维曲面），调用不变。
+%F02_RESOURCESURFACE Supplementary Fig. 2: wind capacity factors by month × hour (template: "month × hour heatmap + monthly means on the right + red box + intraday curves below").
+%   mh: 12×24 mean capacity factors by month × hour over training years (0—1; prepareRealData computes from hourly ERA5 and saves in fit_report.mat);
+%   if empty, calculate from the model representation (training-year daily energy × typical daily profile, hourlyProfiles).
+%   Background shows month × hour capacity factor (%); a red box marks the maximum cell, a dark box the minimum;
+%   overlay winter (December—February) and summer (June—August) intraday curves on the same axes using the right secondary axis: thin lines for individual training years, shading for 25%—75% quantiles,
+%   and thick lines with white backing for means. Retain the old function name (3D surface) and calling interface.
 
 src = lab(S, 'ERA5 训练年逐时数据', 'ERA5 hourly data, training years');
 if isempty(mh)
@@ -31,7 +31,7 @@ if hi - lo < 1e-9
 end
 mon = lab(S, {'1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'}, ...
     {'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'});
-% 逐训练年的冬、夏季日内曲线（W 可用时）
+% Winter and summer intraday curves for each training year (when W is available)
 yrW = [];
 yrS = [];
 try
@@ -67,7 +67,7 @@ ylim(ax, [0.5, 12.5]);
 styleAxes(ax, S);
 set(ax, 'XTick', 0:3:21, 'YTick', 1:12, 'YTickLabel', mon, 'TickLength', [0, 0], 'YColor', S.tick);
 xlabel(ax, lab(S, '时刻/h', 'Hour of day'));
-% 叠加：日内曲线（右侧副轴）
+% Overlay: intraday curves (right secondary axis)
 ao = axes(fig, 'Position', get(ax, 'Position'), 'Color', 'none', 'YAxisLocation', 'right', 'XAxisLocation', 'top');
 hold(ao, 'on');
 hh = 0:23;

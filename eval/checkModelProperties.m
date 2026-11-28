@@ -1,18 +1,18 @@
 function vp = checkModelProperties(model, ctx, lib, ds, gt, th, opts)
-%CHECKMODELPROPERTIES 守恒与模型性质的数值检查，输出补充表 4。
-%   模型相关检验（M1，目标网络参数，最终 γ）：
-%     生成支撑、自举目标支撑：测试状态与数据集下一状态 s′（自举目标）处的生成样本，越界比例（|1ᵀx − c| > 1e−9·c 或
-%                     min x < −1e−9·c）应为 0；同时报告终端投影前的守恒误差与负值比例；
-%     流路径内部性：Dirichlet 源与直线路径 X_t = (1−t)X_0 + tX_1 在 t ∈ (0,1) 的样本位于缩放单纯形相对内部的比例（应为 1）；
-%     零空间投影：同一批数据上逐样本比较 ‖P·v − u‖² 与 ‖v − u‖²（u = S′ − X_0），比值应不超过 1；
-%             双精度下生成 ODE 全程的守恒误差（应为舍入误差量级）；
-%     终端投影：W1(Π#q, m) / W1(q, m) ≤ 1（q 为终端投影前样本，m 为真值样本，精确 W1）；
-%     精确有限算子：独立于网络的下一状态固定点、γ 收缩与投影检查；
-%     网络诊断：相邻目标快照在有限测试集上的最大 W1 变化；
-%     固定仿射风险：同一对经验测度上的 |R̃ − R| ≤ L·W1。
-%   理论检验（th 字段，来自 capacity/）：massBalance、criticalMass、eventRisk，汇入补充表 4。
-%   opts 字段：K（样本数，缺省 min(gtSamples, exactW1Max)）、nBatch（缺省 512）、seed。
-%   输出 vp：各项数值与 table（补充表 4：检查项、对应关系、结果、判据、是否满足）。
+%CHECKMODELPROPERTIES Numerical checks of conservation and model properties; output Supplementary Table 4.
+%   Model-related checks (M1, target-network parameters, final γ):
+%     Generated and bootstrap-target support: generated samples at test states and dataset next states s′ (bootstrap targets); out-of-bounds fraction (|1ᵀx − c| > 1e−9·c or
+%                     min x < −1e−9·c) should be 0; also report conservation errors and negative-value fractions before terminal projection;
+%     Flow-path interiority: fraction of Dirichlet-source and straight-path X_t = (1−t)X_0 + tX_1 samples in the relative interior of the scaled simplex for t ∈ (0,1) (should be 1);
+%     Null-space projection: compare ‖P·v − u‖² with ‖v − u‖² per sample in the same batch (u = S′ − X_0); ratio should not exceed 1;
+%             conservation error throughout the generated ODE in double precision (should be at roundoff scale);
+%     Terminal projection: W1(Π#q, m) / W1(q, m) ≤ 1 (q: pre-projection samples; m: ground-truth samples; exact W1);
+%     Exact finite operator: next-state fixed point, γ contraction, and projection checks independent of the network;
+%     Network diagnostics: maximum W1 change between adjacent target snapshots over a finite test set;
+%     Fixed affine risk: |R̃ − R| ≤ L·W1 for the same pair of empirical measures.
+%   Theoretical checks (th fields, from capacity/): massBalance, criticalMass, eventRisk, incorporated into Supplementary Table 4.
+%   opts fields: K (sample count, default min(gtSamples, exactW1Max)), nBatch (default 512), seed.
+%   Output vp: numerical results and table (Supplementary Table 4: check, corresponding relationship, result, criterion, satisfied or not).
 
 p = ctx.p;
 if nargin < 7
@@ -31,7 +31,7 @@ nB = min(getf(opts, 'nBatch', 512), nnz(~ds.pert));
 mS = size(gt.S0, 2);
 tolC = 1e-9;
 
-% ---------- 生成支撑、自举目标支撑：生成样本与自举目标的越界比例 ----------
+% ---------- Generated and bootstrap-target support: out-of-bounds fractions of generated samples and bootstrap targets ----------
 [smp, raw] = sampleGHM(model, gt.S0, gt.c0, gt.emb0, K, rs);
 [vp.viol, vp.consMax, vp.negFrac] = feasStats(smp, gt.c0, n, tolC);
 [vp.rawConsMax, vp.rawNegFrac] = rawStats(raw, n);
@@ -44,10 +44,10 @@ Ep = embeddingsFromIds(lib, ds.id(:, pick));
 [vp.violBoot, vp.consMaxBoot] = feasStats(smpB, cp, n, tolC);
 [vp.rawConsMaxBoot, vp.rawNegFracBoot] = rawStats(rawB, n);
 
-% ---------- 流路径内部性：源分布与直线路径的相对内部 ----------
+% ---------- Flow-path interiority: relative interior of source distribution and straight paths ----------
 S0b = double(ds.S(:, ds.from(pick)));
 X1 = toModel(Sp, cp, norm);
-% 数据集以单精度存储：物料分量按和归一化，消除存储舍入（真实下一状态严格满足 1ᵀx = c）
+% Dataset stored in single precision: normalize material components by their sum to remove storage roundoff (true next states satisfy 1ᵀx = c exactly)
 X1(1:n, :) = n * X1(1:n, :) ./ sum(X1(1:n, :), 1);
 X0 = double(sampleSource(model.meta, n, norm.matScale, nB, setfield(cfg, 'precision', 'double'), rs)); %#ok<SFLD>
 t = rand(rs, 1, nB) * (1 - 2e-6) + 1e-6;
@@ -55,7 +55,7 @@ Xt = (1 - t) .* X0 + t .* X1;
 vp.interiorFrac = mean(all(Xt(1:n, :) > 0, 1) & abs(sum(Xt(1:n, :), 1) - n) <= 1e-12 * n);
 vp.sourceTangent = max(abs(sum(X1(1:n, :) - X0(1:n, :), 1)));
 
-% ---------- 零空间投影：投影前后损失之比与 ODE 守恒 ----------
+% ---------- Null-space projection: loss ratio before/after projection and ODE conservation ----------
 lc = log(cp / norm.cRef);
 Xs = toModel(S0b, cp, norm);
 cond = [Xs; lc];
@@ -84,7 +84,7 @@ for k = 1:cfg.nOde
 end
 vp.odeConsErr = odeErr;
 
-% ---------- 终端投影：终端投影的 W1 比值 ----------
+% ---------- Terminal projection: W1 ratio for terminal projection ----------
 ratio5 = zeros(mS, 1);
 w1raw = zeros(mS, 1);
 w1proj = zeros(mS, 1);
@@ -99,7 +99,7 @@ for q = 1:mS
             'Projection non-expansion requires a nonnegative reference with the same active mass.');
     end
     originalG=G(1:n,:);
-    G(1:n, :) = n * G(1:n, :) ./ sum(G(1:n, :), 1);     % 真值样本单精度存储，归一化后严格位于 𝓜(c)
+    G(1:n, :) = n * G(1:n, :) ./ sum(G(1:n, :), 1);     % Ground-truth samples stored in single precision lie exactly in 𝓜(c) after normalization
     vp.referenceRepairMax(q)=max(vecnorm(G(1:n,:)-originalG,2,1));
     Q = raw(:, :, q);
     QP = Q;
@@ -115,7 +115,7 @@ vp.w1Final = mean(w1proj);
 % Independent, finite exact examples. These never use training snapshots.
 vp.exactOperator = checkExactOperator();
 
-% ---------- 网络诊断：有限测试集的最大 W1 快照变化 ----------
+% ---------- Network diagnostics: maximum W1 snapshot change over a finite test set ----------
 vp.contraction = struct('d', [], 'ratio', [], 'meanRatio', NaN, 'gamma', model.gammaFinal);
 if numel(model.snaps) >= 3
     nSn = numel(model.snaps);
@@ -144,7 +144,7 @@ vp.neuralDiagnostics.snapshotDistance = vp.contraction;
 vp.neuralDiagnostics.snapshotDistance.scope = 'maximum over the recorded finite test set only';
 vp.neuralDiagnostics.snapshotDistance.checkType = 'neural_diagnostic';
 
-% ---------- 短缺暴露误差：断供风险误差界 ----------
+% ---------- Shortage-exposure error: supply interruption risk error bound ----------
 GFe = full(ctx.margin.GFe);
 gFe0 = ctx.margin.gFe0;
 th6 = cfg.varthetaDays * max(mean(ctx.stats.deltaDbarP), 1e-6); % Same positive scale as riskValue.
@@ -176,7 +176,7 @@ vp.riskErrL = Lc;
 vp.riskErrorSpec = struct('type','empirical_measure_identity','metric','exact_w1_raw_margin_coordinates', ...
     'marginKind','dispatched_pipeline');
 
-% ---------- 补充表 4 ----------
+% ---------- Supplementary Table 4 ----------
 rows = {};
 if isfield(th, 'massBalance') && ~isempty(th.massBalance)
     l1 = th.massBalance;
@@ -208,7 +208,7 @@ vp.table = cell2table(rows, 'VariableNames', {'Item', 'Property', 'Value', 'Crit
 end
 
 function [viol, consMax, negFrac] = feasStats(smp, c, n, tol)
-% 原始坐标样本 D×K×M 的守恒与非负检验（相对 c）
+% Conservation and nonnegativity checks for raw-coordinate D×K×M samples (relative to c)
 [D, K, M] = size(smp);
 X = reshape(smp(1:n, :, :), n, K * M);
 cc = repelem(reshape(c, 1, []), 1, K);
@@ -222,12 +222,12 @@ viol = mean(bad);
 consMax = max(ce);
 negFrac = mean(ng < -tol);
 if D < n
-    error('checkModelProperties:dim', '维数错误。');
+    error('checkModelProperties:dim', 'Dimension mismatch.');
 end
 end
 
 function [consMax, negFrac] = rawStats(raw, n)
-% 模型坐标（物料分量和为 n）样本的守恒与非负统计
+% Conservation and nonnegativity statistics for model-coordinate samples (material components sum to n)
 X = reshape(raw(1:n, :, :), n, []);
 consMax = max(abs(sum(X, 1) - n)) / n;
 negFrac = mean(min(X, [], 1) < -1e-9 * n);

@@ -1,6 +1,6 @@
 function fl = fluidParams(ctx, stats)
-%FLUIDPARAMS 由拓扑、统计量与参数组装流体模型参数（临界循环质量、事件风险数值验证共用）。
-%   恢复速率 dR 取常规日平均富余吸收能力与平均通量之差（至少 0.25·Φ̄），代表事件间恢复荷电状态的能力。
+%FLUIDPARAMS Assemble fluid-model parameters from topology, statistics, and parameters (shared by critical-mass and event-risk numerical checks).
+%   Recovery rate dR is mean normal-day surplus absorption capacity minus mean throughput (at least 0.25·Φ̄), representing inter-event state-of-charge recovery capability.
 
 p = ctx.p;
 fl.Phi = stats.Phi;

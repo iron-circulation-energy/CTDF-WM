@@ -1,8 +1,8 @@
 function F25_designMap(T, p, S, outBase, bMin, bSel, target)
-%F25_DESIGNMAP 补充图 20：充能功率 × 循环质量的设计图（单图，designScan 的结果）。
-%   色块为年化总成本（运行成本 + 充能侧投资年金 + 循环铁资金成本，亿元/年），格内数字为最优固定策略的年失负荷（GWh）；
-%   红框为选定的设计点（designSelect：一倍标准误内取失负荷最小），虚线框为纯总成本最低点。功率不足时增加质量几乎不降失负荷（质量以锈积压于还原站），
-%   功率足够后增加质量才缩短缺铁，二者互补。
+%F25_DESIGNMAP Supplementary Figure 20: charging-power × circulating-mass design map (single plot, designScan results).
+%   Cell colors show annualized total cost (operating cost + charging-side investment annuity + financing cost of circulating iron, CNY 100 million/year); numbers show optimal fixed-policy annual unserved load (GWh);
+%   red outline marks the selected design point (designSelect: minimum unserved load within one standard error); dashed outline marks the pure cost minimum. With insufficient power, more mass barely reduces unserved load (mass accumulates as oxide at stations);
+%   only with adequate power does more mass shorten iron shortages: the two are complementary.
 pm = unique(T.mult);
 cs = unique(T.cKt);
 Z = nan(numel(pm), numel(cs));
@@ -40,7 +40,7 @@ for i = 1:numel(pm)
         if ~isfinite(Z(i, j))
             patch(ax, j + [-0.5, 0.5, 0.5, -0.5], i + [-0.5, -0.5, 0.5, 0.5], [0.94, 0.94, 0.94], 'EdgeColor', 'w', ...
                 'LineWidth', 0.8);
-            continue;                                  % 未扫描的组合
+            continue;                                  % Unscanned combinations
         end
         v = (Z(i, j) - lo) / max(hi - lo, eps);
         col = cmap(max(1, min(size(cmap, 1), 1 + round(v * (size(cmap, 1) - 1)))), :);

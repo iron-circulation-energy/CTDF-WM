@@ -1,11 +1,11 @@
 function D = designSelect(stamps, z)
-%DESIGNSELECT 由 designScan 的结果按"一倍标准误规则"选取设计点（不重新扫描，读取已缓存的回合）。
+%DESIGNSELECT Select a design point from designScan results using the "one-standard-error rule" (read cached episodes without rescanning).
 %   D = designSelect({'20261106_114007','20261106_122556'})
-%   规则：各组合的年化总成本 = 运行成本 + 充能侧投资年金 + 循环铁资金成本。验证年只有数年，成本差异小于
-%   逐年配对差的 z 倍标准误（缺省 z = 1）时在统计上无法区分，视为并列最低；在并列组合中取年失负荷最小者。
-%   这与模型选择中的一倍标准误规则（Breiman et al. 1984；Hastie et al. 2009）同理：在无法区分的候选中取更稳健者。
-%   同时报告纯总成本最低的组合。结果写入 config/design_point.mat，并重绘图 F25（红框为选定点，虚线框为纯最低点）。
-%   各组合最优候选的逐年回合从 designScan 的缓存目录读取，缺失时重新计算（每个组合约 10 s）。
+%   Rule: annualized total cost of each combination = operating cost + charging-side capital annuity + circulating-iron financing cost. With only a few validation years, cost differences smaller than
+%   z times the standard error of yearly paired differences (default z = 1) are statistically indistinguishable and treated as tied minima; choose the least annual load shedding among ties.
+%   Analogous to the one-standard-error rule in model selection (Breiman et al. 1984; Hastie et al. 2009): choose the more robust candidate among indistinguishable alternatives.
+%   Also report the strict total-cost minimum. Write results to config/design_point.mat and redraw F25 (red box: selected point; dashed box: strict minimum).
+%   Read yearly episodes for each combination's best candidate from the designScan cache; recompute if missing (approximately 10 s per combination).
 setupPaths();
 if nargin < 2 || isempty(z)
     z = 1;
@@ -18,7 +18,7 @@ p = deriveParams(p);
 root = fullfile(p.exp.resultsRoot, 'designScan');
 T = [];
 src = {};
-for q = numel(stamps):-1:1                           % 后一次扫描优先
+for q = numel(stamps):-1:1                           % Prefer the later scan.
     Tq = readtable(fullfile(root, stamps{q}, 'designScan.csv'));
     if isempty(T)
         keep = true(height(Tq), 1);
@@ -77,8 +77,8 @@ design = struct('pMult', T.mult(b), 'cNominal', T.cKt(b) * 1e3, 'kappa', p.stati
 f = fullfile(fileparts(mfilename('fullpath')), 'config', 'design_point.mat');
 save(f, 'design', 'T');
 disp(T(T.tie, {'mult', 'cKt', 'pRedMW', 'totalAnnual', 'dTotal', 'seDiff', 'shedGWh', 'bestCurRate'}));
-fprintf(['纯总成本最低：×%g（%.0f MW）、%.2f Mt，%.4g 元/年，失负荷 %.0f GWh/年。\n', ...
-    '一倍标准误规则选定：×%g（%.0f MW）、%.2f Mt，%.4g 元/年（高 %.1f%%，标准误 %.1f%%），失负荷 %.0f GWh/年。已写入 %s。\n'], ...
+fprintf(['Minimum total cost: ×%g (%.0f MW), %.2f Mt, %.4g CNY/year, unserved energy %.0f GWh/year.\n', ...
+    'One-standard-error selection: ×%g (%.0f MW), %.2f Mt, %.4g CNY/year (%.1f%% higher, standard error %.1f%%), unserved energy %.0f GWh/year. Written to %s.\n'], ...
     T.mult(b0), T.pRedMW(b0), T.cKt(b0) / 1e3, T.totalAnnual(b0), T.shedGWh(b0), ...
     T.mult(b), T.pRedMW(b), T.cKt(b) / 1e3, T.totalAnnual(b), 100 * T.dTotal(b) / T.totalAnnual(b0), ...
     100 * T.seDiff(b) / T.totalAnnual(b0), T.shedGWh(b), f);
@@ -90,7 +90,7 @@ setappdata(groot, 'CTDF_keepFigures', true);
 try
     F25_designMap(T, p, S, fullfile(outDir, 'F25_designMap'), b0, b);
 catch err
-    warning('designSelect:fig', '设计图未能绘制：%s', err.message);
+    warning('designSelect:fig', 'Could not draw the design figure: %s', err.message);
 end
 setappdata(groot, 'CTDF_keepFigures', false);
 D = struct('design', design, 'table', T, 'dir', outDir);

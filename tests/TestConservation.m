@@ -1,6 +1,6 @@
 classdef TestConservation < matlab.unittest.TestCase
-    %TESTCONSERVATION 活动质量守恒检验：随机动作（direct 模式）与策略 + 内层调度（lp 模式）下，
-    %   逐日 |1ᵀx − c| ≤ 1e−9·c 且 x ≥ −1e−9·c；荷电状态恒等式；随机 MPC 日物料映射的列和。
+    %TESTCONSERVATION Active-mass conservation checks under random actions (direct mode) and policies + inner dispatch (lp mode):
+    %   daily |1ᵀx − c| ≤ 1e−9·c and x ≥ −1e−9·c; state-of-charge identity; column sums of stochastic MPC's daily material mapping.
 
     properties
         C

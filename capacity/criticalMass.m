@@ -1,12 +1,12 @@
 function cm = criticalMass(stats, Tl, p)
-%CRITICALMASS 临界循环质量（临界循环质量、事件风险）及其自助法置信区间。
+%CRITICALMASS Critical circulating mass (critical mass and event risk) and its bootstrap confidence interval.
 %   M_LL = Φ̄·T_loop is an average-turnover reference, never a pointwise occupancy guarantee.
 %   Optional p.stats.processReserveT declares a fixed, disjoint process reserve M_occ.
 %   Without it the numerical scan uses M_LL only as an illustrative reserve (referenceOnly=true).
 %   M_0       = M_occ + δ^U·U_max + safety.
 %   M_crit(ε) = M_0 + δ^D·ceil(ln ε / ln q); q=1 gives no finite bound.
-%   P_F(c)    = min{1, q^⌊(c − M_0)/δ^D⌋}（单次低风光事件断供概率）
-%   置信区间由 stats.bootRaw 的每个自助样本代入公式得到（2.5% 与 97.5% 分位数）。
+%   P_F(c)    = min{1, q^⌊(c − M_0)/δ^D⌋} (supply-interruption probability for a single low-wind/solar event)
+%   Confidence intervals substitute each bootstrap sample in stats.bootRaw into the formula (2.5% and 97.5% quantiles).
 
 spec = makeBufferSpec(stats,Tl,p);
 safe = spec.safetyT;

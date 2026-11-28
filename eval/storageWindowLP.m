@@ -1,12 +1,12 @@
 function o = storageWindowLP(w, P, sp, p, opt)
-%STORAGEWINDOWLP 替代方案逐小时调度线性规划（与 baselines/storageDispatchLP 相同的模型），另可给定初始储能量、
-% 窗口末储能量价值与执行段，供滚动有限预见调度 storageDispatchRolling 使用；不给 opt 时与 storageDispatchLP 结果相同。
-% opt（可选，滚动有限预见调度 storageDispatchRolling 用）：
-%   e0         初始储能量（MWh，缺省 0.5·E_cap）
-%   termValue  窗口末储能量的单位价值（元/MWh 储能量）；给出时以 −termValue·e_N 进入目标、不设末端约束，
-%              缺省为空，即末端约束 e_N ≥ e_0（原完全预见口径）
-%   commitH    只统计前 commitH 小时（执行段）的电量与成本，并返回该时刻的储能量 eCommit（缺省全部小时）
-% 变量顺序：ch、dis、e、bk、cur、shed、ovg，各 Nh 个。
+%STORAGEWINDOWLP Hourly dispatch LP for alternatives (same model as baselines/storageDispatchLP), with optional initial stored energy,
+% end-of-window stored-energy value, and execution segment for rolling limited-foresight dispatch storageDispatchRolling; without opt, results match storageDispatchLP.
+% opt (optional, for rolling limited-foresight dispatch storageDispatchRolling):
+%   e0         Initial stored energy (MWh, default 0.5·E_cap)
+%   termValue  Unit value of stored energy at window end (CNY/MWh stored); if given, enter −termValue·e_N in the objective with no terminal constraint,
+%              default empty, imposing terminal constraint e_N ≥ e_0 (original perfect-foresight convention)
+%   commitH    Count energy and cost only over the first commitH hours (execution segment), and return stored energy eCommit at that time (default all hours)
+% Variable order: ch, dis, e, bk, cur, shed, ovg, each of length Nh.
 RE = w.RE(:);
 D = w.D(:);
 Nh = numel(RE);
@@ -34,11 +34,11 @@ cH = Nh;
 if isfield(opt, 'commitH') && ~isempty(opt.commitH)
     cH = min(Nh, opt.commitH);
 end
-% 功率平衡
+% Power balance
 Ab = sparse([iC; iC; iC; iC; iC; iC], [iD; iC; iB; iU; iS; iO], ...
     [ones(Nh, 1); -ones(Nh, 1); ones(Nh, 1); -ones(Nh, 1); ones(Nh, 1); -ones(Nh, 1)], Nh, nv);
 bb = D - RE;
-% 储能动态：e_t − e_{t−1} − η_c·ch_t + dis_t/η_d = 0（t = 1 时右端为 e_0）
+% Storage dynamics: e_t − e_{t−1} − η_c·ch_t + dis_t/η_d = 0 (right-hand side e_0 at t = 1)
 rowsE = [iC; iC(2:end); iC; iC];
 colsE = [iE; iE(1:end - 1); iC; iD];
 valsE = [ones(Nh, 1); -ones(Nh - 1, 1); -sp.etaCharge * ones(Nh, 1); ones(Nh, 1) / sp.etaDischarge];
@@ -51,7 +51,7 @@ f(iB) = cBk;
 f(iU) = p.cost.piCur;
 f(iS) = p.cost.piShed;
 f(iO) = p.cost.piShed;
-f([iC; iD]) = 0.01;                           % 微小充放电成本，避免同时充放（不计入运行成本）
+f([iC; iD]) = 0.01;                           % Tiny charge/discharge cost to avoid simultaneous charging and discharging (excluded from operating cost)
 lb = zeros(nv, 1);
 ub = inf(nv, 1);
 ub([iC; iD]) = P;
@@ -67,9 +67,9 @@ Ain = sparse(0, nv);
 bin = zeros(0, 1);
 Aeq = [Ab; As];
 beq = [bb; bs];
-% 运行约束（opt.real 或 sp.real.on）：与改造情景的机组与物料约束对等。氢燃机与电解槽以在线容量 u、v 表示
-% （线性化机组组合），出力不低于最小负荷比例，燃机开机计启动成本；盐穴注采速率受限（满库 injDays、wdDays 天）；
-% 注气压缩耗能按比例折减充电效率。新增变量 u、v、su 追加在原变量之后。
+% Operating constraints (opt.real or sp.real.on): comparable to unit and material constraints in the retrofit scenario. Represent hydrogen turbines and electrolyzers by online capacities u and v
+% (linearized unit commitment), with output at least the minimum-load fraction and turbine startup costs; salt-cavern injection/withdrawal rates are limited (full inventory in injDays/wdDays days);
+% injection compression proportionally reduces charging efficiency. Append new variables u, v, su after original variables.
 R = struct('on', false);
 if isfield(sp, 'real') && isstruct(sp.real)
     R = sp.real;
@@ -82,7 +82,7 @@ if isfield(R, 'on') && R.on
     nv2 = nv + 3 * Nh;
     Ain = [Ain, sparse(0, 3 * Nh)];
     Aeq = [Aeq, sparse(size(Aeq, 1), 3 * Nh)];
-    % 压缩耗能：充电效率 η_c(1 − compLoss)
+    % Compression energy: charging efficiency η_c(1 − compLoss)
     Aeq(Nh + iC, iC) = -sp.etaCharge * (1 - R.compLoss) * speye(Nh);
     f = [f; zeros(Nh, 1); zeros(Nh, 1); R.startCost * ones(Nh, 1)];
     lb = [lb; zeros(3 * Nh, 1)];
@@ -94,10 +94,10 @@ if isfield(R, 'on') && R.on
     A2 = Z; A2(:, iD) = -I; A2(:, iUo) = R.turbMin * I;
     A3 = Z; A3(:, iC) = I; A3(:, iVo) = -I;
     A4 = Z; A4(:, iC) = -I; A4(:, iVo) = R.elMin * I;
-    % 启动：su_t ≥ u_t − u_{t−1}（t = 1 时以 0 为初值）
+    % Startup: su_t ≥ u_t − u_{t−1} (initial value 0 at t = 1)
     Dm = I - spdiags(ones(Nh, 1), -1, Nh, Nh);
     A5 = Z; A5(:, iUo) = Dm; A5(:, iSu) = -I;
-    % 盐穴采气与注气速率：dis/η_d ≤ E_cap/(24·wdDays)，η_c·ch ≤ E_cap/(24·injDays)
+    % Salt-cavern withdrawal and injection rates: dis/η_d ≤ E_cap/(24·wdDays), η_c·ch ≤ E_cap/(24·injDays)
     ub(iD) = min(ub(iD), sp.etaDischarge * Ecap / (24 * R.wdDays));
     ub(iC) = min(ub(iC), Ecap / (24 * R.injDays) / max(sp.etaCharge, eps));
     u0 = 0;
@@ -111,13 +111,13 @@ end
 prob = struct('f', f, 'Aineq', Ain, 'bineq', bin, 'Aeq', Aeq, 'beq', beq, 'lb', lb, 'ub', ub);
 [x, ~, ef, info] = solveLP(prob, p.inner.solver);
 if ef ~= 1
-    error('retirementCounterfactual:solve', '退役情景调度求解失败（%s）。', string(info.status));
+    error('retirementCounterfactual:solve', 'Retirement-scenario dispatch solve failed (%s).', string(info.status));
 end
 h = (1:cH)';
 o.eue = sum(x(iS(h)));
 o.op = cBk * sum(x(iB(h))) + p.cost.piCur * sum(x(iU(h))) + p.cost.piShed * (sum(x(iS(h))) + sum(x(iO(h))));
 if isfield(R, 'on') && R.on
-    o.op = o.op + R.startCost * sum(x(iSu(h)));      % 启动成本计入运行成本
+    o.op = o.op + R.startCost * sum(x(iSu(h)));      % Include startup cost in operating cost
 end
 o.cur = sum(x(iU(h)));
 o.RE = sum(RE(h));

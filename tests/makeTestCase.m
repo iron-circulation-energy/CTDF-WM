@@ -1,5 +1,5 @@
 function C = makeTestCase()
-%MAKETESTCASE 单元测试用的小算例：冒烟算例拓扑，1 个合成气象年（训练/验证/测试共用），自助法 20 次，不并行。
+%MAKETESTCASE Small unit-test case: smoke-test topology, one synthetic weather year (shared by training/validation/testing), 20 bootstrap repetitions, no parallelism.
 
 p = params_default('smoke');
 p.weather.Y = 1;

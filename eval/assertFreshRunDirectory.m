@@ -1,5 +1,5 @@
 function assertFreshRunDirectory(resultsRoot, stamp)
-%ASSERTFRESHRUNDIRECTORY 新运行不覆盖已有运行目录。
+%ASSERTFRESHRUNDIRECTORY Do not overwrite an existing run directory when starting a new run.
 d=fullfile(resultsRoot,'common',stamp);
 if isfolder(d) || isfile(d)
     error('runExperiments:existingRun', ...

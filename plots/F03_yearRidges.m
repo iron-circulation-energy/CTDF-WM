@@ -1,7 +1,7 @@
 function F03_yearRidges(W, p, S, outBase)
-%F03_YEARRIDGES 图 F03：逐年风光日电量相对季节基准的分布（山脊图；模板 5 左下）。
-%   比值 r = (EW + ES)/(capW·24·cfW(doy) + capS·24·cfS(doy))（与 classifyRegime 口径一致），每行一个气象年，
-%   白色竖线为中位数，虚线为低风光阈值 regLow 与富余阈值 regHigh，右侧为该年低风光日占比；右缘标注训练/验证/测试划分。
+%F03_YEARRIDGES Figure F03: annual distributions of daily wind/solar energy relative to the seasonal baseline (ridgeline plot; template 5, lower left).
+%   Ratio r = (EW + ES)/(capW·24·cfW(doy) + capS·24·cfS(doy)) (consistent with classifyRegime), one weather year per row;
+%   white vertical marks show medians, dashed lines show low-wind/solar threshold regLow and surplus threshold regHigh, and the right side shows each year's low-wind/solar-day share; train/validation/test splits appear at the right edge.
 
 w = p.weather;
 Y = numel(W);

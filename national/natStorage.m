@@ -1,26 +1,26 @@
 function s = natStorage(r, d, eta, lambda, pinQ, years)
-%NATSTORAGE “风光 + 季节性储能”稳定供电单元的储能需求（带效率的序列峰值法，日尺度）。
+%NATSTORAGE Storage requirements of a firm "wind/solar + seasonal storage" supply unit (daily sequent-peak method with efficiency).
 %   s = natStorage(r, d, eta, lambda, pinQ, years)
-%   r       Y×365 风光组合日平均容量因子（每单位风光装机的日平均出力）
-%   d       Y×365 日平均负荷（以多年平均负荷为 1 归一化）
-%   eta     储能往返效率（富余电量 → 可放出电量）
-%   lambda  风光超配倍数（≥ 1，相对电量平衡容量 K*）
-%   pinQ    充电功率取正富余功率的 pinQ 分位数（1 为最大值）；超过充电功率的富余电量弃用
-%   years   可选真实历年，须与矩阵行一一对应并严格递增连续。省略时调用方承诺各行
-%           为按时间顺序相邻的合成年段；不能将不连续观测年份当作相邻行传入。
-%   单位：功率以平均负荷为 1（即每 1 MW 平均负荷），能量以“平均负荷日”计（1 = 24 MWh/MW）。
+%   r       Y×365 daily mean capacity factors of the wind/solar mix (daily mean output per unit of installed wind/solar capacity)
+%   d       Y×365 daily mean load (normalized to long-term mean load 1)
+%   eta     Storage round-trip efficiency (surplus energy → deliverable energy)
+%   lambda  Wind/solar overbuild factor (≥ 1, relative to energy-balancing capacity K*)
+%   pinQ    Charging power equals the pinQ quantile of positive surplus power (1 is the maximum); surplus above charging power is curtailed.
+%   years   Optional actual calendar years, one per matrix row, strictly increasing and consecutive. If omitted, the caller guarantees rows
+%           are chronologically adjacent synthetic year segments; nonconsecutive observed years must not be passed as adjacent rows.
+%   Units: power normalized to mean load 1 (per 1 MW of mean load); energy in "mean-load days" (1 = 24 MWh/MW).
 %
-%   方法：
-%     1 电量平衡容量 K*：η·Σ min(u⁺, P_in) = Σ u⁻，u = K·r − d（全记录，二分法求解）；K = λ·K*。
-%     2 序列峰值（循环）：z_t = max(0, z_{t−1} + u⁻_t − η·min(u⁺_t, P_in))，z 为距满库的亏欠量；
-%       以第一遍末值为初值再算一遍，S = max z（满足全记录不缺电的最小储能能量，可放出电量口径）。
-%     3 储能服务：放电功率 P_dis = max u⁻；年放电量 E_out = Σu⁻/Y；年充电量 E_in = E_out/η；
-%       放电利用小时 h_out = 24·E_out/P_dis；充电利用小时 h_in = 24·E_in/P_in；
-%       满功率自治天数 D = S/P_dis（与成本模型 natCost 的 D 口径一致）。
-%   输出 s：K、Kstar、Pin、S、peakDis、Eout、Ein、hOut、hIn、D、curt（弃电占风光发电量比例）、
-%           direct（风光直接供电占负荷比例）、z、de、ch（Y×365：亏欠量、日缺电量、日充电量）。
-%   参考：序列峰值法（sequent-peak）是水库调节计算的经典方法；以多年再分析数据确定 100% 风光系统储能能量需求的
-%   做法见 Ruhnau & Qvist (2022, Environ. Res. Lett. 17:044018)。
+%   Method:
+%     1 Energy-balancing capacity K*: η·Σ min(u⁺, P_in) = Σ u⁻, u = K·r − d (full record, solved by bisection); K = λ·K*.
+%     2 Sequent peak (cyclic): z_t = max(0, z_{t−1} + u⁻_t − η·min(u⁺_t, P_in)), where z is the deficit from full storage;
+%       repeat using the first pass's final value as the initial value; S = max z (minimum storage energy avoiding shortages across the full record, on a deliverable-energy basis).
+%     3 Storage service: discharge power P_dis = max u⁻; annual discharge E_out = Σu⁻/Y; annual charging E_in = E_out/η;
+%       discharge utilization hours h_out = 24·E_out/P_dis; charging utilization hours h_in = 24·E_in/P_in;
+%       full-power autonomy days D = S/P_dis (same definition of D as in cost model natCost).
+%   Output s: K, Kstar, Pin, S, peakDis, Eout, Ein, hOut, hIn, D, curt (curtailment as a share of wind/solar generation),
+%           direct (wind/solar directly supplied as a share of load), z, de, ch (Y×365: deficit, daily energy shortage, daily charging energy).
+%   Reference: the sequent-peak method is a classic reservoir-operation calculation; for determining storage-energy needs of 100% wind/solar systems using multiyear reanalysis,
+%   see Ruhnau & Qvist (2022, Environ. Res. Lett. 17:044018).
 
 if nargin < 4 || isempty(lambda)
     lambda = 1;
@@ -54,7 +54,7 @@ while bal(hi) < 0
     hi = 2 * hi;
     it = it + 1;
     if it > 20
-        error('natStorage:balance', '风光出力过低，无法达到电量平衡。');
+        error('natStorage:balance', 'Wind/PV output is too low to achieve energy balance.');
     end
 end
 for it = 1:80

@@ -1,5 +1,5 @@
 function d = jit(n, w)
-%JIT 确定性抖动（黄金分割低差异序列），n 个偏移量位于 [−w/2, w/2]；不依赖随机数，作图可复现。
+%JIT Deterministic jitter (golden-ratio low-discrepancy sequence), n offsets in [−w/2, w/2]; no random-number dependency, making plots reproducible.
 d = mod((1:n)' * 0.6180339887498949, 1) - 0.5;
 d = w * d;
 end

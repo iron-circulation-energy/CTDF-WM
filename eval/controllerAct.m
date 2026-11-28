@@ -1,8 +1,8 @@
 function [a, st, dg] = controllerAct(ctrl, obs, ctx, st)
-%CONTROLLERACT 控制器单日决策：由观测 obs 给出外层动作 a（字段 o、bcap、beta、rho、f）。
-%   st：控制器内部状态（rs 随机流、prevId 上一日联合策略编号），由 runEpisode 初始化并逐日传递。
-%   dg：诊断信息（id 联合策略编号、risk 所选策略的断供风险 R_w、Q 价值估计、mpc 求解信息）。
-%   所有方法使用同一观测与同一预测器输出（信息公平）。
+%CONTROLLERACT Daily controller decision: derive outer action a from observation obs (fields o, bcap, beta, rho, f).
+%   st: internal controller state (rs random stream, prevId previous day's joint-policy ID), initialized by runEpisode and passed along daily.
+%   dg: diagnostics (id joint-policy ID, risk selected policy's outage risk R_w, Q value estimate, mpc solver information).
+%   All methods use the same observations and forecaster outputs (information parity).
 
 dg = struct('id', [], 'risk', NaN, 'Q', NaN, 'mpc', []);
 switch ctrl.type
@@ -55,6 +55,6 @@ switch ctrl.type
         [a, mi] = stochasticMPC(obs, ctx, ctrl.mpc, st.rs);
         dg.mpc = mi;
     otherwise
-        error('controllerAct:type', '未知控制器类型 %s。', ctrl.type);
+        error('controllerAct:type', 'Unknown controller type %s.', ctrl.type);
 end
 end

@@ -17,10 +17,10 @@ p.protocol.decisionBoundary=['Candidate values are estimated with common random 
     'lambda are selected once on validation years (normal and drought) by a pre-registered rule, minimising the worse ' ...
     'of the two regimes'' cost relative to the fixed policy, and frozen before test evaluation. The controller departs ' ...
     'from the validated fixed policy only when the predicted gain exceeds z paired standard errors, z selected likewise.'];
-% 设计点：designScan 扫描充能功率 × 循环质量（验证年、固定候选策略），designSelect 按一倍标准误规则选取——年化总成本
-% （运行 + 充能侧投资年金 + 循环铁资金成本）与最低者之差不超过逐年配对差的一倍标准误时视为并列，并列中取失负荷最小者；
-% 结果保存在 config/design_point.mat；κ 等参数改变后须重新运行（文件中的 κ 与当前不符时视为未就绪）。
-% 充能功率与循环质量须同时满足：功率不足时循环质量以锈积压于还原站，质量不足时电厂缺铁。
+% Design point: designScan scans charging power × circulating mass (validation years, fixed candidate policies); designSelect applies the one-standard-error rule—annualized total costs
+% (operating + charging-side capital annuity + circulating-iron financing cost) within one standard error of the yearly paired differences from the minimum are treated as tied; among ties, choose the least load shedding.
+% Save results to config/design_point.mat; rerun after changing κ or other parameters (a file whose κ differs from the current value is considered unready).
+% Charging power and circulating mass must both be sufficient: inadequate power leaves circulating mass accumulated as rust at stations; inadequate mass causes iron shortages at plants.
 p.design=struct('ready',false,'pMult',1,'cNominal',2.0e6,'kappa',p.station.kappa(1),'rule','','stamp','');
 dpFile=fullfile(fileparts(mfilename('fullpath')),'design_point.mat');
 if isfile(dpFile)
@@ -45,16 +45,16 @@ p.ctdf.diagEvery=500; p.ctdf.nMicro=8; p.ctdf.snapEvery=1000;
 p.ctdf.gpiMode='distributed';
 p.mpc.S=8; p.mpc.tune=true; p.mpc.tuneS=8; p.mpc.tuneHorizon=[2 4];
 p.mpc.terminalMode='value'; p.mpc.tuneIronValue=[1 5 25]; p.mpc.oxValueFrac=0.5;
-p.mpc.tuneTerminalNet=[false true];   % 终端价值是否扣除送达使用点的物流成本，与时域、价值倍数一起在验证年上调参
+p.mpc.tuneTerminalNet=[false true];   % Tune whether terminal value deducts logistics costs of delivery to the point of use, together with horizon and value multiplier, on validation years.
 p.ctdf.decisionModes={'distributed','central','centralCal'}; p.ctdf.holdGrid=[1 0]; p.ctdf.distTol=0.01;
-p.ctdf.safeZGrid=[0 1 2];   % 以 M0 为锚的安全改进阈值（配对标准误倍数），验证集选取；0 为不启用
-p.ctdf.selectCriterion='worstRegime';   % 验证集常规与干旱两类工况中相对 M0 较差的一类最优（稳健选择，测试前确定）
+p.ctdf.safeZGrid=[0 1 2];   % M0-anchored safe-improvement threshold (multiple of paired standard error), selected on validation data; 0 disables it.
+p.ctdf.selectCriterion='worstRegime';   % Optimize the worse performance relative to M0 across normal and drought validation conditions (robust selection, fixed before testing).
 p.exp.seeds=1:3; p.exp.elementSeeds=1;
 p.exp.e1Method='M1'; p.exp.e2Methods={'M0','M1'};
-p.exp.e3Methods={'M0','M1','M2','M2o','M3','M4'};   % M2o：完全预见 MPC，上界对照
+p.exp.e3Methods={'M0','M1','M2','M2o','M3','M4'};   % M2o: perfect-foresight MPC, upper-bound comparator
 p.exp.e3MethodSeeds=struct('M3',1,'M2o',1);
 p.exp.e3MethodScenarios=struct('M3',{{'normal','drought'}},'M2o',{{'normal','drought'}});
-p.exp.e2Extra=struct('name',{'M4'},'c',{[0.5e6 3.5e6]});   % 无守恒流模型在训练质量范围两端与 M1 配对比较
+p.exp.e2Extra=struct('name',{'M4'},'c',{[0.5e6 3.5e6]});   % Compare the flow model without conservation against M1 in pairs at both ends of the training mass range.
 p.exp.e5Scenarios={'normal','drought','outage','stationOut'};
 p.exp.cGridN=10; p.exp.cDenseN=0; p.exp.kneeBootB=200;
 p.exp.cGridAbs=[0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0 2.25 2.5 3.0 3.5]*1e6;

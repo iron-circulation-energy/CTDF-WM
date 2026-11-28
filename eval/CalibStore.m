@@ -1,9 +1,9 @@
 classdef CalibStore < handle
-    %CALIBSTORE 价值校准偏移 b_w（按循环质量缓存）：b_w = Q^true_w − Q̄^mod_w。
-    %   Q^true_w：候选 w 的固定策略在训练年上的实测日均成本折算的价值（TruthStore，各模型共用）；
-    %   Q̄^mod_w：沿参考策略 w0 在训练年上的轨迹（4 个年份、每 15 天一个状态），模型用公共随机数估计的 Q̃_w 的平均。
-    %   决策取 argmax_w [Q̃_w(s) + b_w]：各候选的价值水平由训练年实测确定，世界模型只负责随状态变化的相对优劣。
-    %   只用训练年份，不接触验证与测试年份。
+    %CALIBSTORE Value-calibration offset b_w (cached by circulating mass): b_w = Q^true_w − Q̄^mod_w.
+    %   Q^true_w: value converted from candidate w's observed mean daily fixed-policy cost over training years (TruthStore, shared by all models);
+    %   Q̄^mod_w: mean model estimate Q̃_w using common random numbers along reference-policy w0 trajectories in training years (4 years, one state every 15 days).
+    %   Select argmax_w [Q̃_w(s) + b_w]: observed training-year outcomes determine each candidate's value level; the world model supplies only state-dependent relative advantages.
+    %   Use training years only; no validation or test years.
     properties
         truth
         model

@@ -1,20 +1,20 @@
 function res = fluidLoopSim(c, fl, seq, opts)
-%FLUIDLOOPSIM 临界循环质量的流体闭环模型（流体、有界扰动、无容量约束、事件间可恢复）。
-%   结构：各电厂 i 有铁运输传送带（τ^Fe_i 格）、厂内停留传送带（t^P 格）、可燃铁库存 B_i、
-%         回运传送带（τ^Ox_i 格）；全部还原站聚合为一个等效还原站：锈停留传送带（t^R 格）、
-%         锈库存 S^Ox、还原传送带（t^red 格）、待发铁库存 S^Fe。稳态在途量 = Φ̄·T_loop（Little 定律）。
-%   事件分解（与临界循环质量一致）：常规日燃铁 = 还原 = Φ̄；低风光日燃铁 Φ̄ + δ^D；富余日还原 Φ̄ + δ^U。
-%   策略（基准库存）：电厂自由铁目标 F*_i = δ^D·D_max·份额_i，还原站自由锈目标 O* = δ^U·U_max；
-%     常规日依据日末锈位置偏差恢复荷电状态：锈不足时额外燃铁、锈过多时额外还原（各不超过 dR）；
-%     电厂按“目标 + 在途与停留需求”补货（order-up-to），回运锈全部当日发出。
-%   违约计数：电厂可燃铁低于安全库存（缺铁断供）、还原站锈低于安全库存而无法完成必需还原（锈阻塞）、
-%     还原能力不足以完成必需还原（A3 不成立）、料仓超限（A3 不成立）。
+%FLUIDLOOPSIM Fluid closed-loop model of critical circulating mass (fluid, bounded disturbances, no capacity constraints, recovery between events).
+%   Structure: each plant i has an iron transport conveyor (τ^Fe_i slots), an on-site residence conveyor (t^P slots), combustible iron inventory B_i,
+%         and a return conveyor (τ^Ox_i slots); all reduction stations are aggregated into one equivalent station: a rust residence conveyor (t^R slots),
+%         rust inventory S^Ox, a reduction conveyor (t^red slots), and iron awaiting dispatch S^Fe. Steady-state in-transit mass = Φ̄·T_loop (Little's law).
+%   Event decomposition (consistent with critical circulating mass): normal-day iron combustion = reduction = Φ̄; low-wind/solar-day combustion Φ̄ + δ^D; surplus-day reduction Φ̄ + δ^U.
+%   Policy (base stock): plant free-iron target F*_i = δ^D·D_max·share_i, reduction-station free-rust target O* = δ^U·U_max;
+%     on normal days, restore state of charge using the end-of-day rust-position deviation: burn extra iron when rust is deficient and reduce extra rust when excessive (each limited to dR);
+%     plants replenish to "target + in-transit and residence demand" (order-up-to), and all returning rust is dispatched the same day.
+%   Violation counts: combustible plant iron below safety stock (iron-shortage outage); station rust below safety stock, preventing required reduction (rust blockage);
+%     insufficient reduction capacity to meet required reduction (A3 fails); silo capacity exceeded (A3 fails).
 %
-%   fl 字段：Phi、deltaD、deltaU、Dmax、Umax、dR、share、tauFe、tauOx（nP×1）、tP、tR、tRed、
-%            safeFe（nP×1）、safeOx（标量）。
-%   opts 字段：split（'prop' 按比例分配不足、'rustFirst' 先满足锈目标，事件风险用）、
-%              capSilo（nP×1）、lineCap（日总发运上限）、redCap（日还原上限）。
-%   输出 res：violFe、violOx、violCap、violSilo、first（[日, 类型码]）、consErr、Mcrit、W、traceB、traceSox。
+%   fl fields: Phi, deltaD, deltaU, Dmax, Umax, dR, share, tauFe, tauOx (nP×1), tP, tR, tRed,
+%            safeFe (nP×1), safeOx (scalar).
+%   opts fields: split ('prop' allocates shortages proportionally; 'rustFirst' meets the rust target first, for event-risk checks),
+%              capSilo (nP×1), lineCap (daily total dispatch limit), redCap (daily reduction limit).
+%   Output res: violFe, violOx, violCap, violSilo, first ([day, type code]), consErr, Mcrit, W, traceB, traceSox.
 
 if nargin < 4
     opts = struct();
@@ -59,7 +59,7 @@ switch split
         fF = (free - fO) * share;
         extra = 0;
     otherwise
-        error('fluidLoopSim:split', '未知分配方式 %s。', split);
+        error('fluidLoopSim:split', 'Unknown allocation method %s.', split);
 end
 CF = cell(nP, 1);
 DW = cell(nP, 1);
@@ -84,7 +84,7 @@ for k = 1:nK
     ev = seq(k);
     burnReq = Phi + fl.deltaD * (ev == 'D');
     redReq = Phi + fl.deltaU * (ev == 'U');
-    % 1 到达
+    % 1 Arrivals
     for i = 1:nP
         a = 0;
         if tauFe(i) > 0
@@ -117,7 +117,7 @@ for k = 1:nK
         Sfe = Sfe + RC(1);
         RC = [RC(2:end), 0];
     end
-    % 2 燃铁（含荷电状态恢复）
+    % 2 Iron combustion (including state-of-charge recovery)
     burn = burnReq * share;
     gapO = tgtO - (Sox - redReq);
     if ev == 'N' && gapO > 1e-9
@@ -137,7 +137,7 @@ for k = 1:nK
             Sox = Sox + burn(i);
         end
     end
-    % 3 还原
+    % 3 Reduction
     red = redReq;
     if ev == 'N' && gapO < -1e-9
         red = red + min(fl.dR, -gapO);
@@ -167,7 +167,7 @@ for k = 1:nK
     else
         Sfe = Sfe + red;
     end
-    % 4 补货
+    % 4 Replenishment
     IP = zeros(nP, 1);
     for i = 1:nP
         IP(i) = B(i) + sum(DW{i}) + sum(CF{i});

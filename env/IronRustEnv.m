@@ -1,28 +1,28 @@
 classdef IronRustEnv < handle
-    %IRONRUSTENV 铁粉—铁锈燃储一体化多厂闭环环境。
-    %   单日推进严格按以下顺序（step 方法）：
-    %     1 日初到达：a_{e,k} = q_{e,1,k} 计入目标节点库存；
-    %     2 动作可行化：库存、转换、产锈仓容与补铁仓容限额，β 截断，开机可行性检查；
-    %     3 内层调度（—(11)）；
-    %     4 由 反算 b_{i,k}、ρ_{j,k}，更新电厂与还原站库存，损耗 ℓ_i·b_{i,k} 计入虚拟储备；
-    %     5 补铁：从 V 向还原站补回当日损耗（u_{j,k} ≤ V）；
-    %     6 发运：按线路行序受运力、源库存和目的仓容预留约束，进入 q_{e,τ_e}，管道格前移；
-    %     7 单日成本 C_k与 z_{k+1}；
-    %     8 不变量检查：守恒、非负、节点库存+全部入站在途预留≤仓容；
-    %     9 新状态的铁裕度、锈裕度、荷电状态与事件。
-    %   dispatchMode = 'direct' 时跳过内层调度，动作直接给出实际燃铁量与还原量（理论验证与质量守恒检验用）。
+    %IRONRUSTENV Multi-plant closed-loop environment integrating iron-powder/rust combustion and storage.
+    %   Advance one day strictly in the following order (step method):
+    %     1 Start-of-day arrivals: add a_{e,k} = q_{e,1,k} to destination-node inventory;
+    %     2 Make actions feasible: inventory, conversion, produced-rust silo capacity, and makeup-iron capacity limits; clip β; check startup feasibility;
+    %     3 Inner dispatch (Eq. (11));
+    %     4 Back-calculate b_{i,k} and ρ_{j,k}, update plant and reduction-station inventories, and add losses ℓ_i·b_{i,k} to the virtual reserve;
+    %     5 Makeup iron: replenish same-day losses from V at reduction stations (u_{j,k} ≤ V);
+    %     6 Dispatch shipments: in route-row order, enforce transport capacity, source inventory, and reserved destination capacity; insert into q_{e,τ_e} and advance pipeline slots;
+    %     7 Daily cost C_k and z_{k+1};
+    %     8 Invariant checks: conservation, nonnegativity, node inventory + all inbound in-transit reservations ≤ storage capacity;
+    %     9 Iron margin, rust margin, state of charge, and events for the new state.
+    %   When dispatchMode = 'direct', skip inner dispatch; actions directly specify actual iron combustion and reduction (for theoretical validation and mass-conservation checks).
 
     properties
-        ctx              % 静态上下文（buildContext）
-        seg              % 气象片段（含预测 F）
-        capSched         % 时变容量：Fcap（nE×N）、rhoAvail（nR×N）
-        k = 1            % 片段内当前日
-        x                % 物料状态 n×1（t）
-        gInv             % 库存分量载体品质 nInv×1
-        gLine            % 线路在途载体品质 nE×1
-        pLast            % 上一日末小时出力 nP×1（MW）
-        z                % 上一日物理成本驱动量（stateLayout.z，MWh及t铁当量）
-        c = 0            % 循环铁总质量（t）
+        ctx              % Static context (buildContext)
+        seg              % Weather segment (including forecast F)
+        capSched         % Time-varying capacity: Fcap (nE×N), rhoAvail (nR×N)
+        k = 1            % Current day within the segment
+        x                % Material state n×1 (t)
+        gInv             % Carrier quality of inventory components nInv×1
+        gLine            % Carrier quality in transit on routes nE×1
+        pLast            % Previous day's final-hour output nP×1 (MW)
+        z                % Previous day's physical cost drivers (stateLayout.z, MWh and t iron equivalent)
+        c = 0            % Total circulating iron mass (t)
         dispatchMode = 'lp'
     end
 
@@ -32,11 +32,11 @@ classdef IronRustEnv < handle
         end
 
         function reset(env, seed, c, initSOC, scenario)
-            %RESET 初始化回合。scenario 字段：seg（含 F）、capSched（可选）、initMode（'deterministic'
-            %   或 'random'，默认确定性）、dispatchMode（默认 'lp'）、k0（默认 1）、x0/gInv0/gLine0（可选，直接给定物料）。
+            %RESET Initialize an episode. scenario fields: seg (including F), capSched (optional), initMode ('deterministic'
+            %   or 'random', default deterministic), dispatchMode (default 'lp'), k0 (default 1), x0/gInv0/gLine0 (optional, directly specified material state).
             ctx = env.ctx;
             if nargin < 5 || isempty(scenario)
-                error('IronRustEnv:reset', '必须提供 scenario.seg。');
+                error('IronRustEnv:reset', 'scenario.seg is required.');
             end
             env.seg = scenario.seg;
             if isfield(scenario, 'capSched') && ~isempty(scenario.capSched)
@@ -75,7 +75,7 @@ classdef IronRustEnv < handle
         end
 
         function eta = etaEff(env)
-            %ETAEFF 计及载体老化的汽轮机循环效率：η_eff = η·(1 − aEta·(1 − g))。
+            %ETAEFF Steam-turbine cycle efficiency accounting for carrier aging: η_eff = η·(1 − aEta·(1 − g)).
             p = env.ctx.p;
             eta = p.plant.etaSt(:);
             if p.aging.enable
@@ -85,7 +85,7 @@ classdef IronRustEnv < handle
         end
 
         function e = eRedEff(env)
-            %EREDEFF 计及载体老化的单位还原电耗（MWh/t）：κ_eff = κ·(1 + aKappa·(1 − g))。
+            %EREDEFF Specific reduction electricity consumption accounting for carrier aging (MWh/t): κ_eff = κ·(1 + aKappa·(1 − g)).
             p = env.ctx.p;
             kap = p.station.kappa(:);
             if p.aging.enable
@@ -96,7 +96,7 @@ classdef IronRustEnv < handle
         end
 
         function xi = exoFeatures(env, k)
-            %EXOFEATURES 第 k 日外生状态 ξ，含当前能力，不包含未来故障安排。
+            %EXOFEATURES Exogenous state ξ on day k, including current capacity but excluding future outage schedules.
             if nargin < 2
                 k = env.k;
             end
@@ -116,7 +116,7 @@ classdef IronRustEnv < handle
         end
 
         function s = stateVector(env)
-            %STATEVECTOR 原始状态向量 s = [x; ξ; gInv; gLine; pLast; z]。
+            %STATEVECTOR Raw state vector s = [x; ξ; gInv; gLine; pLast; z].
             s = [env.x; env.exoFeatures(env.k); env.gInv; env.gLine; env.pLast; env.z];
         end
 
@@ -125,12 +125,12 @@ classdef IronRustEnv < handle
         end
 
         function v = soc(env)
-            %SOC 全网荷电状态：铁（含在途铁）占循环铁总质量的比例。
+            %SOC Network-wide state of charge: iron (including iron in transit) as a fraction of total circulating iron mass.
             v = sum(env.x(env.ctx.ironMask)) / env.c;
         end
 
         function obs = getObs(env)
-            %GETOBS 策略与 MPC 使用的观测（只含当日决策时刻可得信息）。
+            %GETOBS Observations for policies and MPC (only information available at the current day's decision time).
             k = env.k;
             F = env.seg.F;
             obs.k = k;
@@ -175,7 +175,7 @@ classdef IronRustEnv < handle
         end
 
         function info = step(env, a)
-            %STEP 单日推进（顺序见类说明）。a 字段：o、bcap、beta、rho、f；direct 模式另需 burn、red。
+            %STEP Advance one day (order in class documentation). a fields: o, bcap, beta, rho, f; direct mode additionally requires burn, red.
             ctx = env.ctx;
             p = ctx.p;
             topo = ctx.topo;
@@ -184,7 +184,7 @@ classdef IronRustEnv < handle
             nR = topo.nR;
             k = env.k;
             if k > numel(env.seg.EW)
-                error('IronRustEnv:step', '已超出气象片段长度。');
+                error('IronRustEnv:step', 'The weather-segment length has been exceeded.');
             end
             x = env.x;
             c0 = sum(x);
@@ -194,7 +194,7 @@ classdef IronRustEnv < handle
             rhoAvail = env.capSched.rhoAvail(:, k);
             trunc = struct('b', 0, 'rho', 0, 'beta', 0, 'o', 0, 'f', 0);
 
-            % ---- 1 日初到达（：a_{e,k} = q_{e,1,k}）----
+            % ---- 1 Start-of-day arrivals (a_{e,k} = q_{e,1,k}) ----
             for e = 1:topo.nE
                 q1 = idx.qFirst(e);
                 amt = x(q1);
@@ -206,7 +206,7 @@ classdef IronRustEnv < handle
                 end
             end
 
-            % ---- 2 动作可行化 ----
+            % ---- 2 Make actions feasible ----
             eta = env.etaEffFrom(gInvL);
             eRed = env.eRedEffFrom(gInvL);
             IFe = x(idx.IFe);
@@ -240,7 +240,7 @@ classdef IronRustEnv < handle
                         trunc.o = trunc.o + 1;
                     end
                 end
-                % ---- 3 内层调度 ----
+                % ---- 3 Inner dispatch ----
                 [RE, D] = hourlyProfiles(env.seg.EW(k), env.seg.ES(k), env.seg.EL(k), env.seg.doy(k), p.weather);
                 day = struct('RE', RE, 'D', D, 'o', o, 'bcap', bcap, 'beta', beta, 'Ech', rhoPlan .* eRed, ...
                     'redAvail', rhoAvail, 'pLast', env.pLast, 'etaEff', eta, 'carbon', env.seg.carbon, 'h2', env.seg.h2);
@@ -248,7 +248,7 @@ classdef IronRustEnv < handle
                 day.eRedEff = eRed;
                 day.shareR = ctx.shareR;
                 lp = innerDispatchLP(ctx.lpT, day, p);
-                % ---- 4：反算燃铁量与还原量 ----
+                % ---- 4 Back-calculate iron combustion and reduction ----
                 b = max(0, (sum(lp.p, 2) - lp.eNH3) ./ (eta * p.iron.hFe));
                 rho = max(0, sum(lp.red, 2) ./ eRed);
                 REsum = sum(RE);
@@ -260,7 +260,7 @@ classdef IronRustEnv < handle
                     'cur', zeros(1, 24), 'shed', zeros(1, 24), 'ovg', zeros(1, 24), 'Jop', 0, 'balRes', 0, 'time', 0);
                 REsum = 0;
             end
-            shortFe = max(b - IFe, 0);                      % direct 模式下的缺铁量（理论验证用）
+            shortFe = max(b - IFe, 0);                      % Iron shortage in direct mode (for theoretical validation)
             shortOx = max(rho - SOx, 0);
             b = min(b, IFe);
             rho = min(rho, SOx);
@@ -299,7 +299,7 @@ classdef IronRustEnv < handle
                 x(cj) = x(cj) + rho(j);
             end
 
-            % ---- 5 补铁：从虚拟储备补回当日损耗（u ≤ 补铁时刻的 V，即计入当日损耗之后；V 初值为 0 时 V ≡ 0）----
+            % ---- 5 Makeup iron: replenish same-day losses from the virtual reserve (u ≤ V at replenishment, after adding same-day losses; if initial V is 0, V ≡ 0) ----
             u = min(max(x(idx.V), 0), lossT) * ctx.shareR;
             x(idx.V) = x(idx.V) - sum(u);
             for j = 1:nR
@@ -308,7 +308,7 @@ classdef IronRustEnv < handle
                 x(cj) = x(cj) + u(j);
             end
 
-            % ---- 6 发运----
+            % ---- 6 Dispatch shipments ----
             fReq = max(a.f(:), 0);
             f = zeros(topo.nE,1);
             reserved = ctx.capacityMap*x;
@@ -339,19 +339,19 @@ classdef IronRustEnv < handle
             tol = 1e-9 * max(1, c0);
             x(x < 0 & x > -tol) = 0;
 
-            % ---- 7 成本----
+            % ---- 7 Costs ----
             overflowMass = sum(max(x(1:idx.nInv) - ctx.capInv, 0));
             quantityNew = [sum(lp.p, 2); sum(lp.bk); sum(lp.eNH3); f; sum(x); sum(u); ...
                 sum(lp.cur); sum(lp.shed) + sum(lp.ovg); overflowMass];
             [costNew, zNew] = physicalQuantityCost(quantityNew, ctx, env.seg.carbon, env.seg.h2);
 
-            % ---- 8 不变量 ----
+            % ---- 8 Invariants ----
             IronRustEnv.checkInvariants(x, c0);
             checkStorageCapacity(x,ctx);
 
-            % ---- 指标与状态更新 ----
-            % 锈阻塞弃电：弃电时段内，因锈不足（计划还原受锈库存限制）而闲置的还原功率所对应的弃电量；
-            % 按各站闲置功率占比归属到站（局部锈阻塞统计用）
+            % ---- Metrics and state updates ----
+            % Rust-blockage curtailment: during curtailment hours, curtailed energy corresponding to reduction power idled by insufficient rust (planned reduction limited by rust inventory);
+            % allocate to stations in proportion to their idle power (for local rust-blockage statistics).
             headJ = zeros(nR, 24);
             extraRho = max(min([reqRho,rhoCapAvail,max(roomFe-u,0)],[],2)-rho,0);
             for j = 1:nR
@@ -370,7 +370,7 @@ classdef IronRustEnv < handle
             info.rustBlockMWh = sum(blk);
             info.rustBlockJ = sum(headJ .* (blk ./ max(head, 1e-12)), 2);
             info.Bevent = info.rustBlockMWh > 1e-6;
-            info.shed = sum(lp.shed);                      % 失负荷（MWh），过发电松弛单独记录
+            info.shed = sum(lp.shed);                      % Load shedding (MWh); overgeneration slack is recorded separately.
             info.ovg = sum(lp.ovg);
             info.starve = info.shed > 1e-6;
             info.cur = sum(lp.cur);
@@ -434,7 +434,7 @@ classdef IronRustEnv < handle
 
     methods (Static)
         function q = mixQuality(m0, q0, m1, q1)
-            %MIXQUALITY 按质量加权混合载体品质指数。
+            %MIXQUALITY Mix carrier quality indices using mass weights.
             tot = m0 + m1;
             if tot > 1e-12
                 q = (q0 * max(m0, 0) + q1 * m1) / max(tot, 1e-12);
@@ -444,14 +444,14 @@ classdef IronRustEnv < handle
         end
 
         function checkInvariants(x, c0)
-            %CHECKINVARIANTS 守恒与非负性检查（违反时报错并给出出错分量）。
+            %CHECKINVARIANTS Check conservation and nonnegativity (error on violations and identify the offending components).
             err = abs(sum(x) - c0);
             if err > 1e-9 * max(1, c0)
-                error('IronRustEnv:conservation', '守恒误差 %.3e t 超出容差。', err);
+                error('IronRustEnv:conservation', 'Conservation error %.3e t exceeds the tolerance.', err);
             end
             [mn, im] = min(x);
             if mn < -1e-9 * max(1, c0)
-                error('IronRustEnv:negative', '物料分量 %d 为负（%.3e t）。', im, mn);
+                error('IronRustEnv:negative', 'Material component %d is negative (%.3e t).', im, mn);
             end
         end
     end

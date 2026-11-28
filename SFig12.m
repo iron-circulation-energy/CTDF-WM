@@ -1,6 +1,6 @@
 function SFig12()
-%SFIG12 单独重画补充图 12（各省事件缓冲质量与多年库存对照，N05），只读取已有全国评估结果，不重新计算。
-%   同时覆盖 figures\national\N05_capacity_check 与 results\paper\<时间戳>\figures\SFig12_N05_capacity_check。
+%SFIG12 Redraw supplementary Figure 12 (provincial event-buffer mass versus multi-year inventory, N05) using existing national assessment results without recomputation.
+%   Also overwrite figures\national\N05_capacity_check and results\paper\<timestamp>\figures\SFig12_N05_capacity_check.
 root = setupPaths();
 L = load(fullfile(root, 'results', 'main_progress_paper.mat'), 'pr');
 pr = L.pr;
@@ -16,5 +16,5 @@ for e = 1:numel(ext)
         copyfile(src, fullfile(paper, ['SFig12_N05_capacity_check', ext{e}]));
     end
 end
-fprintf('已生成补充图 12：%s\n', fullfile(paper, 'SFig12_N05_capacity_check.png'));
+fprintf('Generated Supplementary Fig. 12: %s\n', fullfile(paper, 'SFig12_N05_capacity_check.png'));
 end

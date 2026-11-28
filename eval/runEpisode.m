@@ -1,25 +1,25 @@
 function out = runEpisode(ctx, W, spec, ctrl)
-%RUNEPISODE 在环境中按控制器运行一个评估回合，并计算的统一指标。
-%   每日顺序：观测 → 决策前裕度与荷电状态→ 控制器决策（计时）→ env.step。
-%   指标只统计 warmup 之后的 evalDays 天：
-%     pF          断供概率：当日到货后，存在电厂可用铁不足以承担其按容量分摊的必要放电量的天数比例
+%RUNEPISODE Run one evaluation episode with a controller in the environment and compute standardized metrics.
+%   Daily order: observe → predecision margins and state of charge → controller decision (timed) → env.step.
+%   Metrics cover only evalDays after warmup:
+%     pF          Supply-interruption probability: fraction of days when, after arrivals, at least one plant lacks enough available iron for its capacity-allocated required discharge
 %     forecastExposure  H-day forecast margin below zero; distinct from realised supply
-%     pShed       发生失负荷的天数比例
-%     shedMWh     失负荷电量（MWh）
-%     curRate     弃电率 = 弃电量 / 风光可用电量
-%     rustBlockMWh 锈阻塞弃电量（MWh）
-%     cost        总成本（元， 的各分量之和），costParts（7×1，元）
-%     decTime     单次决策时间均值（s）
+%     pShed       Fraction of days with load shedding
+%     shedMWh     Unserved energy (MWh)
+%     curRate     Curtailment rate = curtailed energy / available wind/solar energy
+%     rustBlockMWh Curtailment caused by oxide blockage (MWh)
+%     cost        Total cost (CNY, sum of all components), costParts (7×1, CNY)
+%     decTime     Mean time per decision (s)
 %     localFe     plant-days of current-day iron shortfall;
 %                 localForecastFe/localOx count forecast-margin violations separately.
-%     events      低风光事件（连续 reg = 2）个数；eventShed、eventF：事件期间或其后 ⌈T_loop⌉ 天内发生失负荷 /
-%                 当日铁短缺的事件比例；预测裕度暴露另存。
-%     loadMWh     评估期负荷电量（MWh），maxConsRel 守恒相对误差，trunc 动作截断量合计
-%   spec.keepTrace 为真时输出逐日轨迹 trace（图 F06、F09 用）。
-%   另始终输出（评估期，single 精度，供作图）：
-%     out.daily     minMuFe（min_i μ^Fe_i，t）、soc、cost（元）、RE、load、shed、cur、nh3（MWh）、
-%                   shipFe（还原站发出的铁粉，t）、shipOx（运回还原站的铁锈，t）、fc7（未来 1—7 日必需燃铁电量预测之和，MWh）、reg；
-%     out.lineFlow  各线路评估期日均发运量（nE×1，t/d）。
+%     events      Number of low-wind/solar events (consecutive reg = 2); eventShed, eventF: fraction of events with load shedding /
+%                 daily iron shortfall during the event or within ⌈T_loop⌉ days afterward; forecast-margin exposure saved separately.
+%     loadMWh     Evaluation-period load energy (MWh), maxConsRel relative conservation error, trunc total action truncation
+%   If spec.keepTrace is true, output daily trajectory trace (for Figures F06, F09).
+%   Also always output (evaluation period, single precision, for plotting):
+%     out.daily     minMuFe (min_i μ^Fe_i, t), soc, cost (CNY), RE, load, shed, cur, nh3 (MWh),
+%                   shipFe (iron powder dispatched from reduction stations, t), shipOx (oxide returned to reduction stations, t), fc7 (sum of forecasts for required iron-fired generation over days 1—7, MWh), reg;
+%     out.lineFlow  Evaluation-period daily mean shipments by route (nE×1, t/d).
 
 p = ctx.p;
 topo = ctx.topo;
@@ -58,8 +58,8 @@ shipFe = zeros(1, L);
 shipOx = zeros(1, L);
 nh3 = zeros(1, L);
 flowSum = zeros(topo.nE, 1);
-eFeOut = (topo.mat == 1) & ismember(topo.from, topo.R);     % 还原站发出的铁粉线路
-eOxIn = (topo.mat == 2) & ismember(topo.to, topo.R);        % 运回还原站的铁锈线路
+eFeOut = (topo.mat == 1) & ismember(topo.from, topo.R);     % Iron-powder routes departing reduction stations
+eOxIn = (topo.mat == 2) & ismember(topo.to, topo.R);        % Oxide routes returning to reduction stations
 truncSum = 0;
 maxCons = 0;
 for t = 1:L
@@ -128,7 +128,7 @@ m.REMWh = sum(RE(ev));
 m.maxConsRel = maxCons;
 m.trunc = truncSum;
 m.mpcTime = mean(mpcT(ev), 'omitnan');
-% 实际低风光事件窗口内的断供与失负荷统计。
+% Supply-interruption and load-shedding statistics within actual low-wind/solar event windows.
 reg = seg.reg(1:L);
 [lens, starts] = runLengths(reg(ev) == 2);
 starts = starts + spec.warmup;

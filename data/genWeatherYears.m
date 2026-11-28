@@ -1,14 +1,14 @@
 function W = genWeatherYears(p, seed)
-%GENWEATHERYEARS 生成 Y 个合成气象年。
-%   日尺度过程为“季节均值 + AR(1) + 三状态马尔可夫切换（1 常规、2 低风光、3 富余）”：
-%       reg_d ~ P(reg_{d−1}, :)，eW_d = φW·eW_{d−1} + σW·ε，eS、eL 同理；
-%       日电量由 weatherEnergies 给出，小时曲线由 hourlyProfiles 给出（典型日形状 × 日电量）。
-%   低风光持续天数服从几何分布：P(D = d) = (1 − q)·q^(d−1)，P(D > d) = q^d，d ≥ 1，q = p.weather.qLow。
-%   每年长度为 365 + tailDays，尾部天数只用于前瞻预测、场景窗口与片段截取，统计量只取前 365 天。
-%   各年使用独立随机流（种子 seed·1000 + y），初始状态取平稳分布。
-%   若 p.weather.source = 'csv'，改为调用 readWeatherCSV。
+%GENWEATHERYEARS Generate Y synthetic weather years.
+%   Daily process: seasonal mean + AR(1) + three-state Markov switching (1 normal, 2 low wind/solar, 3 surplus):
+%       reg_d ~ P(reg_{d−1}, :), eW_d = φW·eW_{d−1} + σW·ε, similarly for eS and eL;
+%       weatherEnergies gives daily energy; hourlyProfiles gives hourly curves (typical daily shape × daily energy).
+%   Low-wind/solar duration is geometric: P(D = d) = (1 − q)·q^(d−1), P(D > d) = q^d, d ≥ 1, q = p.weather.qLow.
+%   Each year has 365 + tailDays days; tail days are used only for forecasts, scenario windows, and segment extraction; statistics use only the first 365 days.
+%   Years use independent random streams (seed seed·1000 + y), with initial states drawn from the stationary distribution.
+%   If p.weather.source = 'csv', call readWeatherCSV instead.
 %
-%   输出：W 为 1×Y 结构体数组，字段 reg、eW、eS、eL、doy、EW、ES、EL（1×N）、carbon、h2、year、N。
+%   Output: W is a 1×Y struct array with fields reg, eW, eS, eL, doy, EW, ES, EL (1×N), carbon, h2, year, N.
 
 w = p.weather;
 if strcmpi(w.source, 'csv')
@@ -19,7 +19,7 @@ if nargin < 2 || isempty(seed)
     seed = p.seed;
 end
 N = w.daysPerYear + w.tailDays;
-% 马尔可夫链平稳分布
+% Markov-chain stationary distribution
 [V, Dg] = eig(w.P');
 [~, k] = min(abs(diag(Dg) - 1));
 piStat = real(V(:, k));

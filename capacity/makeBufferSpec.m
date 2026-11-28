@@ -1,6 +1,6 @@
 function spec = makeBufferSpec(stats, Tl, p)
-%MAKEBUFFERSPEC 事件缓冲的互不重叠配置：工序预留、安全库存、放能端自由铁与充能端自由锈。
-% 声明工序预留时，该部分不用于事件缓冲；未声明时以 Phi*Tloop 作为平均周转参照。
+%MAKEBUFFERSPEC Nonoverlapping event-buffer allocation: process reservations, safety stock, free iron at discharge sites, and free oxide at charging sites.
+% Declared process reservations are unavailable for event buffering; otherwise Phi*Tloop serves as the mean turnover reference.
 
 names = {'Phi','deltaD','deltaU','Dmax','Umax'};
 for k = 1:numel(names)
@@ -55,7 +55,7 @@ end
 spec.referenceOnly = ~spec.processReserveSpecified;
 spec.designExact = false;
 spec.networkExact = false;
-spec.recoveryRateT = 0; % 事件间恢复能力不由平均通量推断
+spec.recoveryRateT = 0; % Recovery capacity between events is not inferred from mean throughput
 spec.scope = ['Prepared-buffer construction: reserve and safety stocks are disjoint from event buffers; ', ...
     'timed network feasibility is evaluated with the full material model.'];
 end

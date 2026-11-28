@@ -1,6 +1,6 @@
 function P = bezierArc(p0, p1, bend, n)
-%BEZIERARC 二次贝塞尔弧线：起点 p0、终点 p1（1×2），控制点位于中点沿法向偏移 bend·|p1 − p0|，n 个点（缺省 60）。
-%   bend 的符号决定弧线弯向（从 p0 指向 p1 的左侧为正）。
+%BEZIERARC Quadratic Bezier arc: start p0, end p1 (1×2), control point offset from the midpoint along the normal by bend·|p1 − p0|; n points (default 60).
+%   The sign of bend sets curvature direction (positive to the left when looking from p0 to p1).
 
 if nargin < 4
     n = 60;

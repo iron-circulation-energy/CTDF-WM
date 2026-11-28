@@ -1,13 +1,13 @@
 function N09_portfolioMix(R, S, outBase, target)
-%N09_PORTFOLIOMIX 图 N09：省级长时储能最优组合（natPortfolio）在燃料路线关键假设下的构成。
-%   每列为一个组合情景（R.Tport 的字段，基准在左），行为省份（按基准自治天数从长到短，与 N06 一致）；
-%   横条为各路线承担的放电量份额（铁、氨、盐穴氢、储罐氢），列顶标出全国按电量加权的铁份额与铁进入组合的省数。
-%   情景只改变一项假设（铁还原氢耗、氨设备成本、氨掺烧上限），不叠加。
+%N09_PORTFOLIOMIX Figure N09: composition of provincial optimal long-duration-storage portfolios (natPortfolio) under key fuel-pathway assumptions.
+%   Each column is a portfolio scenario (fields of R.Tport, baseline at left); rows are provinces (descending baseline autonomy days, matching N06);
+%   horizontal bars show discharge shares by pathway (iron, ammonia, salt-cavern hydrogen, tank hydrogen); column headers show the national energy-weighted iron share and number of provinces with iron in the portfolio.
+%   Each scenario changes only one assumption (iron-reduction hydrogen consumption, ammonia equipment cost, ammonia co-firing cap); changes are not combined.
 if nargin < 4
     target = [];
 end
 if ~isfield(R, 'Tport') || isempty(fieldnames(R.Tport))
-    warning('N09:noPortfolio', '未找到组合优化结果（R.Tport），跳过 N09。');
+    warning('N09:noPortfolio', 'Portfolio optimization results (R.Tport) were not found; skipping N09.');
     return;
 end
 st = natRouteStyle(S);

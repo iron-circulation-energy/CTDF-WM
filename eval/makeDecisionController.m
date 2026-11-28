@@ -1,12 +1,12 @@
 function ctrl = makeDecisionController(dec, name, model, lib, extra)
-%MAKEDECISIONCONTROLLER 按验证集选定的决策规则构造学习类方法的控制器（M1、M3、M4 与 E5 各要素对照模型共用）。
-%   dec：决策规则（runExperiments 的“决策规则选定”块）：
-%     mode   'distributed'、'central' 或 'centralCal'（集中式 + 训练年价值校准）
-%     hold   选定后保持的天数；lambda 风险权重；safeZ、baseId 以基准固定策略为锚的安全改进（gpiSelectCRN）
-%     truth  TruthStore（centralCal 时使用，各模型共用）；w0 参考固定策略（校准状态取其训练年轨迹）
-%     reg    containers.Map，按 extra.key 缓存各模型的 CalibStore，避免重复标定
+%MAKEDECISIONCONTROLLER Construct learning-method controllers using the validation-selected decision rule (shared by M1, M3, M4, and E5 component ablations).
+%   dec: decision rule (the "decision-rule selection" block in runExperiments):
+%     mode   'distributed', 'central', or 'centralCal' (centralized + training-year value calibration)
+%     hold   Days to hold after selection; lambda risk weight; safeZ, baseId safe improvement anchored to a fixed baseline policy (gpiSelectCRN)
+%     truth  TruthStore (for centralCal, shared by all models); w0 reference fixed policy (its training-year trajectories supply calibration states)
+%     reg    containers.Map caching each model's CalibStore by extra.key to avoid repeated calibration
 %   extra：K、riskMode（'ghm'/'stepwise'）、gammaEval、Tcap、terminalProj、key。
-%   所有学习类方法使用同一规则，候选价值均以公共随机数估计（gpiSelectCRN）。
+%   All learning methods use the same rule, with candidate values estimated using common random numbers (gpiSelectCRN).
 if nargin < 5
     extra = struct();
 end
@@ -36,11 +36,11 @@ switch lower(dec.mode)
             end
         end
     otherwise
-        error('makeDecisionController:mode', '未知决策方式 %s。', dec.mode);
+        error('makeDecisionController:mode', 'Unknown decision mode %s.', dec.mode);
 end
 ctrl = makeController('gpicrn', name, model, lib, opts);
 if opts.safeZ ~= 0
-    ctrl.cacheTag = sprintf('z%g', opts.safeZ);     % 回合缓存按安全改进阈值区分，z 改变时不误用旧回合
+    ctrl.cacheTag = sprintf('z%g', opts.safeZ);     % Distinguish episode caches by safe-improvement threshold to avoid reusing old episodes when z changes.
 end
 end
 

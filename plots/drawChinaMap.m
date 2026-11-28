@@ -1,9 +1,9 @@
 function drawChinaMap(ax, S, ext, opts)
-%DRAWCHINAMAP 在坐标轴 ax 上绘制省级底图（陆地浅灰、省界白色），只绘制与范围 ext = [lon0, lon1, lat0, lat1]
-%   相交的多边形；南海断续线以灰色绘制（全国范围时可见）。opts 字段（可选）：
-%     edge     省界线宽（缺省 0.8）；labels  是否标注省名（缺省 true）；fs  省名字号（缺省 S.fs − 0.5）；
-%     land     陆地颜色（缺省 S.land）。
-%   坐标轴按中纬度设置等距纵横比：经度 1° 的显示长度 = cos(φ)·纬度 1°。
+%DRAWCHINAMAP Draw a provincial base map on axes ax (light-gray land, white provincial boundaries), including only polygons intersecting ext = [lon0, lon1, lat0, lat1];
+%   draw the South China Sea dashed line in gray (visible at national extent). Optional opts fields:
+%     edge     Provincial-boundary linewidth (default 0.8); labels  Show province names (default true); fs  Province-name font size (default S.fs − 0.5);
+%     land     Land color (default S.land).
+%   Set equal-distance aspect ratio at mid-latitude: display length of 1° longitude = cos(φ)·1° latitude.
 
 if nargin < 4
     opts = struct();

@@ -1,8 +1,8 @@
 function N08_mcRobustness(M, S, outBase)
-%N08_MCROBUSTNESS 补充图 19：路线排序对联合抽样的稳健性（省级玫瑰图；natMonteCarlo）。
-%   每省一瓣：自内圈向外的长度为该省在全部抽样中由铁燃料路线（FeL/FeX/FeT）最优的比例，颜色为基准最优路线；
-%   各瓣按基准路线分组、组内按比例降序排列；红色虚线圈为 90%，浅灰圈为 50%；比例 ≥ 90% 的省份外侧标红色星号（稳健领先）；
-%   圆心为各抽样中铁燃料路线最优省数的中位数及 5%—95% 区间。
+%N08_MCROBUSTNESS Supplementary Fig. 19: robustness of route rankings under joint sampling (provincial rose plot; natMonteCarlo).
+%   One petal per province: length outward from the inner ring is the fraction of all draws in which an iron-fuel route (FeL/FeX/FeT) is optimal; color is the baseline optimal route;
+%   group petals by baseline route, then sort within groups by decreasing fraction; red dashed circle: 90%, light-gray circle: 50%; mark provinces with fractions ≥ 90% with an outer red star (robust lead);
+%   the center shows the median and 5%—95% interval of the number of provinces where iron-fuel routes are optimal across draws.
 st = natRouteStyle(S);
 P = M.prov;
 pI = tcol(P, 'pIron');

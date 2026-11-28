@@ -21,9 +21,9 @@ classdef TestPaperProtocol < matlab.unittest.TestCase
             tc.verifyEqual(r.dataStatus,'not_checked');
             tc.verifyEqual(budget(r,'trained_models'),12);
             tc.verifyEqual(budget(r,'optimizer_steps'),240000);
-            tc.verifyEqual(budget(r,'E2_episodes'),450);   % 12 个绝对网格点 + 3 个理论锚点，2 种方法 × 5 年 × 3 种子
-            tc.verifyEqual(budget(r,'E2_extra_episodes'),30);   % M4 两个质量点 × 5 年 × 3 种子
-            tc.verifyEqual(budget(r,'E3_episodes'),260);         % 4 种方法全种子全工况 240 + M3、M2o 各 1 种子 2 工况 20
+            tc.verifyEqual(budget(r,'E2_episodes'),450);   % 12 absolute grid points + 3 theoretical anchors, 2 methods × 5 years × 3 seeds
+            tc.verifyEqual(budget(r,'E2_extra_episodes'),30);   % M4: 2 mass points × 5 years × 3 seeds
+            tc.verifyEqual(budget(r,'E3_episodes'),260);         % 4 methods with all seeds and conditions: 240, plus M3 and M2o each with 1 seed and 2 conditions: 20
             tc.verifyEqual(budget(r,'M3_closed_loop_episodes'),10);
             tc.verifyEqual(budget(r,'E5_episodes'),100);
         end

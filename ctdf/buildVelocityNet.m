@@ -1,14 +1,14 @@
 function [net, meta] = buildVelocityNet(dimX, dimW, cfg, seed)
-%BUILDVELOCITYNET 速度场网络参数：残差 MLP + FiLM 条件化，参数以扁平结构体保存（dlarray）。
-%   结构（函数式模型，与 dlnetwork 等价，便于对结构体参数求导与 AdamW 更新）：
-%     条件编码 c = W_c2·mish(W_c1·[cond; w] + b_c1) + b_c2         （cond = [X_s; log(c/cRef)]，dCond 维）
-%     时间编码 τ = W_t2·mish(W_t1·sinusoid(t) + b_t1) + b_t2         （dT 维正弦嵌入 → dCond 维）
-%     e = [c; τ]（2·dCond 维）
-%     主干 h = W_in·X_t + b_in；第 b 个残差块：
+%BUILDVELOCITYNET Velocity-field network parameters: residual MLP + FiLM conditioning, stored as a flat parameter structure (dlarray).
+%   Architecture (functional model, equivalent to dlnetwork, convenient for structure-parameter differentiation and AdamW updates):
+%     Condition encoding c = W_c2·mish(W_c1·[cond; w] + b_c1) + b_c2         (cond = [X_s; log(c/cRef)], dCond dimensions)
+%     Time encoding τ = W_t2·mish(W_t1·sinusoid(t) + b_t1) + b_t2         (dT-dimensional sinusoidal embedding → dCond dimensions)
+%     e = [c; τ] (2·dCond dimensions)
+%     Backbone h = W_in·X_t + b_in; residual block b:
 %         ĥ = LN(h)·(1 + W_g·e + b_g) + (W_β·e + b_β)，h ← h + W_2·mish(W_1·ĥ + b_1) + b_2
-%     输出 v = W_out·LN(h) + b_out（D 维）
-%   初始化：Glorot 均匀；各残差块末层 W_2 置零（初始为恒等映射），W_out 乘 0.01。
-%   meta：维数与配置（dimX = D，dimCond = D + 1，dimW 为策略嵌入维数）。
+%     Output v = W_out·LN(h) + b_out (D dimensions)
+%   Initialization: Glorot uniform; set the final W_2 in each residual block to zero (initial identity mapping), and scale W_out by 0.01.
+%   meta: dimensions and configuration (dimX = D, dimCond = D + 1, dimW is the policy-embedding dimension).
 
 rs = RandStream('twister', 'Seed', seed);
 W = cfg.width;

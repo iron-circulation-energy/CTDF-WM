@@ -1,5 +1,5 @@
 function report = checkExactOperator(opts)
-%CHECKEXACTOPERATOR 小规模有限状态链上精确分布算子的数值检查：后继核、固定点、收缩比与投影。
+%CHECKEXACTOPERATOR Numerical checks of the exact distributional operator on a small finite-state chain: successor kernel, fixed point, contraction ratio, and projection.
 if nargin<1, opts=struct(); end
 gammas=getf(opts,'gammas',[0,.8,.9,.95,.99]);
 gammas=gammas(:)';

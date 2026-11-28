@@ -1,7 +1,7 @@
 function Emin = plantMinEnergy(p, pLast)
-%PLANTMINENERGY 开机时全日最小发电量（MWh），计及最小出力与自上一日末小时出力的下爬坡：
+%PLANTMINENERGY Minimum full-day generation when committed (MWh), accounting for minimum output and downward ramping from the previous day's final-hour output:
 %   pLast > 0：Emin = Σ_{t=1}^{24} max(p̲, pLast − t·R)；pLast = 0：Emin = 24·p̲。
-%   用于动作可行化（环境第 2 步）与机组组合（策略）。
+%   used for action feasibility (environment step 2) and unit commitment (policy).
 
 pmin = p.plant.pmin(:);
 R = p.plant.ramp(:);

@@ -1,10 +1,10 @@
 function F22_eventTail(cap, S, outBase, target)
-%F22_EVENTTAIL 图 2c：低风光事件平面与断供概率（双轴融合；容量检查 checkEventRisk）。
-%   主轴（左）：横轴为事件开始时的超额缓冲（以日净耗铁 δ^D 的天数计），纵轴为低风光事件持续天数；
-%     散点为与 checkEventRisk 相同几何分布 P(D = d) = (1 − q)q^(d−1) 的合成事件（固定种子），缓冲在检查网格范围内均匀；
-%     红点为持续天数不小于断供阈值 D* = ⌊缓冲⌋ + 1 的事件（断供），蓝点为缓冲覆盖的事件，虚线为分界；
-%   副轴（右，对数）：各缓冲档的经验断供概率（浅红柱，须线为 Wilson 95% 区间）与几何尾 q^k（黑线）；
-%   徽标为每多一日缓冲的风险降幅 1 − q。q 由 table.Ptheory 相邻档之比恢复。
+%F22_EVENTTAIL Figure 2d: low-wind/solar event plane and supply interruption probability (combined dual axes; capacity check checkEventRisk).
+%   Primary axis (left): horizontal axis is excess buffer at event onset (days of net daily iron consumption δ^D); vertical axis is low-wind/solar event duration;
+%     scatter shows synthetic events (fixed seed) from the same geometric distribution P(D = d) = (1 − q)q^(d−1) as checkEventRisk, with buffers uniform over the check grid range;
+%     red points have durations at least the interruption threshold D* = ⌊buffer⌋ + 1 (interruption); blue points are covered by the buffer; a dashed line marks the boundary;
+%   secondary axis (right, logarithmic): empirical interruption probability at each buffer level (light-red bars, Wilson 95% interval whiskers) and geometric tail q^k (black line);
+%   badge shows risk reduction 1 − q per extra buffer day. Recover q from ratios of adjacent table.Ptheory values.
 if nargin < 4
     target = [];
 end

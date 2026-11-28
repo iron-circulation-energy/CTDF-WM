@@ -1,5 +1,5 @@
 function emb = policyEmbedding(w, rg)
-%POLICYEMBEDDING 联合策略嵌入：各参数按取值范围归一化到 [0,1]（截断）后拼接为列向量。
+%POLICYEMBEDDING Joint-policy embedding: normalize each parameter to [0,1] using its range (clipped), then concatenate into a column vector.
 
 nz = @(v, r) min(max((v(:) - r(1)) / (r(2) - r(1)), 0), 1);
 plantPart = [nz(w.kRes, rg.kRes), nz(w.band, rg.band), nz(w.thNH3, rg.thNH3)]';

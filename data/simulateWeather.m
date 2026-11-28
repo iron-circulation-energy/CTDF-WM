@@ -1,8 +1,8 @@
 function seg = simulateWeather(hs, N, R, p, rs)
-%SIMULATEWEATHER 从隐状态出发生成 R 条独立的气象延续（用于后继测度真值的分支回放）。
-%   hs 为 1 天的隐状态：reg、eW、eS、eL、doy、carbon、h2（该日本身视为已实现）。
-%   生成其后 N 天（第 1 列为次日），各路径独立；rs 为 RandStream。
-%   输出 seg：reg、eW、eS、eL、doy、EW、ES、EL 为 R×N，carbon、h2 为标量。
+%SIMULATEWEATHER Generate R independent weather continuations from a hidden state (for branched replay of successor-measure ground truth).
+%   hs is a one-day hidden state: reg, eW, eS, eL, doy, carbon, h2 (that day is already realized).
+%   Generate the next N days (column 1 is the following day), with independent paths; rs is a RandStream.
+%   Output seg: reg, eW, eS, eL, doy, EW, ES, EL are R×N; carbon and h2 are scalars.
 
 w = p.weather;
 cp = cumsum(w.P, 2);

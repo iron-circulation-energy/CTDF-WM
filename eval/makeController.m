@@ -1,17 +1,17 @@
 function ctrl = makeController(type, name, varargin)
-%MAKECONTROLLER 构造评估用控制器。
+%MAKECONTROLLER Construct an evaluation controller.
 %   ctrl = makeController('fixed', name, w)
-%       固定联合策略 π_w（M0 参考策略、临界循环质量基准库存策略等）。
+%       Fixed joint policy π_w (M0 reference policy, baseline inventory policy for critical circulating mass, etc.).
 %   ctrl = makeController('gpi', name, model, lib, opts)
-%       基于几何时域模型的风险感知 GPI：M1 CTDF-WM、M4 无守恒 TD-Flow 与 E5 各单要素对照模型。
-%       opts 字段：lambda（缺省 model.cfg.lambda）、K（缺省 model.cfg.K）、mode（'central'/'distributed'，
-%       缺省 model.cfg.gpiMode）、terminalProj（逻辑值，缺省沿用 model.cfg.useTerminalProj；E5 度量终端投影贡献的对照模型置 false）。
+%       Risk-aware GPI based on the geometric-horizon model: M1 CTDF-WM, M4 unconstrained TD-Flow, and E5 single-component ablation models.
+%       opts fields: lambda (default model.cfg.lambda), K (default model.cfg.K), mode ('central'/'distributed',
+%       default model.cfg.gpiMode), terminalProj (logical, defaults to model.cfg.useTerminalProj; false for the E5 ablation measuring terminal-projection contribution).
 %   ctrl = makeController('stepwise', name, model, lib, opts)
-%       M3 逐步推演世界模型：一步模型逐步展开 T ~ Geometric(1 − γ_eval) 步（截断于 Tcap），其余与 M1 相同。
-%       opts 字段：lambda、K、gammaEval（缺省 0.99）、Tcap、mode。
+%       M3 stepwise world model: roll out a one-step model for T ~ Geometric(1 − γ_eval) steps (capped at Tcap), otherwise identical to M1.
+%       opts fields: lambda, K, gammaEval (default 0.99), Tcap, mode.
 %   ctrl = makeController('mpc', name, mpcData)
-%       M2 随机 MPC（mpcSetup 的输出）。
-%   输出 ctrl：type、name 及各类型所需字段。
+%       M2 stochastic MPC (output of mpcSetup).
+%   Output ctrl: type, name, and fields required by each type.
 
 ctrl.type = lower(type);
 ctrl.name = name;
@@ -35,10 +35,10 @@ switch ctrl.type
         ctrl.gammaEval = getf(opts, 'gammaEval', 0.99);
         ctrl.Tcap = getf(opts, 'Tcap', 200);
     case 'gpicrn'
-        % 风险感知 GPI，候选价值用公共随机数估计（gpiSelectCRN）。opts：mode（'central'/'distributed'）、lambda、K、
-        % holdDays（选定后保持的天数，缺省 1）、calib（CalibStore，集中式价值校准，缺省无）、offset（固定偏移）、
-        % riskMode（'ghm'/'stepwise'）、gammaEval、Tcap、terminalProj（E5 终端投影对照）、
-        % safeZ 与 baseId（以基准固定策略为锚的安全改进，见 gpiSelectCRN）。
+        % Risk-aware GPI, estimating candidate values with common random numbers (gpiSelectCRN). opts: mode ('central'/'distributed'), lambda, K,
+        % holdDays (days to retain a selected policy, default 1), calib (CalibStore for centralized value calibration, absent by default), offset (fixed offset),
+        % riskMode ('ghm'/'stepwise'), gammaEval, Tcap, terminalProj (E5 terminal-projection ablation),
+        % safeZ and baseId (safe improvement anchored to the baseline fixed policy; see gpiSelectCRN).
         model = varargin{1};
         ctrl.lib = varargin{2};
         opts = struct();
@@ -63,7 +63,7 @@ switch ctrl.type
     case 'mpc'
         ctrl.mpc = varargin{1};
     otherwise
-        error('makeController:type', '未知控制器类型 %s。', type);
+        error('makeController:type', 'Unknown controller type %s.', type);
 end
 end
 

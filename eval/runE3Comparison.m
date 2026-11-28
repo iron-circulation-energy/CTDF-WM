@@ -1,12 +1,12 @@
 function e3 = runE3Comparison(C, methods, years, seeds, epDir)
-%RUNE3COMPARISON E3 常规与极端工况对比。
-%   工况：normal、drought（连续 p.exp.droughtDays 天低风光）、outage（铁路中断 p.exp.outageDays 天）、
-%   stationOut（还原站故障 p.exp.stationOutDays 天）；循环铁总质量取名义值 cNominal；全部方法使用相同测试年份、
-%   种子窗口与预测信息。指标见 runEpisode。方法间差异用配对 t 检验（按同一年份、种子与工况配对，M1 对其余方法）。
-%   第一个测试年份、第一个种子的 drought 与 outage 回合保存逐日轨迹（图 3）。
-%   methods：结构体数组，字段 name、factory（@(seed) 控制器），可选 seeds（该方法使用的种子子集，配对检验只用共同种子）。
-%   epDir（可选）：断点续跑的逐回合缓存目录（见 evalEpisodes），已完成的回合（含轨迹）直接读取。
-%   输出 e3：episodes、summary（方法 × 工况）、paired（配对检验表）、traces（方法 × 工况的轨迹）。
+%RUNE3COMPARISON E3 comparison under normal and extreme conditions.
+%   Conditions: normal, drought (p.exp.droughtDays consecutive low-wind/solar days), outage (p.exp.outageDays days of railway disruption),
+%   stationOut (p.exp.stationOutDays days of reduction-station failure); total circulating iron mass is nominal cNominal; all methods share test years,
+%   seed windows, and forecast information. See runEpisode for metrics. Compare methods using paired t-tests (matched by year, seed, and condition; M1 versus each other method).
+%   Save daily trajectories for drought and outage episodes of the first test year and first seed (Figure 3).
+%   methods: structure array with name, factory (@(seed) controller), and optional seeds (method-specific seed subset; paired tests use common seeds only).
+%   Optional epDir: per-episode cache directory for resuming (see evalEpisodes); load completed episodes directly, including trajectories.
+%   Output e3: episodes, summary (method × condition), paired (paired-test table), traces (trajectories by method × condition).
 
 if nargin < 5
     epDir = '';
@@ -34,7 +34,7 @@ for m = 1:numel(methods)
         end
         ctxM = C.ctx;
         if isfield(methods(m), 'ctx') && ~isempty(methods(m).ctx)
-            ctxM = methods(m).ctx;                  % 个别方法使用不同的信息条件（M2o 完全预见上界）
+            ctxM = methods(m).ctx;                  % Some methods use different information conditions (M2o perfect-foresight upper bound)
         end
         [R, T] = evalEpisodes(ctxM, C.W, specs, ctrl, [], epDir);
         T.method = repmat({methods(m).name}, height(T), 1);
@@ -54,7 +54,7 @@ metrics = {'pF', 'pShed', 'shedMWh', 'curRate', 'rustBlockMWh', 'cost', 'decTime
     'injectedShedMWh','injectedAnyShed','injectedSafeDays','followupShedMWh','followupAnyShed','injectedWarningLeadDays'};
 e3.episodes = E;
 e3.summary = statsUtils('summaryTable', E, {'method', 'scenario'}, metrics);
-% 配对检验：M1 对其余方法
+% Paired tests: M1 versus other methods
 rows = cell(0, 12);
 names = unique(E.method, 'stable');
 ref = 'M1';
@@ -87,5 +87,5 @@ e3.paired = cell2table(rows, 'VariableNames', {'MethodA', 'MethodB', 'Scenario',
 e3.inference = 'Year-clustered paired t intervals; nPairs are episodes, nYears are independent weather clusters. M3 only compared on its observed matched subset.';
 e3.metricScope = 'pShed/eventShed/shedMWh and injected/followup: unserved load; pF/eventF: plant iron starvation.';
 e3.traces = traces;
-e3.daily = daily;          % 逐回合逐日序列与线路日均发运量（图 F01、F08、F13、F16）
+e3.daily = daily;          % Per-episode daily series and daily mean route shipments (Figures F01, F08, F13, F16)
 end

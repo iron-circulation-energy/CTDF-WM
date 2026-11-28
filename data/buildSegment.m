@@ -1,14 +1,14 @@
 function seg = buildSegment(Wy, d0, len, p, withForecast)
-%BUILDSEGMENT 从气象年 Wy 截取第 d0 天起的片段，长度 len 天（另附 Hmax 天前瞻尾部，若年内可用）。
-%   withForecast 为真（默认）时调用 forecaster 生成 seg.F。
-%   输出 seg：reg、eW、eS、eL、doy、EW、ES、EL（1×Nseg）、carbon、h2、year、d0、len、N、F。
+%BUILDSEGMENT Extract len days starting at day d0 of weather year Wy (plus an Hmax-day look-ahead tail if available within the year).
+%   When withForecast is true (default), call forecaster to generate seg.F.
+%   Output seg: reg, eW, eS, eL, doy, EW, ES, EL (1×Nseg), carbon, h2, year, d0, len, N, F.
 
 if nargin < 5
     withForecast = true;
 end
 Hm = p.forecast.Hmax;
 if d0 < 1 || d0 + len - 1 > Wy.N
-    error('buildSegment:range', '片段超出气象年长度（d0 = %d，len = %d，N = %d）。', d0, len, Wy.N);
+    error('buildSegment:range', 'The segment exceeds the weather-year length (d0 = %d, len = %d, N = %d).', d0, len, Wy.N);
 end
 last = min(Wy.N, d0 + len - 1 + Hm);
 ix = d0:last;

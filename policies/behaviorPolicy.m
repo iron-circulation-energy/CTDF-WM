@@ -1,11 +1,11 @@
 function [a, perturbed, bs] = behaviorPolicy(obs, bs, lib, ctx, rs)
-%BEHAVIORPOLICY 数据采集用行为策略。
-%   每隔 U(switchDays) 天重新抽取联合策略：以概率 alignedProb 取“全体同原型”，否则各智能体独立均匀抽取；
-%   以概率 epsExplore 对当日动作施加有界扰动（燃铁上限、计划还原、发运量乘性对数正态扰动，
-%   开机与掺氨状态以 flipProb 翻转，发运量以 addProb 附加随机请求），以保证状态覆盖。
-%   被扰动当日的转移不满足 a = π_w(s)，在世界模型训练中只作为后续状态的来源，不作为 (s, w, s′) 样本。
-%   bs（行为状态）字段：id（当前联合策略编号）、daysLeft；首次调用传入空结构体即可。
-%   每回合首日或 daysLeft 用尽时更新 bs。
+%BEHAVIORPOLICY Behavior policy for data collection.
+%   Resample the joint policy every U(switchDays) days: with probability alignedProb, all agents share one prototype; otherwise sample independently and uniformly;
+%   with probability epsExplore, apply bounded perturbations to daily actions (multiplicative lognormal perturbations to iron-combustion limits, planned reduction, and shipments,
+%   flip commitment and ammonia co-firing states with flipProb, and add random shipment requests with addProb) to ensure state coverage.
+%   Perturbed-day transitions violate a = π_w(s) and serve only as sources of subsequent states in world-model training, not as (s, w, s′) samples.
+%   bs (behavior state) fields: id (current joint-policy index), daysLeft; pass an empty structure on the first call.
+%   Update bs on the first day of each episode or when daysLeft is exhausted.
 
 p = ctx.p;
 if ~isfield(bs, 'daysLeft') || bs.daysLeft <= 0
@@ -30,7 +30,7 @@ if rand(rs) < p.policy.epsExplore
     flipO = rand(rs, size(a.o)) < p.policy.flipProb;
     a.o(flipO) = ~a.o(flipO);
     turnOn = flipO & a.o & a.bcap <= 0;
-    a.bcap(turnOn) = obs.x(ctx.idx.IFe(turnOn));          % 翻转开机时允许使用全部库存，由环境做可行化
+    a.bcap(turnOn) = obs.x(ctx.idx.IFe(turnOn));          % Allow all inventory when flipping commitment on; the environment enforces feasibility
     flipB = rand(rs, size(a.beta)) < p.policy.flipProb;
     a.beta(flipB) = p.plant.betaMax(flipB) - a.beta(flipB);
     addMask = rand(rs, size(a.f)) < p.policy.addProb;

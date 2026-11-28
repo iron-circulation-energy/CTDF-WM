@@ -1,9 +1,9 @@
 function X = odeMidpoint(net, X0, cond, wEmb, tEnd, nSteps, meta, cfg)
-%ODEMIDPOINT 中点法积分生成 ODE dX/dt = P·v_θ(X | s, w, t)，从 t = 0 积分到 tEnd（逐样本）。
-%   每个样本步长 h = tEnd/nSteps（TD² 自举目标使用 tEnd = t；采样使用 tEnd = 1）：
+%ODEMIDPOINT Integrate the generative ODE dX/dt = P·v_θ(X | s, w, t) from t = 0 to tEnd using the midpoint method (per sample).
+%   Per-sample step size h = tEnd/nSteps (TD² bootstrap targets use tEnd = t; sampling uses tEnd = 1):
 %       X_{k+1} = X_k + h·v(X_k + (h/2)·v(X_k, t_k), t_k + h/2)。
-%   cfg.useNullSpaceProj 为真时速度场经零空间投影，物料分量之和全程保持不变。
-%   tEnd：1×B 或标量。
+%   When cfg.useNullSpaceProj is true, the velocity field is projected onto the null space, preserving the sum of material components throughout integration.
+%   tEnd: 1×B or scalar.
 
 B = size(X0, 2);
 if isscalar(tEnd)

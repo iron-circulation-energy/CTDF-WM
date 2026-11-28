@@ -1,5 +1,5 @@
 function ds = loadChunked(dirOut, prefix)
-%LOADCHUNKED 读取 saveChunked 分块保存的数据集。
+%LOADCHUNKED Read a dataset saved in chunks by saveChunked.
 
 L = load(fullfile(dirOut, sprintf('%s_index.mat', prefix)));
 ds = L.meta;

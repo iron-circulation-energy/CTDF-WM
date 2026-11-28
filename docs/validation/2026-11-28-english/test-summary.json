@@ -1,0 +1,12 @@
+{
+  "baseline_commit": "6116677c7c8a4168178097f48445c8d4328eb9c9",
+  "total": 177,
+  "passed": 177,
+  "failed": 0,
+  "incomplete": 0,
+  "elapsed_seconds": 63.140133416666664,
+  "matlab_version": "23.2.0.2380103 (R2023b) Update 1",
+  "platform": "MACA64",
+  "static_checks": 144,
+  "static_passed": true
+}

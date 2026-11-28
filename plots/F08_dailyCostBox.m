@@ -1,6 +1,6 @@
 function F08_dailyCostBox(e3, S, outBase, target)
-%F08_DAILYCOSTBOX 图 F08：常规工况下各方法测试期逐日运行成本（箱线 + 抖动散点；模板 9 右上）。
-%   箱体为四分位数，须为 1.5 倍四分位距内的最远值；散点为随机抽取的至多 365 个日值；顶部为均值（万元/日）与名次（越低越好）。
+%F08_DAILYCOSTBOX Figure F08: daily test-period operating costs by method under normal conditions (box plots + jittered points; template 9, upper right).
+%   Boxes show quartiles; whiskers extend to the farthest values within 1.5 interquartile ranges; points are up to 365 randomly sampled daily values; top labels give means (10,000 CNY/day) and ranks (lower is better).
 
 if nargin < 4
     target = [];

@@ -1,13 +1,13 @@
 function dg = runDiagGPI3(C, model, lib, ref, lam, yrTrain, yrVal, seed, epDir)
-%RUNDIAGGPI3 价值校准诊断：训练年标定、验证年检验（不训练、不改模型参数）。
-%   校准（只用训练年）：
-%     Q^true_w  各候选固定策略在训练年 × 常规工况 × 名义质量上的实际平均日成本，换算为与 Q̃ 同口径的价值
-%               −(日均成本 / C_ref) / (1 − γ)；
-%     Q̄^mod_w   沿 M0 轨迹（训练年）取的状态上，CTDF-WM 用公共随机数估计的 Q̃_w 的平均；
-%     b_w = Q^true_w − Q̄^mod_w。决策时取 argmax_w [Q̃_w(s) + b_w]：各候选的价值水平由训练年实测确定，
-%     世界模型只负责随状态变化的相对优劣（控制变量校准）。
-%   检验（只用验证年）：M0、M1cal（每日重选）、M1calH（保持 H 天）。
-%   并报告：训练年实测排序与验证年实测排序的一致性、校准前模型平均价值与训练年实测排序的一致性。
+%RUNDIAGGPI3 Value-calibration diagnostics: calibrate on training years and check on validation years (no training or model-parameter changes).
+%   Calibration (training years only):
+%     Q^true_w  Actual mean daily cost of each candidate fixed policy over training years × normal operation × nominal mass, converted to the same value convention as Q̃:
+%               −(mean daily cost / C_ref) / (1 − γ);
+%     Q̄^mod_w   Mean CTDF-WM estimate Q̃_w with common random numbers at states along M0 trajectories (training years);
+%     b_w = Q^true_w − Q̄^mod_w. Select argmax_w [Q̃_w(s) + b_w]: observed training-year outcomes determine each candidate's value level,
+%     while the world model supplies only state-dependent relative advantages (control-variate calibration).
+%   Checks (validation years only): M0, M1cal (daily reselection), M1calH (held for H days).
+%   Also report agreement between observed training- and validation-year rankings, and between uncalibrated model mean values and observed training-year rankings.
 
 p = C.p;
 ctx = C.ctx;
@@ -21,7 +21,7 @@ nC = size(cands, 2);
 E0 = embeddingsFromIds(lib, cands);
 gamma = model.gammaFinal;
 
-% ---------- 1 训练年实测 ----------
+% ---------- 1 Observed training-year outcomes ----------
 t0 = tic;
 specsTr = makeEvalSpecs(p, yrTrain, seed, {'normal'}, c);
 costTr = zeros(nC, 1);
@@ -31,9 +31,9 @@ for m = 1:nC
     costTr(m) = mean(T.cost) / p.exp.evalDays;
 end
 Qtrue = -(costTr / ctx.Cref) / (1 - gamma);
-fprintf('诊断 3：训练年实测完成（%d 候选 × %d 年，%.1f min）。\n', nC, numel(yrTrain), toc(t0) / 60);
+fprintf('Diagnostic 3: empirical training-year evaluation completed (%d candidates × %d years, %.1f min).\n', nC, numel(yrTrain), toc(t0) / 60);
 
-% ---------- 2 训练年状态上的模型平均价值 ----------
+% ---------- 2 Mean model values at training-year states ----------
 t0 = tic;
 yrsS = yrTrain(round(linspace(1, numel(yrTrain), min(4, numel(yrTrain)))));
 rsS = RandStream('twister', 'Seed', 9001);
@@ -56,7 +56,7 @@ for y = yrsS(:)'
 end
 Qmod = Qsum / max(nS, 1);
 b = Qtrue - Qmod;
-fprintf('诊断 3：模型平均价值完成（%d 个状态，%.1f min）。\n', nS, toc(t0) / 60);
+fprintf('Diagnostic 3: mean model values computed (%d states, %.1f min).\n', nS, toc(t0) / 60);
 valCost = ref.table.MeanCost(:);
 dg.calib = table((1:nC)', costTr, Qtrue, Qmod, b, valCost, 'VariableNames', ...
     {'cand', 'trainDailyCost', 'Qtrue', 'Qmod', 'offset', 'valEpisodeCost'});
@@ -64,7 +64,7 @@ dg.calibSummary = struct('nStates', nS, 'spearmanTrainVsVal', spearman(-costTr, 
     'spearmanQmodVsTrain', spearman(Qmod, Qtrue), 'rankM0Train', rankOf(Qtrue, find(all(cands == w0.id(:), 1), 1)), ...
     'scaleQtrue', std(Qtrue), 'scaleQmod', std(Qmod));
 
-% ---------- 3 验证年闭环 ----------
+% ---------- 3 Validation-year closed loop ----------
 specsV = makeEvalSpecs(p, yrVal, seed, {'normal'}, c);
 vars = struct('name', {'M0', 'M1cal', 'M1calH'}, ...
     'ctrl', {makeController('fixed', 'M0', w0), ...
@@ -76,7 +76,7 @@ for v = 1:numel(vars)
     [~, T] = evalEpisodes(ctx, W, specsV, vars(v).ctrl, [], epDir);
     T.variant = repmat({vars(v).name}, height(T), 1);
     Tall{end + 1} = T; %#ok<AGROW>
-    fprintf('诊断 3：%s 完成（%d 回合，%.1f min）。\n', vars(v).name, height(T), toc(t0) / 60);
+    fprintf('Diagnostic 3: %s completed (%d episodes, %.1f min).\n', vars(v).name, height(T), toc(t0) / 60);
 end
 Ecl = vertcat(Tall{:});
 dg.closed = Ecl;

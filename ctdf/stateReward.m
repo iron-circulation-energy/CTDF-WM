@@ -1,6 +1,6 @@
 function r = stateReward(S, ctx, prices)
-%STATEREWARD 按货币权重对状态中的物理成本数量重新赋值。
-%   可选 prices.carbon/h2 替换状态中的碳价与氢价，用于固定物理结果下的奖励换算。
+%STATEREWARD Revalue physical cost quantities in the state using monetary weights.
+%   Optional prices.carbon/h2 replace the state's carbon and hydrogen prices to convert rewards while holding physical outcomes fixed.
 if nargin < 3
     prices = struct();
 end

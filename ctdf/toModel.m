@@ -1,6 +1,6 @@
 function X = toModel(S, c, norm)
-%TOMODEL 原始状态 → 模型坐标（列为样本）。物料分量缩放到和为 n 的单纯形，其余分量标准化。
-%   S：D×M（原始），c：1×M 或标量（各样本循环铁总质量）。
+%TOMODEL Raw state → model coordinates (samples in columns). Scale material components to the simplex summing to n; standardize other components.
+%   S: D×M (raw), c: 1×M or scalar (total circulating iron mass per sample).
 
 n = norm.n;
 c = reshape(c, 1, []);

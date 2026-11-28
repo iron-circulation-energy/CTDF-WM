@@ -1,13 +1,13 @@
 function L = stateLayout(topo, idx)
-%STATELAYOUT 原始状态向量 s = [x; ξ; aux; z] 的布局。
-%   x   （n 维）物料状态，按 buildStateIndex 顺序，单位 t（铁当量）；
-%   ξ   （22+nE+nR 维）外生状态：当日风光与负荷日电量（归一化）、气象状态独热、AR 残差、日序正余弦、
-%        碳价、氢价、当日派生量（must0、may0、absorb0、peakMust0、peakMay0），以及
-%        前 3 日与前 H 日的必需电量和 E3、EH、可吸收电量和 A3、AH（MWh），以及当日已观测线路/还原可用率；
-%        不包含未来故障安排。压力测试的未知故障过程不由正常气象核自动解释。
-%   aux （nInv + nE + nP 维）载体品质指数（各库存分量与各线路）与上一日末小时出力；
-%   z   上一日物理成本驱动量（MWh、t），价格由 physicalQuantityCost 显式赋权。
-%   info.z 仍保留七类货币成本，长度为 L.nCost；模型状态中的 z 不存储价格加权结果。
+%STATELAYOUT Layout of the raw state vector s = [x; ξ; aux; z].
+%   x   (n dimensions) Material state, ordered by buildStateIndex, in t (iron equivalent);
+%   ξ   (22+nE+nR dimensions) Exogenous state: current daily wind/solar and load energy (normalized), one-hot weather regime, AR residuals, day-of-year sine/cosine,
+%        carbon price, hydrogen price, daily derived quantities (must0, may0, absorb0, peakMust0, peakMay0), and
+%        required energy sums E3, EH and absorbable energy sums A3, AH over the first 3 and H days (MWh), plus observed current-day route/reduction availability;
+%        excludes future outage schedules. The normal weather kernel does not automatically account for unknown outage processes in stress tests.
+%   aux (nInv + nE + nP dimensions) Carrier quality indices (each inventory component and route) and previous day's final-hour output;
+%   z   Previous day's physical cost drivers (MWh, t), explicitly price-weighted by physicalQuantityCost.
+%   info.z still retains seven monetary cost categories, of length L.nCost; z in the model state does not store price-weighted results.
 
 L.n = idx.n;
 L.xiNames = {'EW', 'ES', 'EL', 'reg1', 'reg2', 'reg3', 'eW', 'eS', 'eL', 'sinDoy', 'cosDoy', ...

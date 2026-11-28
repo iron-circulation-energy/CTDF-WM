@@ -1,21 +1,21 @@
 function e2 = runE2CriticalMass(C, methods, years, seeds, epDir, extra)
-%RUNE2CRITICALMASS E2 临界循环质量扫描。
-%   c 网格：0.5·M_LL 至 2·M_crit 均匀取 p.exp.cGridN 个点，并入 0.8·M_0 至 1.15·M_crit(ε) 的 p.exp.cDenseN 个加密点
-%   （几何尾转折区；M_crit(ε) 不可用时取 M_crit），合并后升序去重；每个点覆盖全部测试年份 × 种子（常规工况）。
-%   均匀点取值与旧版一致，已缓存的逐回合结果可直接复用。
-%   p.exp.cGridAbs 非空时改用该绝对网格（并入 M_0、M_crit(ε)、M_crit 与名义质量），加密点照常并入（cDenseN = 0 时不加密）。
-%   pF/eventF 为电厂断供概率，forecastExposure 为预测裕度暴露，eventShed/shedMWh 为失负荷；
-%   事件断供频率拐点与固定预留缓冲的几何尾计算值对照绘制。
-%   跨 c 点保持年份配对的 bootstrap 默认200次；少于2年不报告年际区间。
-%   methods：结构体数组，字段 name 与 factory（@(seed) 控制器）。
-%   epDir（可选）：断点续跑的逐回合缓存目录（见 evalEpisodes），已完成的回合直接读取。
-%   extra（可选）：只在部分质量点评估的对照方法（结构体数组，字段 name、factory、cList），结果单独存于 e2.extra，
-%                  与主方法在相同质量点、年份与种子上配对（用于检验守恒约束在训练分布两端的作用）；不进入拐点与图 F05。
-%   e2.designOpt：各方法计入循环铁年化资金成本（c·铁粉单价·折现率）后的总成本最低质量点及其成本，
-%                 回应"比较优势是否依赖名义质量点"：每个方法都在自己的最优质量下比较。
-%   输出 e2：cGrid、episodes（全部回合指标表）、daily（方法 × c × 种子的逐日最小铁裕度，图 F05）、
-%            summary（方法 × c 的均值与置信区间）、knee（拐点估计）、
-%            capacity（M_LL、M_crit、M_crit(ε)、M_0、P_F 曲线）、local（c ≥ M_crit 的局部瓶颈计数）。
+%RUNE2CRITICALMASS E2 critical circulating-mass scan.
+%   c grid: p.exp.cGridN uniformly spaced points from 0.5·M_LL to 2·M_crit, plus p.exp.cDenseN denser points from 0.8·M_0 to 1.15·M_crit(ε)
+%   (geometric-tail transition region; use M_crit if M_crit(ε) is unavailable); merge, sort ascending, and deduplicate. Each point covers all test years × seeds (normal conditions).
+%   Uniform points match the old version, allowing direct reuse of cached per-episode results.
+%   If p.exp.cGridAbs is nonempty, use that absolute grid instead (adding M_0, M_crit(ε), M_crit, and nominal mass); add dense points as usual (no densification if cDenseN = 0).
+%   pF/eventF are plant outage probabilities; forecastExposure is forecast-margin exposure; eventShed/shedMWh are load shedding;
+%   plot the event-outage-frequency knee against the geometric-tail calculation with fixed reserved buffers.
+%   Bootstrap with years paired across c points defaults to 200 replicates; do not report interannual intervals with fewer than 2 years.
+%   methods: struct array with name and factory (@(seed) controller) fields.
+%   epDir (optional): per-episode cache directory for resuming (see evalEpisodes); read completed episodes directly.
+%   extra (optional): comparator methods evaluated only at selected mass points (struct array with name, factory, cList), saved separately in e2.extra,
+%                  paired with main methods at identical mass points, years, and seeds (to test conservation constraints at both ends of the training distribution); excluded from knee estimation and F05.
+%   e2.designOpt: each method's minimum-total-cost mass point and cost after including annualized circulating-iron financing cost (c·iron powder price·discount rate),
+%                 addressing whether comparative advantage depends on nominal mass: compare every method at its own optimal mass.
+%   Output e2: cGrid, episodes (all episode metrics), daily (daily minimum iron margin by method × c × seed, F05),
+%            summary (means and confidence intervals by method × c), knee (knee estimates),
+%            capacity (M_LL, M_crit, M_crit(ε), M_0, P_F curves), local (local bottleneck counts for c ≥ M_crit).
 
 if nargin < 5
     epDir = '';
@@ -27,7 +27,7 @@ p = C.p;
 cm = C.cm;
 cGrid = linspace(0.5 * cm.M_LL, 2 * cm.M_crit, p.exp.cGridN);
 if isfield(p.exp, 'cGridAbs') && ~isempty(p.exp.cGridAbs)
-    an = [cm.M_0, cm.M_eps, cm.M_crit, C.cNominal];          % 网格中加入理论锚点与名义质量，供图 F05 标注
+    an = [cm.M_0, cm.M_eps, cm.M_crit, C.cNominal];          % Add theoretical anchors and nominal mass to the grid for F05 annotations.
     an = an(isfinite(an) & an >= min(p.exp.cGridAbs) & an <= max(p.exp.cGridAbs));
     cGrid = unique(sort([p.exp.cGridAbs(:)', an]));
 end
@@ -61,7 +61,7 @@ for m = 1:numel(methods)
     end
 end
 E = vertcat(Tall{:});
-% 部分质量点的对照方法（与主方法同一年份、种子与质量点配对）
+% Comparator methods at selected mass points (paired with main methods by year, seed, and mass)
 e2.extra = struct('episodes', [], 'summary', [], 'paired', []);
 if ~isempty(extra)
     Tx = {};
@@ -92,7 +92,7 @@ e2.daily = daily;
 e2.summary = statsUtils('summaryTable', E, {'method', 'c'}, ...
     {'pF', 'eventF', 'eventShed', 'shedMWh', 'curRate', 'rustBlockMWh', 'cost'});
 e2.designOpt = designOptimum(E, p);
-% 理论曲线与拐点
+% Theoretical curves and knees
 cf = linspace(cGrid(1), cGrid(end), 400);
 e2.capacity = struct('M_LL', cm.M_LL, 'M_crit', cm.M_crit, 'M_eps', cm.M_eps, 'M_0', cm.M_0, 'eps', cm.eps, ...
     'cFine', cf, 'PF', cm.PF(cf), 'ci', cm.ci);
@@ -152,8 +152,8 @@ end
 end
 
 function D = designOptimum(E, p)
-% 各方法在每个质量点的年化总成本 = 运行成本（评估期折算到年）+ 循环铁资金成本 c·铁粉单价·r，取最低点；
-% 并报告在对方最优点、在名义质量点的比较。料仓、还原站与电解槽投资与 c 无关，不改变排序。
+% Annualized total cost at each mass point for each method = operating cost (evaluation period annualized) + circulating-iron financing cost c·iron powder price·r; select the minimum;
+% also report comparisons at the other method's optimum and at nominal mass. Silo, station, and electrolyzer investments are independent of c and do not affect rankings.
 yr = 365 / p.exp.evalDays;
 r = p.retire.discount;
 meth = unique(E.method, 'stable');
@@ -174,7 +174,7 @@ D = cell2table(rows, 'VariableNames', {'method', 'cOpt', 'totalAnnual', 'opAnnua
 end
 
 function P = pairedAt(E, Ex, ref)
-% 对照方法与参考方法在相同年份、种子与质量点上的配对成本差（对照 − 参考，元/评估期）与配对 t 检验
+% Paired cost differences (comparator − reference, CNY/evaluation period) and paired t tests at matching years, seeds, and mass points
 rows = {};
 mx = unique(Ex.method, 'stable');
 for m = 1:numel(mx)
@@ -206,7 +206,7 @@ P = cell2table(rows, 'VariableNames', {'method', 'ref', 'c', 'n', 'refCost', 'co
 end
 
 function v = tcdfLocal(t, df)
-% Student t 累积分布（不依赖统计工具箱）
+% Student t cumulative distribution (without the Statistics Toolbox)
 x = df / (df + t ^ 2);
 v = 1 - 0.5 * betainc(x, df / 2, 0.5);
 end

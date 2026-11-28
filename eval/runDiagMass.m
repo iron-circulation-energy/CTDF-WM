@@ -1,9 +1,9 @@
 function dg = runDiagMass(C, ref, years, seed, pMult, cMass)
-%RUNDIAGMASS 循环质量分布诊断：沿 M0 轨迹逐日记录铁与锈在各环节的存量（不训练、不改模型参数）。
-%   环节：电厂铁、电厂锈、枢纽铁、枢纽锈、还原站铁、还原站锈、在途铁、在途锈（t）。
-%   分别给出全部评估日、失负荷日、失负荷前 3 日的平均占比，并给出还原站日还原能力与实际还原量、
-%   电厂铁粉料仓容量，用于判断瓶颈在物流配置（铁滞留在上游）还是在还原环节（锈积压待还原）。
-%   pMult、cMass（可选）：还原功率倍数与循环质量（t）；给出时重建算例，并在该设计下重新选取验证成本最低的候选固定策略。
+%RUNDIAGMASS Circulating-mass distribution diagnostics: record daily iron/oxide stocks at each stage along M0 trajectories (no training or model-parameter changes).
+%   Stages: plant iron, plant oxide, hub iron, hub oxide, reduction-station iron, reduction-station oxide, in-transit iron, in-transit oxide (t).
+%   Report mean shares over all evaluation days, load-shedding days, and the 3 days preceding load shedding; also report daily reduction capacity and actual reduction,
+%   plus plant iron-powder storage capacity, to distinguish logistical bottlenecks (iron retained upstream) from reduction bottlenecks (oxide awaiting reduction).
+%   Optional pMult, cMass: reduction-power multiplier and circulating mass (t); if supplied, rebuild the case and reselect the fixed candidate with lowest validation cost for that design.
 
 if nargin >= 5 && ~isempty(pMult) && pMult ~= 1
     pv = C.p;

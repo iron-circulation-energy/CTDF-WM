@@ -1,14 +1,14 @@
 function res = retirementForesight(ctx, wx, retro, opts)
-%RETIREMENTFORESIGHT 退役反事实的有限预见版本：替代方案按滚动 W 天预见调度，其余与 retirementCounterfactual 相同。
+%RETIREMENTFORESIGHT Limited-foresight retirement counterfactual: dispatch alternatives with rolling W-day foresight; otherwise identical to retirementCounterfactual.
 %   res = retirementForesight(ctx, wx, retro, opts)
-%   retirementCounterfactual 的替代方案调度为逐小时完全预见（对替代方案有利）；改造情景的控制器只用条件期望预测，
-%   本函数使二者的信息条件对称。做法：以与 retirementCounterfactual 完全相同的二分法序列（同一 Pmax、迭代次数与容差）
-%   求替代功率，每个功率下的评估期调度改用 storageDispatchRolling；把得到的 P—(EUE, 运行成本, 弃电, 风光电量)
-%   作为缓存传给 retirementCounterfactual，由其计算年化成本与保留资产价值（计算方法不变、不再调用完全预见调度）。
-%   opts 字段：type（缺省 p.retire.type）、foresightDays（缺省 p.retire.foresightDays，须为有限值）、
-%             waterValueMult（给定时不调参）、vGrid（候选，缺省 p.retire.waterValueGrid）、
-%             Pref（调参的参考功率，缺省为改造电厂总容量；diagE1acct 传入完全预见下的替代功率）。
-%   输出 res：retirementCounterfactual 的全部字段，另含 foresight（days、vMult、vGrid、tuneCost、Pref）。
+%   retirementCounterfactual dispatches alternatives with hourly perfect foresight (favoring alternatives), whereas the retrofit controller uses only conditional-expectation forecasts;
+%   this function makes their information conditions symmetric. Use exactly the same bisection sequence as retirementCounterfactual (same Pmax, iteration count, and tolerances)
+%   to determine alternative power, replacing evaluation-period dispatch at each power with storageDispatchRolling; pass the resulting P—(EUE, operating cost, curtailment, wind/solar energy)
+%   as a cache to retirementCounterfactual, which computes annualized cost and retained asset value (unchanged calculation, with no further perfect-foresight dispatch).
+%   opts fields: type (default p.retire.type), foresightDays (default p.retire.foresightDays; must be finite),
+%             waterValueMult (skip tuning if supplied), vGrid (candidates, default p.retire.waterValueGrid),
+%             Pref (reference power for tuning, default total retrofitted plant capacity; diagE1acct passes alternative power from perfect foresight).
+%   Output res: all retirementCounterfactual fields plus foresight (days, vMult, vGrid, tuneCost, Pref).
 
 p = ctx.p;
 if nargin < 4
@@ -18,7 +18,7 @@ typ = getf(opts, 'type', p.retire.type);
 sp = p.retire.(typ);
 fd = getf(opts, 'foresightDays', getf(p.retire, 'foresightDays', 3));
 if ~isfinite(fd)
-    error('retirementForesight:days', '有限预见天数须为有限值（完全预见请用 retirementCounterfactual）。');
+    error('retirementForesight:days', 'The limited-foresight duration must be finite (use retirementCounterfactual for perfect foresight).');
 end
 Ppl = sum(p.plant.pmax);
 Pmax = 3 * Ppl;
@@ -41,7 +41,7 @@ end
 cache = struct('P', [], 'eue', [], 'op', [], 'cur', [], 'RE', []);
 eueTolerance = max(retro.eueMWh * p.retire.eueTol, p.exp.eueAbsTol);
 eueT = retro.eueMWh + eueTolerance;
-% 与 retirementCounterfactual 相同的二分法序列
+% Same bisection sequence as retirementCounterfactual
 [r0, cache] = evalP(0, cache);
 if r0.eue > eueT
     [rM, cache] = evalP(Pmax, cache);
@@ -75,7 +75,7 @@ res.informationBoundary = sprintf(['Replacement dispatched with rolling %g-day f
             if P > 0
                 o1 = storageDispatchRolling(wu{m}, P, sp, p, fd, vMult);
             else
-                o1 = storageDispatchLP(wu{m}, P, sp, p);     % 无储能时两种口径相同
+                o1 = storageDispatchLP(wu{m}, P, sp, p);     % Without storage, both accounting conventions coincide
             end
             out.eue = out.eue + wt(m) * o1.eue;
             out.op = out.op + wt(m) * o1.op;
@@ -91,7 +91,7 @@ res.informationBoundary = sprintf(['Replacement dispatched with rolling %g-day f
 end
 
 function [wu, wt] = uniqueProfiles(wx)
-% 合并逐小时风光、负荷与碳价完全相同的评估期（不同种子共用同一气象年），wt 为重复次数
+% Merge evaluation periods with identical hourly wind/solar, load, and carbon prices (different seeds share a weather year); wt is the repetition count
 wu = {};
 wt = [];
 for m = 1:numel(wx)

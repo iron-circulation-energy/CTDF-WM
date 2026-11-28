@@ -1,10 +1,10 @@
 function dg = runDiagGPI4(C, model, lib, ref, yrTrain, seed, epDir3)
-%RUNDIAGGPI4 价值误差的成本分项定位（只用训练年，不训练、不改模型参数）。
-%   对 16 个候选，比较七个日成本分项（运行、物流、持有、补铁、弃电、失负荷、溢出，元/日）的
-%     实测：各候选固定策略在训练年 × 常规工况 × 名义质量上的日均值（读取 diagGPI3 的回合缓存，缺失时重算）；
-%     模型：沿 M0 轨迹（训练年，与 diagGPI3 相同的状态）用公共随机数采样未来状态，对应分量的样本均值。
-%   报告每个量：两者在候选间的 Spearman 相关、候选间离散度之比（模型/实测）、平均水平之比（模型/实测），
-%   以及该分项实测离散度占总成本实测离散度的份额（哪一项决定了候选的好坏）。
+%RUNDIAGGPI4 Locate value errors by cost component (training years only; no training or model-parameter changes).
+%   For 16 candidates, compare seven daily cost components (operation, logistics, holding, makeup iron, curtailment, load shedding, overflow, CNY/day):
+%     Observed: daily means of each fixed candidate policy over training years × normal conditions × nominal mass (read diagGPI3 episode cache; recompute if absent);
+%     Model: sample future states with common random numbers along M0 trajectories (training years, same states as diagGPI3), then take sample means of the corresponding components.
+%   For each quantity, report Spearman correlation across candidates, cross-candidate dispersion ratio (model/observed), mean-level ratio (model/observed),
+%   and the component's observed dispersion as a share of total-cost observed dispersion (which component determines candidate quality).
 
 p = C.p;
 ctx = C.ctx;
@@ -15,10 +15,10 @@ w0 = ref.w;
 cands = lib.candidates;
 nC = size(cands, 2);
 E0 = embeddingsFromIds(lib, cands);
-names = ctx.L.costNames;                 % 运行、物流、持有、补铁、弃电、失负荷、溢出（元/日）
+names = ctx.L.costNames;                 % Operation, logistics, holding, makeup iron, curtailment, load shedding, overflow (CNY/day)
 nK = numel(names);
 
-% ---------- 实测分项 ----------
+% ---------- Observed components ----------
 specsTr = makeEvalSpecs(p, yrTrain, seed, {'normal'}, c);
 truth = zeros(nC, nK);
 costY = zeros(nC, numel(specsTr));
@@ -33,7 +33,7 @@ for m = 1:nC
     truth(m, :) = mean(P, 2)' / p.exp.evalDays;
 end
 
-% ---------- 模型分项 ----------
+% ---------- Model components ----------
 yrsS = yrTrain(round(linspace(1, numel(yrTrain), min(4, numel(yrTrain)))));
 rs = RandStream('twister', 'Seed', 9001);
 acc = zeros(nC, nK);
@@ -59,7 +59,7 @@ for y = yrsS(:)'
 end
 modelC = acc / max(nS, 1);
 
-% ---------- 汇总 ----------
+% ---------- Summary ----------
 costT = truth;
 tot = sum(costT, 2);
 sdTot = std(tot);
@@ -76,7 +76,7 @@ dg.components = cell2table(rows, 'VariableNames', {'component', 'spearman', 'spr
 dg.truth = array2table(truth, 'VariableNames', names);
 dg.model = array2table(modelC, 'VariableNames', names);
 dg.nStates = nS;
-% 改进余地上限：每个训练年事后挑当年最优的候选（按年切换的完美决策者）相对 M0 的节省
+% Upper bound on improvement: savings over M0 from choosing each training year's best candidate in hindsight (a perfect decision-maker switching annually).
 iM0 = find(all(cands == w0.id(:), 1), 1);
 [bestY, argY] = min(costY, [], 1);
 dg.headroom = struct('M0mean', mean(costY(iM0, :)), 'oracleYearMean', mean(bestY), ...

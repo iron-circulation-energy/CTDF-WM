@@ -1,6 +1,6 @@
 function E = embeddingsFromIds(lib, ids)
-%EMBEDDINGSFROMIDS 批量计算联合策略嵌入（与 jointPolicy/policyEmbedding 一致，向量化）。
-%   ids：(nP+nR+1)×M 联合策略编号；E：dimEmb×M。
+%EMBEDDINGSFROMIDS Batch-compute joint-policy embeddings (consistent with jointPolicy/policyEmbedding, vectorized).
+%   ids: (nP+nR+1)×M joint-policy IDs; E: dimEmb×M.
 
 rg = lib.ranges;
 nz = @(v, r) min(max((v - r(1)) / (r(2) - r(1)), 0), 1);

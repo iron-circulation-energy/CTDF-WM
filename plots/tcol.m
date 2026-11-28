@@ -1,6 +1,6 @@
 function v = tcol(T, name, default)
-%TCOL 读取结果表（table 或由列向量组成的结构体）的一列；不存在时返回 default（缺省为空）。
-%   字符串列统一转换为 cellstr，便于 strcmp 比较。
+%TCOL Read a column from a result table (table or struct of column vectors); return default if absent (empty by default).
+%   Convert string columns to cellstr for strcmp comparisons.
 if nargin < 3
     default = [];
 end

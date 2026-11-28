@@ -1,8 +1,8 @@
 function X = sampleDirichlet(alpha, n, B, rs)
-%SAMPLEDIRICHLET 单位单纯形上的 Dirichlet(α·1) 样本（n×B，列和为 1）。
-%   由 n 个独立 Gamma(α, 1) 变量归一化得到。α = 1 时为指数分布归一化；否则用 Marsaglia–Tsang
-%   拒绝采样（α < 1 时用 Gamma(α+1)·U^(1/α) 变换）。全部使用给定随机流 rs，结果可复现，
-%   不依赖统计工具箱。
+%SAMPLEDIRICHLET Dirichlet(α·1) samples on the unit simplex (n×B, columns sum to 1).
+%   Normalize n independent Gamma(α, 1) variables. For α = 1, normalize exponential variables; otherwise use Marsaglia–Tsang
+%   rejection sampling (for α < 1, use the transformation Gamma(α+1)·U^(1/α)). All draws use the given random stream rs for reproducibility,
+%   without requiring the Statistics Toolbox.
 
 if ~isscalar(alpha) || ~isfinite(alpha) || alpha <= 0
     error('sampleDirichlet:alpha', 'Dirichlet concentration must be finite and positive.');

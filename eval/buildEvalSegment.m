@@ -1,12 +1,12 @@
 function [seg, cap, ext] = buildEvalSegment(ctx, W, spec)
-%BUILDEVALSEGMENT 由评估回合说明 spec 构造气象片段与时变容量表。
-%   spec 字段：year、d0、len（= warmup + evalDays）、warmup、scenario（'normal'、'drought'、'outage'、
-%   'stationOut'）、可选 carbon、h2（覆盖该年碳价、氢价，E6 用）。
-%   极端事件自第 warmup + p.exp.extremeStart 天开始：
-%     drought     连续 p.exp.droughtDays 天低风光（injectExtremes）；
-%     outage      p.exp.outageLines 中断 p.exp.outageDays 天，缺省为全部“还原站→枢纽”铁路铁线路；
-%     stationOut  还原站 p.exp.outStations 故障 p.exp.stationOutDays 天。
-%   输出 seg（含预测 F）、cap（Fcap、rhoAvail）、ext（注入的事件说明）。
+%BUILDEVALSEGMENT Construct a weather segment and time-varying capacity schedule from evaluation-episode specification spec.
+%   spec fields: year, d0, len (= warmup + evalDays), warmup, scenario ('normal', 'drought', 'outage',
+%   'stationOut'), optional carbon, h2 (override that year's carbon/hydrogen prices, for E6).
+%   Extreme events start on day warmup + p.exp.extremeStart:
+%     drought     p.exp.droughtDays consecutive low-wind/solar days (injectExtremes);
+%     outage      Interrupt p.exp.outageLines for p.exp.outageDays; default: all reduction-station → hub railway iron links;
+%     stationOut  Fail reduction stations p.exp.outStations for p.exp.stationOutDays.
+%   Outputs seg (including forecast F), cap (Fcap, rhoAvail), ext (injected-event specification).
 
 p = ctx.p;
 topo = ctx.topo;
@@ -40,7 +40,7 @@ switch lower(spec.scenario)
     case 'stationout'
         ext = struct('type', 'stationOut', 'start', st, 'days', p.exp.stationOutDays, 'stations', p.exp.outStations);
     otherwise
-        error('buildEvalSegment:scenario', '未知工况 %s。', spec.scenario);
+        error('buildEvalSegment:scenario', 'Unknown scenario %s.', spec.scenario);
 end
 [seg, cap] = injectExtremes(seg, ext, p, topo);
 end

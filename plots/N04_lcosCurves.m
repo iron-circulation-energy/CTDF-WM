@@ -1,11 +1,11 @@
 function N04_lcosCurves(R, S, outBase, target)
-%N04_LCOSCURVES 图 6b：单位放电成本随季节性储能自治天数的变化与各省位置（竞争边界的机理）。
-%   曲线：取 31 省储能服务与电价的中位数（放电、充电利用小时，输入电价，省内铁路里程与周转时间），只改变自治天数 D，
-%   计算铁粉省内循环、盐穴储氢、储罐储氢与绿氨的 LCOS；铁路线阴影为储存设施投资从基准到情景 siloHigh 的区间，
-%   氢、氨路线阴影为储存投资的文献区间。赭色浅区为铁粉省内循环低于储罐储氢的自治区间（铁占优区）。
-%   圆点为各省最优路线的 LCOS（面积 ∝ 候选改造容量），按路线族（铁基、盐穴储氢、储罐储氢、绿氨）着色，
-%   并叠加各路线族的二维核密度等值线；细线为中位数服务下各路线的成本曲线，点线与菱形为铁与储罐储氢、绿氨的交点；
-%   顶部与右侧为各路线族在自治天数与 LCOS 上的边缘密度。
+%N04_LCOSCURVES Figure 6b: unit discharge cost versus seasonal storage autonomy days and provincial positions (mechanism behind competition boundaries).
+%   Curves: use medians of storage services and electricity prices across 31 provinces (discharge/charging utilization hours, input electricity price, local rail distance, turnover time), varying only autonomy days D,
+%   to compute LCOS for local iron cycling, salt-cavern hydrogen, tank hydrogen, and green ammonia; iron shading spans storage-facility costs from baseline to siloHigh,
+%   and hydrogen/ammonia shading spans literature storage-investment ranges. Light ochre marks autonomy durations where local iron is cheaper than tank hydrogen (iron advantage).
+%   Dots show each province's optimal-route LCOS (area ∝ candidate retrofit capacity), colored by route family (iron-based, salt-cavern hydrogen, tank hydrogen, green ammonia),
+%   with 2D KDE contours by route family; thin lines show route costs for median service, and dotted lines/diamonds mark iron intersections with tank hydrogen and green ammonia;
+%   top and right show route-family marginal densities of autonomy days and LCOS.
 if nargin < 4
     target = [];
 end
@@ -58,7 +58,7 @@ end
 yl = [0, 1.12 * max([cFe(:); FeL(:); cS(:, 2); cA(:, 2)])];
 xl = [0, Dg(end)];
 
-% 各省最优路线的 LCOS 与路线族
+% Provincial optimal-route LCOS and route family
 fam = {'Fe', 'H2S', 'H2T', 'NH3L'};
 famKey = {{'FeL', 'FeX', 'FeT'}, {'H2S'}, {'H2T'}, {'NH3L'}};
 famCol = [st.color("FeL"); st.color("H2S"); 0.8 * st.color("H2T"); st.color("NH3L")];
@@ -69,7 +69,7 @@ yl = [0, 1.12 * max([cFe(:); best(:); cS(:, 2); cA(:, 2)])];
 bv = best(isfinite(best));
 nOut = 0;
 if ~isempty(bv) && yl(2) > 3 * median(bv)
-    yl(2) = 3 * median(bv);                              % 少数储罐储氢省份成本很高，截断纵轴并注明
+    yl(2) = 3 * median(bv);                              % A few tank-hydrogen provinces have very high costs; truncate the y-axis and annotate
     nOut = nnz(bv > yl(2));
 end
 gx = linspace(xl(1), xl(2), 140);
@@ -131,7 +131,7 @@ end
 styleAxes(ax, S, true, false);
 xlabel(ax, lab(S, '满功率自治天数 D/d', 'Full-power autonomy D (d)'));
 ylabel(ax, lab(S, '最优路线 LCOS/(元·kWh^{-1})', 'Least-cost LCOS (CNY kWh^{-1})'));
-% 边缘密度
+% Marginal densities
 at = axes(fig, 'Position', P([0.12, 0.78, 0.64, 0.16]), 'Visible', 'off');
 hold(at, 'on');
 ar2 = axes(fig, 'Position', P([0.78, 0.12, 0.16, 0.64]), 'Visible', 'off');
@@ -162,7 +162,7 @@ finishFigure(fig, S, outBase, isPanel, sprintf(lab(S, '点：各省最优路线 
 end
 
 function xb = crossing(x, a, b)
-% 两条成本曲线的首个交点（无交点时为 NaN）
+% First intersection of two cost curves (NaN if none)
 d = a - b;
 i = find(d(1:end - 1) .* d(2:end) < 0, 1);
 if isempty(i)
@@ -173,7 +173,7 @@ end
 end
 
 function v = siloHigh(n)
-% 情景 siloHigh 中的铁粉储存设施投资（元/t）；未设置时取基准值
+% Iron-powder storage-facility cost in siloHigh (CNY/t); use baseline if unset
 v = n.fe.siloPerT;
 k = find(strcmp({n.scenarios.name}, 'siloHigh'), 1);
 if ~isempty(k)

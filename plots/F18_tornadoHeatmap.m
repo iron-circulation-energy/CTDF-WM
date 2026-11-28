@@ -1,7 +1,7 @@
 function F18_tornadoHeatmap(e6, S, outBase)
-%F18_TORNADOHEATMAP 图 F18：单因素敏感性（差值热力图；模板 4 右；E6）。
-%   行：敏感性因素（括号内为低 / 高水平）；列：低、高水平下保留资产价值相对基准的变化（亿元）与断供概率的变化（百分点）。
-%   颜色按指标分组归一化，正值（青蓝）为有利（保留资产价值增加或断供概率下降），赭色为不利。
+%F18_TORNADOHEATMAP Figure F18: one-factor sensitivity (difference heatmap; template 4, right; E6).
+%   Rows: sensitivity factors (low/high levels in parentheses); columns: retained asset-value changes from baseline (CNY 100 million) and supply interruption probability changes (percentage points), at low/high levels.
+%   Normalize colors by metric group: positive (cyan-blue) denotes benefit (higher retained asset value or lower interruption probability); ochre denotes adverse change.
 
 T = e6.tornado;
 b = e6.base;

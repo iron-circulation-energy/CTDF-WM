@@ -1,5 +1,5 @@
 function h = softFill(ax, x, lo, hi, col, a)
-%SOFTFILL 区间带：在 x 上填充 [lo, hi]（行或列向量均可），颜色 col，透明度 a，无边线，不进入图例。
+%SOFTFILL Interval band: fill [lo, hi] over x (row or column vectors), color col, alpha a, no edges, excluded from the legend.
 x = x(:)';
 lo = lo(:)';
 hi = hi(:)';

@@ -1,7 +1,7 @@
 function V = velocityForward(net, X, cond, wEmb, t, meta, c)
-%VELOCITYFORWARD 速度场 v_θ(X_t | s, w, t) 前向计算（列为样本；支持 dlarray 与数值数组）。
-%   X：D×B（模型坐标），cond：(D+1)×B，wEmb：dimW×B，t：1×B（流时间 ∈ [0,1]）。
-%   输出 V：D×B（未投影；物料分量的零空间投影由 nullSpaceProj 完成）。
+%VELOCITYFORWARD Forward evaluation of velocity field v_θ(X_t | s, w, t) (samples in columns; supports dlarray and numeric arrays).
+%   X: D×B (model coordinates), cond: (D+1)×B, wEmb: dimW×B, t: 1×B (flow time ∈ [0,1]).
+%   Output V: D×B (unprojected; nullSpaceProj projects material components onto the null space).
 
 if nargin < 7
     c = velocityCondition(net, cond, wEmb);

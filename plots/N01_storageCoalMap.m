@@ -1,7 +1,7 @@
 function N01_storageCoalMap(R, N, S, outBase)
-%N01_STORAGECOALMAP 图 N01：各省季节性储能需求（满功率自治天数 D，分级设色）与燃煤电厂分布（气泡，面积 ∝ 装机）。
-%   D 由 ERA5 多年逐日风光与负荷经序列峰值法得到（natStorage，按铁粉路线往返效率）；
-%   实心气泡为 n.coal.yearMin 年及以后投运的搁浅风险电厂，空心灰圈为更早投运的电厂（GPPD v1.3.0，约 2019 年）。
+%N01_STORAGECOALMAP Figure N01: provincial seasonal storage demand (full-power autonomy days D, choropleth) and coal-plant distribution (bubbles, area ∝ capacity).
+%   D comes from multi-year daily ERA5 wind/solar and load via the sequent-peak method (natStorage, using iron-route round-trip efficiency);
+%   filled bubbles are at-risk plants commissioned in or after n.coal.yearMin; open gray circles are earlier plants (GPPD v1.3.0, circa 2019).
 
 T = R.T;
 ext = [73.0, 135.5, 17.5, 54.0];
@@ -17,11 +17,11 @@ drawProvMap(ax, S, ext, T.name, cols, struct('labels', true, 'labelColor', [0.25
 C = N.coal;
 old = ~C.young;
 y = C.young & C.provIdx > 0;
-k = 1 / 45;                                         % 气泡面积（pt²）= 4 + 装机/45
+k = 1 / 45;                                         % Bubble area (pt²) = 4 + capacity/45
 scatter(ax, C.lon(old), C.lat(old), 4 + C.mw(old) * k, [0.45, 0.45, 0.45], 'LineWidth', 0.4);
 scatter(ax, C.lon(y), C.lat(y), 4 + C.mw(y) * k, S.accent, 'filled', 'MarkerFaceAlpha', 0.55, ...
     'MarkerEdgeColor', [1, 1, 1], 'LineWidth', 0.3);
-% 气泡图例（左下角空白处）
+% Bubble legend (empty lower-left area)
 x0 = 75.5;
 y0 = 21.0;
 ref = [1000, 3000, 5000];

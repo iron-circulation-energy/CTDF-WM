@@ -1,5 +1,5 @@
 function fig = styledFigure(S, w, h)
-%STYLEDFIGURE 按 plotStyle 规范新建不可见图窗（宽 w、高 h，英寸），设置默认字体、字号、线宽与坐标轴样式。
+%STYLEDFIGURE Create an invisible figure using plotStyle specifications (width w, height h, inches), setting default fonts, sizes, linewidths, and axes style.
 
 fig = figure('Visible', 'off', 'Units', 'inches', 'Position', [1, 1, w, h], 'Color', 'w', 'InvertHardcopy', 'off', ...
     'PaperUnits', 'inches', 'PaperSize', [w, h], 'PaperPosition', [0, 0, w, h]);
@@ -16,6 +16,6 @@ setappdata(fig, 'CTDF_export', E);
 try
     set(fig, 'DefaultLegendFontName', S.font, 'DefaultLegendFontSize', S.fs - 0.5, 'DefaultLegendBox', 'off');
 catch
-    % 部分环境不支持图例默认属性
+    % Some environments do not support default legend properties
 end
 end

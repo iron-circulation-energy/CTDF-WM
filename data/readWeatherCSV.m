@@ -1,18 +1,18 @@
 function W = readWeatherCSV(file, p)
-%READWEATHERCSV 读取实测日尺度风光与负荷数据，替代合成气象年。
-%   CSV 列：year, day, EW, ES, EL（MWh/日），可选 regime（1 常规、2 低风光、3 富余）。
-%   缺少 regime 时由 classifyRegime 按风光日电量相对季节基准的比值划分（< regLow 为低风光，> regHigh 为富余）。
-%   p.weather.csvLastIsTail 为真时，CSV 最后一年只作为前一年的尾部（不作为模型年份；prepareRealData 使用）。
-%   隐 AR 残差由观测方程反解：e = E /(cap·24·cf(doy)·m(reg)) − 1，使条件预测可用。
-%   年份须连续；每年须恰有 day=1:365，且没有缺日或重复日。闰年须先删除 2 月 29 日，再将日序重排为 1:365，
-%   与 era5ToHourly 的日历一致；不能直接截去闰年的第 366 天。以下一年开头 tailDays 天作为尾部；
-%   最后一个模型年在 csvLastIsTail 为假时以第一年开头循环补齐
-%   尾部（尾部只用于前瞻预测、场景窗口与片段截取，统计量只取前 365 天），使各年长度一致（365 + tailDays）。列名不区分大小写。
-%   注意：气象过程参数（季节项、转移矩阵 P、状态乘子、AR(1)）取自 p.weather；使用实测数据时应先用训练年份重新估计
-%   （prepareRealData → fitWeatherModel 自动完成）。
+%READWEATHERCSV Read observed daily wind, solar, and load data to replace synthetic weather years.
+%   CSV columns: year, day, EW, ES, EL (MWh/day), optional regime (1 normal, 2 low wind/solar, 3 surplus).
+%   If regime is absent, classifyRegime classifies by daily wind/solar energy relative to its seasonal baseline (< regLow: low wind/solar; > regHigh: surplus).
+%   When p.weather.csvLastIsTail is true, the CSV's last year is used only as the preceding year's tail (not a model year; used by prepareRealData).
+%   Recover latent AR residuals by inverting the observation equation: e = E /(cap·24·cf(doy)·m(reg)) − 1, enabling conditional forecasts.
+%   Years must be consecutive; each must contain exactly day=1:365 with no missing or duplicate days. For leap years, remove February 29 first, then renumber days 1:365,
+%   consistent with era5ToHourly; do not simply truncate day 366 of a leap year. Use the first tailDays days of the next year as the tail;
+%   when csvLastIsTail is false, wrap to the start of the first year to complete the final model year's
+%   tail (used only for look-ahead forecasts, scenario windows, and segment extraction; statistics use only the first 365 days), giving every year length 365 + tailDays. Column names are case-insensitive.
+%   Note: weather-process parameters (seasonality, transition matrix P, regime multipliers, AR(1)) come from p.weather; reestimate them on training years before using observed data
+%   (prepareRealData → fitWeatherModel does this automatically).
 
 if isempty(file) || ~isfile(file)
-    error('readWeatherCSV:file', '找不到气象 CSV 文件：%s。', file);
+    error('readWeatherCSV:file', 'Weather CSV file not found: %s.', file);
 end
 T = readtable(file);
 need = {'year', 'day', 'EW', 'ES', 'EL', 'regime'};
@@ -21,7 +21,7 @@ for m = 1:numel(need)
     k = find(strcmpi(vn, need{m}), 1);
     if isempty(k)
         if m <= 5
-            error('readWeatherCSV:col', 'CSV 缺少列 %s。', need{m});
+            error('readWeatherCSV:col', 'CSV column %s is missing.', need{m});
         end
     else
         vn{k} = need{m};
@@ -31,24 +31,24 @@ T.Properties.VariableNames = vn;
 T = sortrows(T, {'year', 'day'});
 yrs = unique(T.year)';
 if isempty(yrs) || ~isnumeric(T.year) || any(~isfinite(T.year)) || any(T.year ~= fix(T.year))
-    error('readWeatherCSV:calendar','CSV year 必须为有限整数，且每年至少包含完整的 365 天。');
+    error('readWeatherCSV:calendar','CSV year values must be finite integers, with at least 365 complete days per year.');
 end
 if any(diff(yrs) ~= 1)
-    error('readWeatherCSV:calendar','CSV 年份必须连续；不能将缺失年份两侧的记录拼成相邻天气日。');
+    error('readWeatherCSV:calendar','CSV years must be consecutive; records separated by missing years cannot be treated as adjacent weather days.');
 end
 for y = yrs
     days = T.day(T.year == y);
     if ~isnumeric(days) || ~isequal(days(:), (1:365)')
-        error('readWeatherCSV:calendar', ['CSV 的 %d 年必须恰有唯一的 day=1:365（不能缺日或重复）。' ...
-            '闰年请先删除 2 月 29 日并重排日序；不接受未经转换的 366 天日历。'], y);
+        error('readWeatherCSV:calendar', ['CSV year %d must contain each day=1:365 exactly once (no missing or duplicate days). ' ...
+            'For leap years, remove February 29 and renumber the days first; unconverted 366-day calendars are not accepted.'], y);
     end
 end
 w = p.weather;
 nY = numel(yrs);
 if isfield(w, 'csvLastIsTail') && w.csvLastIsTail
-    nY = nY - 1;                                      % 最后一年只作为尾部
+    nY = nY - 1;                                      % Use the final year only as a tail.
     if nY < 1
-        error('readWeatherCSV:tail', 'csvLastIsTail 为真时 CSV 至少需要 2 个年份。');
+        error('readWeatherCSV:tail', 'The CSV must contain at least 2 years when csvLastIsTail is true.');
     end
 end
 W = repmat(struct('reg', [], 'eW', [], 'eS', [], 'eL', [], 'doy', [], 'EW', [], 'ES', [], 'EL', [], ...
@@ -59,7 +59,7 @@ for m = 1:nY
     if m < numel(yrs)
         nxt = find(T.year == yrs(m + 1));
     else
-        nxt = find(T.year == yrs(1));                 % 最后一年：以第一年开头循环补齐尾部
+        nxt = find(T.year == yrs(1));                 % Final year: wrap to the start of the first year to complete the tail.
     end
     rows = find(rows);
     rows = [rows; nxt(1:min(numel(nxt), w.tailDays))]; %#ok<AGROW>

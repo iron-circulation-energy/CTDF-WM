@@ -1,7 +1,7 @@
 function N02_ironMassMap(R, S, outBase)
-%N02_IRONMASSMAP 图 N02：临界循环铁质量。分级设色为每吉瓦改造容量所需的循环铁量（kt/GW，序列峰值库存 + 在途量），
-%   实心圆面积 ∝ 铁基路线获胜省份按获胜路线所需的循环铁量（Mt，MtWin），空心圆为其余省份就地铁循环口径的参考值（MtSP），
-%   标注获胜省份中铁量最大的 8 个；左下角给出获胜省份合计及其与 2019 年全国粗钢产量之比，并附全部省份就地参考总量。
+%N02_IRONMASSMAP Figure N02: critical circulating iron mass. Choropleth shows circulating iron per gigawatt of retrofitted capacity (kt/GW, sequence-peak inventory + in-transit mass);
+%   filled-circle area ∝ circulating iron required by the winning pathway in provinces where an iron pathway wins (Mt, MtWin); hollow circles show local iron-cycle reference values for other provinces (MtSP);
+%   label the 8 winning provinces with the largest iron requirements; lower left shows their total and its ratio to 2019 national crude-steel production, plus the all-province local-reference total.
 
 T = R.T;
 ext = [73.0, 135.5, 17.5, 54.0];
@@ -19,7 +19,7 @@ G = loadChinaMap();
 xy = G.provLabel(loc, :);
 M = T.MtWin;
 Mref = T.MtSP;
-k = 220 / max(max([M; Mref]), eps);                  % 最大圆圈面积 220 pt²
+k = 220 / max(max([M; Mref]), eps);                  % Maximum circle area 220 pt²
 ref = ~(M > 0) & Mref > 0;
 scatter(ax, xy(ref, 1), xy(ref, 2), 6 + Mref(ref) * k, S.accent, 'MarkerEdgeColor', S.accent, 'LineWidth', 0.5, ...
     'MarkerEdgeAlpha', 0.45);

@@ -1,5 +1,5 @@
 function spec = checkedBufferSpec(ctx, stats, cm)
-%CHECKEDBUFFERSPEC 核对缓冲配置与当前统计量和参数一致。
+%CHECKEDBUFFERSPEC Verify that the buffer configuration matches the current statistics and parameters.
 if ~isfield(cm,'bufferSpec')
     error('bufferSpec:missing','Recompute criticalMass to obtain the shared buffer specification.');
 end

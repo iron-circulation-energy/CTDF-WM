@@ -1,9 +1,9 @@
 function N06_scenarioWinners(R, S, outBase, target)
-%N06_SCENARIOWINNERS 图 6c：各情景下各省最优路线（模板“类别热力图 + 顶部折线 + 边缘条形”），检验竞争边界对
-%   充电电价、风光超配、盐穴条件、特高压、还原氢耗、设备投资、改造投资、损耗、电源结构与储能服务口径的稳健性。
-%   行为情景（第 1 行为基准，红框标出），列为省份（按基准自治天数从长到短）；
-%   顶部折线与面积为各省最优路线与基准相同的情景比例；右侧条形为各情景中铁燃料路线（FeL、FeX、FeT）最优的省数。
-%   单图（补充材料）与正文面板采用同一布局。
+%N06_SCENARIOWINNERS Figure 6c: provincial optimal routes by scenario (template: categorical heatmap + top line + marginal bars), testing competition-boundary robustness to
+%   charging electricity price, wind/solar oversizing, salt-cavern conditions, UHV, reduction hydrogen demand, equipment cost, retrofit cost, losses, generation mix, and storage-service definition.
+%   Rows are scenarios (baseline first, outlined red); columns are provinces (descending baseline autonomy days);
+%   top line/area shows each province's fraction of scenarios retaining the baseline winner; right bars show provinces where iron-fuel routes (FeL, FeX, FeT) win in each scenario.
+%   Standalone supplementary figure and main-text panel use the same layout.
 if nargin < 4
     target = [];
 end
@@ -54,7 +54,7 @@ for c = 1:nP
     text(ax, c, nS + 0.75, provLab{c}, 'Rotation', 90, 'HorizontalAlignment', 'right', 'VerticalAlignment', 'middle', ...
         'FontSize', S.fs - 1.8, 'Color', S.ink, 'Clipping', 'off');
 end
-% 顶部：同基准比例
+% Top: fraction matching baseline
 at = axes(fig, 'Position', P([0.25, 0.81, 0.63, 0.14]));
 hold(at, 'on');
 xs = 1:nP;
@@ -69,7 +69,7 @@ text(at, -0.02 * nP, 50, mline(lab(S, {'与基准相同', '的情景/%'}, {'Scen
 set(at, 'XTick', [], 'XColor', 'none', 'YTick', [0, 50, 100], 'FontSize', S.fs - 1.4);
 text(at, nP + 0.5, 108, sprintf(lab(S, '中位数 %.0f%%', 'median %.0f%%'), 100 * median(same)), 'HorizontalAlignment', 'right', ...
     'VerticalAlignment', 'bottom', 'FontSize', S.fs - 1.4, 'Color', S.teal, 'FontWeight', 'bold', 'Clipping', 'off');
-% 右侧：各情景铁燃料路线最优省数
+% Right: provinces where iron-fuel routes win in each scenario
 ar = axes(fig, 'Position', P([0.895, 0.29, 0.085, 0.50]));
 hold(ar, 'on');
 for r = 1:nS
@@ -87,7 +87,7 @@ xlim(ar, [0, max(nFe) * 1.35 + 1]);
 set(ar, 'Visible', 'off');
 text(ar, 0, 0.1, lab(S, '铁路线最优省数', 'Iron-led provinces'), 'HorizontalAlignment', 'left', 'VerticalAlignment', 'bottom', ...
     'FontSize', S.fs - 1.6, 'Color', S.ink, 'Clipping', 'off');
-% 图例
+% Legend
 items = struct('kind', {}, 'color', {}, 'label', {}, 'alpha', {}, 'lw', {});
 for k = 1:numel(st.keys)
     if any(idx(:) == k)
@@ -100,7 +100,7 @@ finishFigure(fig, S, outBase, isPanel, '');
 end
 
 function out = scenarioEnglish(names, fallback)
-% 情景英文名称（与补充表 7 一致）
+% English scenario names (consistent with Supplementary Table 7)
 k = {'base', 'fullRE', 'freeSurplus', 'reLow', 'lambda125', 'lambda150', 'saltConservative', 'saltOptimistic', ...
     'uhvConstruction', 'kappa161', 'cheapTech', 'h2Service', 'young2010', 'siloHigh', 'etaEl70', ...
     'retrofit5', 'retrofit30', 'loss1pct', 'mix2024', 'pv2035', 'nh3Cheap', 'nh3Blend50', 'nh3Blend35'};

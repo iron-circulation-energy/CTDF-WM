@@ -1,9 +1,9 @@
 function F05_criticalRidges(e2, S, outBase, target)
-%F05_CRITICALRIDGES 图 2a：不同循环铁质量下逐日最小电厂铁裕度的分布（双样本山脊图；模板“逐月山脊：实心年 vs 描边年”；E2）。
-%   每行一个循环质量 c（c/M_crit 约 0.25—2.3 的网格点，必含最接近 M_0、M_crit(ε)、M_crit 与名义质量的行，至多 6 行，自上而下质量增大）；
-%   实心山脊为本文方法 CTDF-WM（颜色由赭到青表示质量由不足到充裕），白线为均值；
-%   描边山脊为固定联合策略（深灰线），短竖线为其均值；红色加深区为 CTDF-WM 裕度为负的日数（断供暴露）。
-%   M_0 至 M_crit(ε) 之间的各行加米色底带（几何尾转折区），三个锚点行在左侧标注；右侧三列为事件断供频率：CTDF-WM、固定策略与几何尾计算值。
+%F05_CRITICALRIDGES Figure 2b: distribution of daily minimum plant iron margin at different circulating iron masses (two-sample ridgelines; template: monthly ridges, filled year versus outlined year; E2).
+%   One circulating mass c per row (grid c/M_crit about 0.25—2.3; include rows nearest M_0, M_crit(ε), M_crit, and nominal mass; at most 6 rows, increasing mass downward);
+%   filled ridges show CTDF-WM (ochre to cyan indicates insufficient to ample mass), with white lines marking means;
+%   outlined ridges show the fixed joint policy (dark gray), with short vertical mean marks; darker red regions show days with negative CTDF-WM margins (supply-interruption exposure).
+%   Beige background bands mark rows between M_0 and M_crit(ε) (geometric-tail transition region); three anchor rows are labeled on the left; right-hand columns show event-interruption frequencies for CTDF-WM, fixed policy, and geometric-tail estimates.
 if nargin < 4
     target = [];
 end
@@ -104,7 +104,7 @@ for i = 1:n
         k2 = kde1(V{2, i}, x);
         k2 = k2 / max(max(k2), eps) * hk * 0.82;
     end
-    % 本文方法：实心山脊
+    % Proposed method: filled ridges
     v = V{1, i};
     if ~isempty(v)
         k1 = kde1(v, x);
@@ -152,7 +152,7 @@ xlabel(ax, lab(S, '逐日最小电厂铁裕度 min_i \mu_i^{Fe}/kt', 'Daily mini
 styleAxes(ax, S);
 set(ax, 'YColor', 'none', 'YTick', []);
 
-% 右侧：事件断供频率表
+% Right: event supply-interruption frequency table
 at = axes(fig, 'Position', P([0.72, 0.13, 0.28, 0.72]), 'Visible', 'off');
 hold(at, 'on');
 xlim(at, [0, 3]);
@@ -174,7 +174,7 @@ for i = 1:n
         vals(2) = pickE(mRef, cs(i));
     end
     if isfield(th, 'cFine') && isfield(th, 'PF')
-        vals(3) = Pinf + (1 - Pinf) * interp1(th.cFine, th.PF, cs(i), 'linear', NaN);   % 电厂侧部分 + 几何尾
+        vals(3) = Pinf + (1 - Pinf) * interp1(th.cFine, th.PF, cs(i), 'linear', NaN);   % Plant-side component + geometric tail
     end
     for j = 1:3
         fw = 'normal';
@@ -186,7 +186,7 @@ for i = 1:n
     end
 end
 
-% 图例
+% Legend
 items = struct('kind', {'patch', 'line', 'patch'}, 'color', {S.hero, [0.22, 0.22, 0.22], S.hl}, ...
     'label', {S.methodLabel(mHero), lab(S, '固定联合策略', 'Fixed policy'), lab(S, '裕度 < 0 的日数', 'Days with negative margin')}, ...
     'alpha', {0.92, 1, 0.45}, 'lw', {1.4, 0.9, 1.4});

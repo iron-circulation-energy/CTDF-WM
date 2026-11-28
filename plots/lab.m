@@ -1,5 +1,5 @@
 function s = lab(S, zh, en)
-%LAB 图中文字的中英文选择：S.lang 为 'en' 时返回 en，否则返回 zh。
+%LAB Choose English/Chinese figure text: return en when S.lang is 'en', otherwise zh.
 if isfield(S, 'lang') && strcmpi(S.lang, 'en')
     s = en;
 else

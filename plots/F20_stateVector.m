@@ -1,7 +1,7 @@
 function F20_stateVector(ctx, x0, x1, S, outBase)
-%F20_STATEVECTOR 图 F20（可选，方法示意）：物料状态向量 x 的分量布局与一日推进。
-%   柱为推进后 x_{k+1} 的各分量（铁为青蓝、锈为赭色、虚拟储备为灰色），阶梯线为推进前 x_k；
-%   竖虚线分隔库存组与各线路的在途管道格。
+%F20_STATEVECTOR Figure F20 (optional method schematic): material-state-vector x layout and one-day advancement.
+%   Bars show components after advancement x_{k+1} (iron cyan-blue, oxide ochre, virtual reserve gray); the step line shows x_k before advancement;
+%   vertical dashed lines separate inventory groups and each route's in-transit pipeline cells.
 
 idx = ctx.idx;
 topo = ctx.topo;

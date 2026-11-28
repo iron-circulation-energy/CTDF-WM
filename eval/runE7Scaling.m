@@ -1,16 +1,16 @@
 function e7 = runE7Scaling(p, seed)
-%RUNE7SCALING E7 规模扩展的单次决策时间：电厂数取 p.exp.scaleList。
-%   每个规模：由 buildScaledCase 构造算例并生成 1 个气象年（只用于统计量与场景库），按基准库存原型运行若干天得到
-%   典型状态，分别计时：
-%     M1：风险感知 GPI 的单次决策（候选数 = 全体同原型 + nRandCand，K 个样本，nOde 步中点法 + 终端投影）。
-%         M1 与 M3 采用与正文相同结构的网络计时，前向计算时间与权重取值无关；
-%     M2：随机 MPC 的单次求解（同一场景数与时域规则，含建模与求解时间）。
-%     M3：同架构的一步随机网络，按 stepwiseK/stepwiseTcapCtrl 执行逐步 GPI。
-%   每个规模重复 p.exp.timingReps 天取均值。
-%   输出逐规模均值、逐重复/方法的实际预算与时间、合成拓扑与网络设置。
+%RUNE7SCALING E7 single-decision time under scaling: plant counts from p.exp.scaleList.
+%   At each scale, build a case with buildScaledCase and generate one weather year (for statistics and scenario library only); run a base-stock prototype for several days to obtain
+%   typical states, then time separately:
+%     M1: one risk-aware GPI decision (candidate count = uniform prototypes + nRandCand, K samples, nOde midpoint steps + terminal projection).
+%         M1 and M3 use the same network architectures as the main text for timing; forward-computation time is independent of weight values;
+%     M2: one stochastic MPC solve (same scenario-count and horizon rules, including model construction and solution time).
+%     M3: one-step stochastic network with the same architecture, executing stepwise GPI using stepwiseK/stepwiseTcapCtrl.
+%   Repeat for p.exp.timingReps days at each scale and take the mean.
+%   Output means by scale, actual budgets and times per repetition/method, synthetic topologies, and network settings.
 
 reps = p.exp.timingReps;
-% 决策方式与正式实验一致（验证集选定的 p.ctdf.chosenMode；价值校准偏移不影响计时）
+% Decision mode matches the formal experiments (validation-selected p.ctdf.chosenMode; value-calibration offsets do not affect timing)
 decMode = 'central';
 if isfield(p.ctdf, 'chosenMode') && strcmpi(p.ctdf.chosenMode, 'distributed')
     decMode = 'distributed';
@@ -31,7 +31,7 @@ for nPl = p.exp.scaleList(:)'
     ps.weather.val = 1;
     ps.weather.test = 1;
     ps.stats.bootB = 50;
-    ps.stats.cNominalMode = 'eps';   % 合成规模算例按自身统计量取名义质量（设计点固定质量只适用于浩吉算例）
+    ps.stats.cNominalMode = 'eps';   % Synthetic scaled cases use nominal mass from their own statistics (fixed design-point mass applies only to haoji)
     Wsc = genWeatherYears(ps, ps.seed);
     C = buildCase(ps, Wsc);
     lib = policyLibrary(ps, C.topo, C.stats, ps.seed);

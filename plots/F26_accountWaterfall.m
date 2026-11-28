@@ -1,8 +1,8 @@
 function F26_accountWaterfall(e1, S, outBase, target)
-%F26_ACCOUNTWATERFALL 图 F26（正文图 5d）：改造相对退役的年化成本差由基准核算逐项累加到全面核算（单图瀑布）。
-%   首行为基准比较（替代方案完全预见），其后依次为拆除推迟、新建并网（双方对称）、延寿投资、2030 年电解与还原成本、
-%   储氢缓冲设计与各副产品，末行为全部计入后的合计；正值表示改造更省。替代方案按滚动 3 天预见调度时的基准与合计
-%   以空心菱形叠加在首末两行。还原氢耗情景（工艺情景）属于敏感性，不进入瀑布。
+%F26_ACCOUNTWATERFALL Figure F26 (main Figure 5d): annualized retrofit-versus-retirement cost difference, accumulated from baseline to comprehensive accounting (single waterfall plot).
+%   First row: baseline comparison (alternative with perfect foresight); then deferred demolition, new grid connections (symmetric for both options), life-extension investment, 2030 electrolysis/reduction costs,
+%   hydrogen-buffer design, and byproducts; final row: total including everything. Positive means retrofit saves more. Overlay the baseline and total for alternative dispatch with rolling 3-day foresight
+%   as hollow diamonds on the first and last rows. Reduction hydrogen-consumption scenarios (process scenarios) are sensitivity analyses and are excluded from the waterfall.
 if nargin < 4
     target = [];
 end
@@ -10,7 +10,7 @@ if ~isfield(e1, 'acct') || isempty(e1.acct)
     error('F26:noAccount', 'E1 comprehensive account is not available.');
 end
 A = e1.acct;
-I = A.items(~ismember(A.items.category, {'工艺情景', '敏感性'}), :);   % 工艺情景与敏感性不进入瀑布
+I = A.items(~ismember(A.items.category, {'工艺情景', '敏感性'}), :);   % Exclude process scenarios and sensitivities from the waterfall
 en = containers.Map( ...
     {'拆除费用推迟', '新建并网接入（双方对称）', '延寿改造投资', '2030 年电解与还原投资', '储氢缓冲与还原厂按平均通量配置', ...
     '富余时段售氢', '电解副产氧气', '电解余热供热', '同步机组转动惯量'}, ...

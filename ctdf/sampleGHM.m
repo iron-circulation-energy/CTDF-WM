@@ -1,12 +1,12 @@
 function [smp, rawX] = sampleGHM(model, S, c, wEmb, K, rs, params, X0in)
-%SAMPLEGHM 从几何时域模型 m^{π_w}(·|s) 采样未来状态。
-%   对每个条件 (s_m, w_m) 生成 K 个样本：X_0 ~ m_0，中点法自 t = 0 积分到 1（cfg.nOde 步），
-%   物料分量做缩放单纯形欧氏投影（cfg.useTerminalProj 为真时，终端投影），再变换回原始坐标（t）。
-%   S：D×M 原始状态；c：1×M 或标量；wEmb：dimW×M；params 缺省时使用 model.ema（目标网络）。
-%   X0in（可选）：D×(K·M) 给定源样本（模型坐标，第 (m−1)·K + k 列对应第 m 个条件的第 k 个样本），
-%   用于公共随机数比较（分布收缩经验检验）。
-%   输出 smp：D×K×M（原始坐标，double）；rawX：D×K×M（终端投影前的模型坐标，供补充表 3、4 的检查）。
-%   批量过大时分块计算。
+%SAMPLEGHM Sample future states from the geometric-horizon model m^{π_w}(·|s).
+%   Generate K samples for each condition (s_m, w_m): X_0 ~ m_0; integrate from t = 0 to 1 using the midpoint method (cfg.nOde steps),
+%   apply scaled-simplex Euclidean projection to material components (terminal projection when cfg.useTerminalProj is true), then transform back to original coordinates (t).
+%   S: D×M original states; c: 1×M or scalar; wEmb: dimW×M; params defaults to model.ema (target network).
+%   Optional X0in: D×(K·M) supplied source samples (model coordinates; column (m−1)·K + k is sample k for condition m),
+%   for common-random-number comparisons (empirical distribution-contraction check).
+%   Outputs smp: D×K×M (original coordinates, double); rawX: D×K×M (model coordinates before terminal projection, for checks in Supplementary Tables 3 and 4).
+%   Process oversized batches in chunks.
 
 if nargin < 7 || isempty(params)
     params = model.ema;

@@ -1,17 +1,17 @@
 function s = estimateStats(W, years, p, Tl)
-%ESTIMATESTATS 从训练年份估计临界循环质量与事件风险所需统计量，并给出自助法 95% 置信区间。
-%   日必需燃铁量 B_d = must_d /(η̄·h_Fe)，日可吸收还原量 A_d = absorb_d / ē_red（均为 t/d，按 dailyDerived 口径）；
-%   净耗 net_d = B_d − A_d。只使用每年前 365 天。
+%ESTIMATESTATS Estimate training-year statistics for critical circulating mass and event risk, with bootstrap 95% confidence intervals.
+%   Daily required iron burn B_d = must_d /(η̄·h_Fe), daily absorbable reduction A_d = absorb_d / ē_red (both t/d, using dailyDerived definitions);
+%   net consumption net_d = B_d − A_d. Use only each year's first 365 days.
 %     Φ̄      = mean(B_d)                                  （p.stats.flux = 'must'）
-%     δ^D    = 低风光日 max(net_d, 0) 的 deltaQuantile 分位数；δ̄^D 为其均值（策略单位）
-%     δ^U    = 富余日 max(−net_d, 0) 的 deltaQuantile 分位数；δ̄^U 为其均值
-%     D_max  = 低风光持续天数的 dQuantile 分位数；U_max 同理
-%     q̂      = 已观察到的低风光持续转移数 / 低风光出发转移数，末端删失不当作退出。
-%   仅连续真实 calendarYear 合并跨年事件；各自独立生成的合成年不拼接。
-%   自助法先固定完整事件的起始年份归属，再按年重抽样，避免拼接随机年份制造长事件。
+%     δ^D    = deltaQuantile quantile of max(net_d, 0) on low-wind/solar days; δ̄^D is its mean (policy units)
+%     δ^U    = deltaQuantile quantile of max(−net_d, 0) on surplus days; δ̄^U is its mean
+%     D_max  = dQuantile quantile of low-wind/solar durations; U_max is analogous
+%     q̂      = observed low-wind/solar persistence transitions / transitions originating in low wind/solar; terminal censoring is not counted as an exit.
+%   Merge cross-year events only for consecutive actual calendarYear values; do not join independently generated synthetic years.
+%   For bootstrapping, first assign complete events to their starting years, then resample years, avoiding artificial long events from joining random years.
 %
-%   输出 s：Phi、deltaD、deltaDbar、deltaU、deltaUbar、Dmax、Umax、qhat、meanD、Amean、Bmean、
-%           Druns、Uruns、PhiP、deltaDbarP（nP×1）、deltaUbarR（nR×1）、ci（各量 1×2）、bootRaw。
+%   Output s: Phi, deltaD, deltaDbar, deltaU, deltaUbar, Dmax, Umax, qhat, meanD, Amean, Bmean,
+%           Druns, Uruns, PhiP, deltaDbarP (nP×1), deltaUbarR (nR×1), ci (1×2 each), bootRaw.
 
 etaBar = sum(p.plant.pmax .* p.plant.etaSt) / sum(p.plant.pmax);
 eRedNom = p.iron.hFe * p.station.kappa ./ p.station.etaEl + p.station.epsAux;
@@ -79,7 +79,7 @@ s.deltaDbarP = s.deltaDbar * shareP;
 s.deltaUbarR = s.deltaUbar * shareR;
 s.Tloop = Tl.mean;
 
-% 自助法置信区间
+% Bootstrap confidence intervals
 Bn = p.stats.bootB;
 names = {'Phi', 'deltaD', 'deltaU', 'Dmax', 'Umax', 'qhat', 'deltaDbar', 'deltaUbar'};
 boot = nan(Bn, numel(names));
@@ -134,7 +134,7 @@ s.deltaD = quantileLin(dpos, p.stats.deltaQuantile);
 s.deltaDbar = mean(dpos);
 s.deltaU = quantileLin(upos, p.stats.deltaQuantile);
 s.deltaUbar = mean(upos);
-% 事件持续天数为整数：分位数向上取整（保守），使与流体模型的离散时间口径一致
+% Event durations are integer days: round quantiles up (conservatively) for consistency with the fluid model's discrete-time convention
 s.Dmax = ceil(quantileLin(Dr, p.stats.dQuantile) - 1e-9);
 s.Umax = ceil(quantileLin(Ur, p.stats.dQuantile) - 1e-9);
 s.meanD = mean(Dr);
@@ -155,7 +155,7 @@ s.nDays = numel(B);
 end
 
 function sb = bootOneYear(per, rs, p)
-% 单个训练年：低风光日、富余日、事件长度分别 iid 重抽样
+% Single training year: resample low-wind/solar days, surplus days, and event lengths independently and identically
 B = per.B;
 A = per.A;
 reg = per.reg;

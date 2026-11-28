@@ -1,5 +1,5 @@
 function [len, startIdx] = runLengths(mask)
-%RUNLENGTHS 逻辑序列中连续为真的段长度与起点（用于低风光、富余事件的持续天数统计）。
+%RUNLENGTHS Lengths and starting positions of consecutive true runs in a logical sequence (for low-wind/solar and surplus-event durations).
 
 mask = logical(mask(:))';
 d = diff([false, mask, false]);

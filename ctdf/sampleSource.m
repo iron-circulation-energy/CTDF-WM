@@ -1,7 +1,7 @@
 function X0 = sampleSource(meta, nMat, matScale, B, cfg, rs)
-%SAMPLESOURCE 源分布 m_0：物料分量 X0_mat = matScale·Dirichlet(α)，位于守恒可行集的相对内部；
-%   外生、辅助与成本分量取 N(0, I)。cfg.sourceType = 'gaussian' 时全部分量取 N(0, I)（Dirichlet 源对照与 M4）。
-%   输出 X0：D×B，精度为 cfg.precision。
+%SAMPLESOURCE Source distribution m_0: material components X0_mat = matScale·Dirichlet(α), in the relative interior of the conservation-feasible set;
+%   exogenous, auxiliary, and cost components use N(0, I). When cfg.sourceType = 'gaussian', all components use N(0, I) (Dirichlet-source control and M4).
+%   Output X0: D×B, with precision cfg.precision.
 
 D = meta.dimX;
 X0 = zeros(D, B);
@@ -12,7 +12,7 @@ switch lower(cfg.sourceType)
     case 'gaussian'
         X0 = randn(rs, D, B);
     otherwise
-        error('sampleSource:type', '未知源分布 %s。', cfg.sourceType);
+        error('sampleSource:type', 'Unknown source distribution %s.', cfg.sourceType);
 end
 X0 = cast(X0, cfg.precision);
 end

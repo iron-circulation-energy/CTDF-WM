@@ -1,10 +1,10 @@
 function st = natRouteStyle(S)
-%NATROUTESTYLE 全国评估路线的配色与图例名称（图 N03、N04、N06—N08 共用）；S.lang 为 'en' 时为英文名称。
+%NATROUTESTYLE National-assessment route colors and legend names (shared by N03, N04, N06—N08); use English names when S.lang is 'en'.
 %   st.keys（1×6 cellstr）、st.colors（6×3）、st.labels（1×6 cellstr）、st.color(key)、st.label(key)。
-%   铁燃料路线为暖色（与本文方法同一色系），氢为青/浅蓝，绿氨为紫；key 可为字符向量或 string 标量。
+%   Iron-fuel routes use warm colors (same palette as the proposed method), hydrogen cyan/light blue, green ammonia purple; key may be a character vector or string scalar.
 
 st.keys = {'FeL', 'FeX', 'FeT', 'H2S', 'H2T', 'NH3L'};
-hex = {'#B9532F', '#E0A33E', '#7A3B26', '#3E9089', '#9CC3DA', '#8E6BB0'};   % 六条路线两两可分（含色觉缺陷）
+hex = {'#B9532F', '#E0A33E', '#7A3B26', '#3E9089', '#9CC3DA', '#8E6BB0'};   % The six routes are pairwise distinguishable (including for color-vision deficiencies).
 st.colors = cell2mat(cellfun(@(h) [hex2dec(h(2:3)), hex2dec(h(4:5)), hex2dec(h(6:7))] / 255, hex(:), ...
     'UniformOutput', false));
 st.labels = {'省内铁粉循环（改造本省煤电）', '跨省铁路运铁', '送端铁粉循环 + 特高压直流', '盐穴储氢 + 氢燃机', ...

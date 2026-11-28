@@ -1,15 +1,15 @@
 function F = forecaster(seg, p)
-%FORECASTER 共用预测器：为片段中每一天 k 给出前瞻 d = 0..Hmax 的日电量预测及派生量。
-%   所有方法（M0—M4）使用同一预测器输出，保证信息公平。第 0 列为当日实际值（日前预测视为准确）。
-%   预测模式 p.forecast.mode：
-%     'conditional'  马尔可夫条件点预测：状态分布 e_reg·P^d，AR 残差 φ^d·e，季节项按目标日计算。
-%                    预测只依赖当日隐状态，使状态向量满足马尔可夫性，与后继测度真值一致（默认）。
-%     'noisyTruth'   乘性误差：真值 × (1 + σ_d·u_{k,d})，σ_d = σ0 + growth·(d − 1)，
-%                    u_{k,d} 在发布日 k 上服从 AR(1)（系数 rho）；超出片段末尾时退回条件预测。
-%     'oracle'       完全预见（只用于诊断）。
+%FORECASTER Shared forecaster: daily-energy forecasts and derived quantities for each day k in a segment at lead times d = 0..Hmax.
+%   All methods (M0—M4) use the same forecasts for equal information access. Column 0 is the actual current-day value (day-ahead forecast assumed accurate).
+%   Forecast mode p.forecast.mode:
+%     'conditional'  Markov conditional point forecast: regime distribution e_reg·P^d, AR residual φ^d·e, and seasonal terms evaluated for the target day.
+%                    Forecasts depend only on the current latent state, ensuring a Markov state vector consistent with ground-truth successor measures (default).
+%     'noisyTruth'   Multiplicative error: truth × (1 + σ_d·u_{k,d}), σ_d = σ0 + growth·(d − 1),
+%                    with u_{k,d} following AR(1) across issue days k (coefficient rho); fall back to conditional forecasts beyond the segment end.
+%     'oracle'       Perfect foresight (diagnostics only).
 %
-%   输入 seg：reg、eW、eS、eL、doy、EW、ES、EL（1×N）、carbon、h2，可选 year、d0。
-%   输出 F：EW、ES、EL、must、may、absorb、peakMust、peakMay，均为 N×(Hmax+1)。
+%   Input seg: reg, eW, eS, eL, doy, EW, ES, EL (1×N), carbon, h2; optional year, d0.
+%   Output F: EW, ES, EL, must, may, absorb, peakMust, peakMay, all N×(Hmax+1).
 
 w = p.weather;
 Hm = p.forecast.Hmax;
@@ -26,7 +26,7 @@ eS = seg.eS(:);
 eL = seg.eL(:);
 doy = seg.doy(:);
 
-% 条件点预测
+% Conditional point forecast
 Pd = eye(3);
 for d = 1:Hm
     Pd = Pd * w.P;
@@ -71,14 +71,14 @@ if ~strcmp(mode, 'conditional')
                         ESf(k, d + 1) = seg.ES(k + d);
                         ELf(k, d + 1) = seg.EL(k + d);
                     otherwise
-                        error('forecaster:mode', '未知预测模式 %s。', p.forecast.mode);
+                        error('forecaster:mode', 'Unknown forecast mode %s.', p.forecast.mode);
                 end
             end
         end
     end
 end
 
-% 派生量（展平后批量计算小时曲线）
+% Derived quantities (flatten to compute hourly profiles in batches)
 doyAll = mod(doy - 1 + (0:Hm), 365) + 1;                 % N×(Hm+1)
 [RE, D] = hourlyProfiles(EWf(:)', ESf(:)', ELf(:)', doyAll(:)', w);
 dv = dailyDerived(RE, D, p);

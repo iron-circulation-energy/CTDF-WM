@@ -1,8 +1,8 @@
 function out = referencePolicy(ctx, W, lib, valYears, c, seeds)
-%REFERENCEPOLICY M0 参考策略：策略库候选联合策略中验证集平均成本最低的固定基准库存策略（E2 用）。
-%   候选集为 lib.candidates（全体同原型 + 随机组合）；每个候选在验证年份 × 种子的常规工况回合上评估，
-%   以 的总成本均值为准则选择（只使用验证年份，不接触测试年份）。
-%   输出 out：w（所选联合策略）、id、table（各候选的平均成本、断供概率、失负荷、弃电率）、name。
+%REFERENCEPOLICY M0 reference policy: the fixed base-stock policy with the lowest mean validation cost among the policy library's candidate joint policies (for E2).
+%   Candidates are lib.candidates (uniform prototypes + random combinations); each is evaluated over normal-operation episodes for validation years × seeds,
+%   and selected by mean total cost (validation years only; no test years are used).
+%   Output out: w (selected joint policy), id, table (each candidate's mean cost, supply interruption probability, unserved load, and curtailment rate), name.
 
 p = ctx.p;
 cands = lib.candidates;

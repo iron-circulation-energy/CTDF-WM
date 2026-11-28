@@ -1,19 +1,19 @@
 function Cl = natClimate(N, n)
-%NATCLIMATE 各省风光日容量因子与日负荷指数（ERA5 逐时再分析，经 Open-Meteo 下载；在使用者电脑上运行）。
-%   Cl = natClimate(N, n)，N 为 natLoadInputs 的输出，n 为 params_national()。
-%   下载：每个风光代表点（相同坐标只下载一次）每年一次请求，原始数据缓存在 n.era5.rawDir（文件名为坐标），
-%   中断或达到接口限额后重新运行只下载缺失部分。下载顺序为“年份优先”：先下载校正年（2019）全部点，再逐年下载，
-%   因此即使只完成部分年份，也能用已齐全的年份先行评估（至少 n.era5.minYears 年）。
-%   转换（与浩吉算例相同的 era5ToHourly、windCF）：
-%     风电  省内各风电代表点的逐时容量因子按点权重加权，偏差校正系数 α_i（全省统一）使校正年平均容量因子等于
-%           2019 年该省风电利用小时数 /(1 − 弃风率)/8760（curtailAdjust = false 时不除以 1 − 弃风率）；
-%     光伏  固定倾角模型，不做偏差校正（省级光伏利用小时数无完整官方统计）；
-%     负荷  光伏代表点日平均气温的温度响应指数（n.load），按全部评估年份归一化为均值 1；mode = 'flat' 时为常数 1。
-%   输出 Cl：years（升序）、cfW、cfS、load、Tday（nP×Y×365）、alpha、target、hoursRaw（未校正校正年风电小时数）、
-%            windHours、pvHours（评估年份平均）、complete（是否全部配置年份齐全）、clipped（校正是否未达目标）。
-%   若目标在 alpha∈[0.3,3] 内不可达（山地省份 ERA5 100 m 风速偏低），不采用边界系数，而改用未校正风速（alpha = 1）
-%   的容量因子按比例 s = 目标/原始平均值放大并截断于 1，记 Cl.clipped(i) = true、Cl.cfScale(i) = s，并给出警告；
-%   其余省份 Cl.cfScale = 1。
+%NATCLIMATE Provincial daily wind/solar capacity factors and load indices (hourly ERA5 reanalysis downloaded through Open-Meteo; run on the user's computer).
+%   Cl = natClimate(N, n), where N is the output of natLoadInputs and n is params_national().
+%   Download: one request per year per wind/solar representative point (download identical coordinates only once); cache raw data in n.era5.rawDir (filenames are coordinates).
+%   After interruption or API limits, reruns download only missing data. Download in year-first order: all points for the calibration year (2019), then successive years,
+%   so completed years can be assessed even when only some years are available (at least n.era5.minYears years).
+%   Conversion (same era5ToHourly and windCF as the Haoji case):
+%     Wind  Weight hourly capacity factors across provincial representative wind points; a province-wide bias-correction factor α_i makes the calibration-year mean capacity factor equal to
+%           the province's 2019 wind utilization hours /(1 − wind-curtailment rate)/8760 (omit division by 1 − wind-curtailment rate when curtailAdjust = false);
+%     PV  Fixed-tilt model, without bias correction (complete official provincial PV utilization-hour statistics are unavailable);
+%     Load  Temperature-response index (n.load) from daily mean temperature at the PV representative point, normalized to mean 1 over all evaluation years; constant 1 when mode = 'flat'.
+%   Output Cl: years (ascending), cfW, cfS, load, Tday (nP×Y×365), alpha, target, hoursRaw (uncorrected calibration-year wind hours),
+%            windHours, pvHours (evaluation-year averages), complete (whether all configured years are complete), clipped (whether correction missed its target).
+%   If the target is unreachable within alpha∈[0.3,3] (ERA5 100 m wind speeds are low in mountainous provinces), do not use a boundary coefficient; instead, scale capacity factors from uncorrected wind speeds (alpha = 1)
+%   by s = target/raw mean and cap at 1; set Cl.clipped(i) = true and Cl.cfScale(i) = s, and issue a warning;
+%   Cl.cfScale = 1 for other provinces.
 
 e = n.era5;
 if ~exist(e.rawDir, 'dir')
@@ -33,8 +33,8 @@ for m = 1:numel(yrs)
 end
 nMiss = nnz(~have);
 if nMiss > 0
-    fprintf(['ERA5 下载：%d 个代表点 × %d 年，缺 %d 个点年。免费接口每日约可下载 250~380 个点年，', ...
-        '预计需要 %.1f~%.1f 天（可多次运行续传；已下载部分缓存在 %s）。\n'], nK, numel(yrs), nMiss, nMiss / 380, ...
+    fprintf(['ERA5 downloads: %d representative sites × %d years, %d site-years missing. The free API can download about 250–380 site-years per day; ', ...
+        'estimated %.1f–%.1f days (rerun to resume; downloaded data are cached in %s).\n'], nK, numel(yrs), nMiss, nMiss / 380, ...
         nMiss / 250, e.rawDir);
 end
 stopped = false;
@@ -55,10 +55,10 @@ for m = 1:numel(yrs)
             nFail = 0;
         catch err
             nFail = nFail + 1;
-            fprintf('  跳过 %s %d 年（%s）。\n', site.name, yrs(m), err.message);
+            fprintf('  Skipping %s, year %d (%s).\n', site.name, yrs(m), err.message);
             if nFail >= maxFail
-                warning('natClimate:download', ['连续 %d 个点年下载失败，下载暂停。已下载的数据保留，稍后重新运行 main ', ...
-                    '即可续传；本次先用已齐全的年份评估。'], nFail);
+                warning('natClimate:download', ['Downloads paused after %d consecutive site-year failures. Downloaded data are retained; rerun main later ', ...
+                    'to resume. This assessment uses the currently complete years.'], nFail);
                 stopped = true;
                 break;
             end
@@ -70,22 +70,22 @@ for m = 1:numel(yrs)
 end
 okY = all(have, 1);
 if ~okY(1)
-    error('natClimate:calYear', '校正年 %d 尚未下载齐全，无法进行偏差校正；请稍后重新运行续传。', yrs(1));
+    error('natClimate:calYear', 'Calibration year %d is incomplete, so bias correction cannot run; rerun later to resume downloads.', yrs(1));
 end
 yOK = sort(yrs(okY));
 if numel(yOK) < e.minYears
-    error('natClimate:years', '只有 %d 个年份数据齐全（至少需要 %d 个），请稍后重新运行续传。', numel(yOK), e.minYears);
+    error('natClimate:years', 'Only %d years are complete (at least %d required); rerun later to resume downloads.', numel(yOK), e.minYears);
 end
 Y = numel(yOK);
 cal = find(yOK == e.windCalYear, 1);
 
-% 逐点转换（每个点只转换一次）
+% Convert point by point (each point only once).
 U = cell(nK, 1);
 PV = cell(nK, 1);
 TT = cell(nK, 1);
 for k = 1:nK
     site = struct('name', keys(k), 'lat', pts.lat(ia(k)), 'lon', pts.lon(ia(k)));
-    H = fetchERA5OpenMeteo(site, yOK, fo);           % 全部已缓存，只读取
+    H = fetchERA5OpenMeteo(site, yOK, fo);           % All cached; read only.
     U{k} = zeros(24, 365, Y);
     PV{k} = zeros(24, 365, Y);
     TT{k} = zeros(Y, 365);
@@ -116,7 +116,7 @@ for i = 1:nP
     ks = find(pts.provIdx == i & pts.kind == "pv");
     ww = pts.weight(kw) / sum(pts.weight(kw));
     ws = pts.weight(ks) / sum(pts.weight(ks));
-    % 风电偏差校正
+    % Wind bias correction
     tgt = N.prov.windHours(i);
     if e.curtailAdjust
         tgt = tgt / (1 - N.prov.windCurt(i) / 100);
@@ -131,7 +131,7 @@ for i = 1:nP
     end
     [Cl.alpha(i),matched] = calibrateWindAlpha(vertcat(uw{:}),tgt/8760,e,vertcat(wwHourly{:}));
     if ~matched && isfield(e, 'windDonor')
-        % 借用相邻省份的风电代表点
+        % Use representative wind points from neighboring provinces.
         jd = find(strcmp(string(e.windDonor.prov), string(N.prov.name(i))), 1);
         if ~isempty(jd)
             iDon = find(strcmp(string(N.prov.name), string(e.windDonor.donor{jd})), 1);
@@ -145,7 +145,7 @@ for i = 1:nP
                     uw{j} = uk(:); wwHourly{j} = repmat(ww(j)/numel(uk),numel(uk),1);
                 end
                 [Cl.alpha(i),matched] = calibrateWindAlpha(vertcat(uw{:}),tgt/8760,e,vertcat(wwHourly{:}));
-                fprintf('%s：本省风电代表点校正不可达，借用%s的风电代表点，校正系数 %.2f（%s）。\n', char(string(N.prov.name(i))), ...
+                fprintf('%s: wind correction is unreachable at the local representative site; using the wind site from %s, correction factor %.2f (%s).\n', char(string(N.prov.name(i))), ...
                     e.windDonor.donor{jd}, Cl.alpha(i), string(matched));
             end
         end
@@ -155,8 +155,8 @@ for i = 1:nP
         Cl.alpha(i) = 1;
         raw = Cl.hoursRaw(i) / 8760;
         Cl.cfScale(i) = tgt / 8760 / max(raw, eps);
-        warning('natClimate:alpha', ['%s：目标风电利用小时数 %.0f h 在 alpha∈[0.3,3] 内不可达（未校正 %.0f h），', ...
-            '改用未校正容量因子按 %.2f 倍比例放大并截断于 1。'], N.prov.name(i), tgt, Cl.hoursRaw(i), Cl.cfScale(i));
+        warning('natClimate:alpha', ['%s: target wind full-load hours %.0f h are unreachable for alpha in [0.3,3] (uncorrected %.0f h); ', ...
+            'scaling the uncorrected capacity factor by %.2f and clipping at 1 instead.'], N.prov.name(i), tgt, Cl.hoursRaw(i), Cl.cfScale(i));
     end
     cw = zeros(24, 365, Y);
     for j = 1:numel(kw)
@@ -186,12 +186,12 @@ if ~exist(n.outDir, 'dir')
     mkdir(n.outDir);
 end
 save(fullfile(n.outDir, 'climate.mat'), 'Cl');
-fprintf('ERA5 省级容量因子：%d—%d 年（%d 年%s）；风电 α 中位数 %.2f，范围 %.2f~%.2f。\n', yOK(1), yOK(end), Y, ...
-    ternary(Cl.complete, '，全部齐全', '，下载未完成，结果为初步结果'), median(Cl.alpha), min(Cl.alpha), max(Cl.alpha));
+fprintf('ERA5 provincial capacity factors: %d–%d (%d years%s); wind alpha: median %.2f, range %.2f–%.2f.\n', yOK(1), yOK(end), Y, ...
+    ternary(Cl.complete, ', all complete', ', downloads incomplete; results are preliminary'), median(Cl.alpha), min(Cl.alpha), max(Cl.alpha));
 end
 
 function c = windMix(U, kIdx, w, a, m, e)
-% 省内风电代表点加权的逐时容量因子（第 m 年，24×365）
+% Weighted hourly capacity factors across representative wind points in the province (year m, 24×365)
 c = zeros(24, 365);
 for j = 1:numel(kIdx)
     c = c + w(j) * windCF(a * U{kIdx(j)}(:, :, m), e);

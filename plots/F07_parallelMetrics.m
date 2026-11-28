@@ -1,7 +1,7 @@
 function F07_parallelMetrics(e3, S, outBase)
-%F07_PARALLELMETRICS 图 F07：常规工况下本文方法与对比方法的多指标对比（平行坐标；模板 9 右下）。
-%   每个实例（测试年 × 种子）内对各方法按指标做组内归一化：得分 = (最差 − 值)/(最差 − 最好)，最优为 1（各指标均为
-%   越小越好；同一实例内取值全部相同时记 1）。细线为单个实例，粗线为组均值，阴影为 25%—75% 分位带。
+%F07_PARALLELMETRICS F07: multimetrics comparison of the proposed method and comparators under normal conditions (parallel coordinates; template 9, lower right).
+%   Normalize each metric across methods within each instance (test year × seed): score = (worst − value)/(worst − best), with best = 1 (all metrics
+%   are lower-is-better; assign 1 when all values within an instance are equal). Thin lines: individual instances; thick lines: group means; shading: 25%—75% quantile bands.
 
 E = e3.episodes;
 E = E(strcmp(E.scenario, 'normal'), :);

@@ -1,11 +1,11 @@
 function dg = runDiagShed(C, ref, years, seed, epDir)
-%RUNDIAGSHED 失负荷来源核实：容量不足导致的失负荷下界与实际失负荷对照（不训练、不改模型参数）。
-%   对每个年份（常规工况、名义循环质量、评估窗口）：
-%     loadMWh      负荷电量
-%     deficitMWh   负荷超出风光的缺口 Σ max(0, D − RE)
-%     capShedMWh   容量下界 Σ max(0, D − RE − P_backup − ΣP_plant)：即使铁粉无限、调度完美也无法避免的失负荷
-%     shedM0MWh    M0 实际失负荷
-%   并给出 capShed / shedM0（容量下界所占份额）与失负荷占负荷的比例，以及峰值缺口与可调容量。
+%RUNDIAGSHED Verify load-shedding sources: compare the capacity-shortage lower bound with actual shedding (no training or model-parameter changes).
+%   For each year (normal conditions, nominal circulating mass, evaluation window):
+%     loadMWh      Load energy
+%     deficitMWh   Load deficit beyond wind/solar Σ max(0, D − RE)
+%     capShedMWh   Capacity lower bound Σ max(0, D − RE − P_backup − ΣP_plant): unavoidable shedding even with unlimited iron powder and perfect dispatch
+%     shedM0MWh    Actual M0 load shedding
+%   Also report capShed / shedM0 (capacity-bound share), shedding as a fraction of load, peak deficit, and dispatchable capacity.
 
 p = C.p;
 ctx = C.ctx;
@@ -28,7 +28,7 @@ for k = 1:n
     sel = T.year == sp.year;
     rows(k, :) = [sp.year, sum(D(:)), sum(max(0, r(:))), sum(dv.capShed), mean(T.shedMWh(sel)), ...
         max(r(:)), sum(dv.must), sum(max(0, -r(:)))];
-    % 逐日拆分：失负荷发生在电厂缺铁日的份额、可归因于缺铁的电量、失负荷日的必需电量与风光
+    % Daily breakdown: share of shedding on plant iron-shortage days, energy attributable to iron shortages, and required energy and wind/solar on shedding days
     dd = Rk(k).daily;
     sh = double(dd.shed(:));
     ifm = double(dd.ironShortfallMWh(:));

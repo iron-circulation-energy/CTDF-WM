@@ -1,8 +1,8 @@
 classdef TestW1 < matlab.unittest.TestCase
-    %TESTW1 1-Wasserstein 距离（wasserstein1）：
-    %   (1) 一维等样本数时精确解等于排序差的均值；(2) 平移不变：W1(μ, μ + v) = ‖v‖；
-    %   (3) 不等样本数（linprog 运输问题）与等价的等样本数（matchpairs）结果一致；
-    %   (4) 一维时切片 W1 与精确解一致；多维时二者量级一致（交叉校验，比值在 [0.3, 3] 内）。
+    %TESTW1 1-Wasserstein distance (wasserstein1):
+    %   (1) In one dimension with equal sample counts, the exact solution is the mean sorted-sample difference; (2) translation invariance: W1(μ, μ + v) = ‖v‖;
+    %   (3) Unequal sample counts (linprog transport problem) match equivalent equal-count results (matchpairs);
+    %   (4) In one dimension, sliced W1 matches the exact solution; in multiple dimensions, both have comparable magnitudes (cross-check ratio within [0.3, 3]).
 
     methods (Test)
         function testOneDim(tc)

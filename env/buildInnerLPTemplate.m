@@ -1,13 +1,13 @@
 function T = buildInnerLPTemplate(p, grid)
-%BUILDINNERLPTEMPLATE 内层 24 小时线性规划的稀疏矩阵模板（—(11)），只构造一次。
-%   决策变量（按顺序）：
+%BUILDINNERLPTEMPLATE Sparse matrix template for the inner 24-hour linear program (Eq. (11)), constructed only once.
+%   Decision variables (in order):
 %     p_{i,t}（nP×24，MW）、p^red_{j,t}（nR×24）、E^NH3_i（nP，MWh）、
-%     p^bk_{z,t}、P^cur_{z,t}、P^shed_{z,t}、P^ovg_{z,t}（各 Z×24）。
-%   等式：每小时系统功率平衡（P^ovg 为过发电松弛，与失负荷同价惩罚，保证可行）。
-%   不等式（行顺序固定，右端项每日更新）：
-%     爬坡 2·23·nP 行；首小时上下爬坡 2·nP 行（与前一日末小时衔接）；
-%     燃铁能量上限 Σ_t p_{i,t} − E^NH3_i ≤ η_i·h_Fe·b̄_i（nP 行）；E^NH3_i − β_i·Σ_t p_{i,t} ≤ 0（系数逐日更新）；
-%     还原能量上限 Σ_t p^red_{j,t} ≤ E^ch_j（nR 行）；区域线路潮流上下限（启用直流潮流时）。
+%     p^bk_{z,t}, P^cur_{z,t}, P^shed_{z,t}, P^ovg_{z,t} (each Z×24).
+%   Equalities: hourly system power balance (P^ovg is an overgeneration slack penalized at the load-shedding rate to ensure feasibility).
+%   Inequalities (fixed row order, right-hand sides updated daily):
+%     Ramping: 2·23·nP rows; first-hour up/down ramping: 2·nP rows (linked to the previous day's final hour);
+%     Iron-combustion energy ceiling Σ_t p_{i,t} − E^NH3_i ≤ η_i·h_Fe·b̄_i (nP rows); E^NH3_i − β_i·Σ_t p_{i,t} ≤ 0 (coefficients updated daily);
+%     Reduction-energy ceiling Σ_t p^red_{j,t} ≤ E^ch_j (nR rows); regional line-flow bounds (when DC power flow is enabled).
 
 nP = numel(p.plant.pmax);
 nR = numel(p.station.pRedMax);
@@ -33,7 +33,7 @@ T.iO = reshape(off + (1:Z * H), H, Z)';
 off = off + Z * H;
 T.nv = off;
 
-% 等式：系统平衡
+% Equalities: system balance
 rows = [];
 cols = [];
 vals = [];
@@ -44,7 +44,7 @@ for t = 1:H
 end
 T.Aeq = sparse(rows, cols, vals, H, T.nv);
 
-% 不等式
+% Inequalities
 rows = [];
 cols = [];
 vals = [];
@@ -90,7 +90,7 @@ for j = 1:nR
     b = [b; 0]; %#ok<AGROW>
     T.rowRed(j) = r;
 end
-% 区域线路潮流（Z > 1 且存在线路时）
+% Regional line flows (when Z > 1 and lines exist)
 Lz = size(grid.PTDF, 1);
 T.rowFlowUp = zeros(Lz, H);
 T.rowFlowDn = zeros(Lz, H);

@@ -1,6 +1,6 @@
 function w = jointPolicy(lib, id)
-%JOINTPOLICY 由联合策略编号 id（[电厂(nP); 还原站(nR); 物流(1)]）组装参数与策略嵌入。
-%   嵌入：各参数按 lib.ranges 归一化到 [0,1] 后拼接（电厂 3·nP、还原站 2·nR、物流 4）。
+%JOINTPOLICY Assemble parameters and policy embedding from joint-policy ID id ([plants(nP); reduction stations(nR); logistics(1)]).
+%   Embedding: concatenate parameters normalized to [0,1] using lib.ranges (plants 3·nP, stations 2·nR, logistics 4).
 
 id = id(:);
 nP = lib.nP;

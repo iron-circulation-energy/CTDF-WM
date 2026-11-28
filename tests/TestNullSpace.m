@@ -1,6 +1,6 @@
 classdef TestNullSpace < matlab.unittest.TestCase
-    %TESTNULLSPACE 零空间投影 P = I − (1/n)11ᵀ：投影后物料分量和为零；非物料分量不变；
-    %   对任意满足 1ᵀu_mat = 0 的目标 u，‖P·v − u‖ ≤ ‖v − u‖；P 幂等。
+    %TESTNULLSPACE Null-space projection P = I − (1/n)11ᵀ: projected material components sum to zero; nonmaterial components are unchanged;
+    %   for any target u satisfying 1ᵀu_mat = 0, ‖P·v − u‖ ≤ ‖v − u‖; P is idempotent.
 
     methods (Test)
         function testProperties(tc)

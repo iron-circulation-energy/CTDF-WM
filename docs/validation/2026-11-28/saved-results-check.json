@@ -1,0 +1,48 @@
+{
+  "summary_tolerance": "abs(actual-expected) <= 1e-12 + 1e-12*abs(expected); matching NaN patterns and exact labels/group keys",
+  "summaries": [
+    {
+      "experiment": "E2",
+      "episode_rows": 450,
+      "summary_rows": 30,
+      "numeric_values_checked": 1140,
+      "matching_nan_values": 0,
+      "max_abs_difference": 0.000102996826171875,
+      "max_tolerance_fraction": 0.043943226403279953
+    },
+    {
+      "experiment": "E3",
+      "episode_rows": 260,
+      "summary_rows": 20,
+      "numeric_values_checked": 1368,
+      "matching_nan_values": 172,
+      "max_abs_difference": 6.103515625E-5,
+      "max_tolerance_fraction": 0.20516842566997803
+    }
+  ],
+  "figure": {
+    "panel": "Fig. 2c",
+    "method_curves": [
+      {
+        "method": "M0",
+        "points": 15
+      },
+      {
+        "method": "M1",
+        "points": 15
+      }
+    ],
+    "Pinf": 0.59211212169971383,
+    "Mcrit": 1.5919983068897114E+6,
+    "display_floor": 0.0001,
+    "geometric_tail_points": 400,
+    "curve_abs_tolerance": 1E-12,
+    "redraw_seconds": 5.4928953333333332,
+    "outputs": [
+      "PNG",
+      "PDF",
+      "FIG"
+    ],
+    "no_pending_panel": true
+  }
+}

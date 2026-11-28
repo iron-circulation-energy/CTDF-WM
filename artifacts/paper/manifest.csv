@@ -1,0 +1,6 @@
+path,original_basename,bytes,sha256,role_paper_mapping,applicable_terms
+artifacts/paper/e2_results.mat,results(1).mat,537783,c7625676eb7348ebb8909203c2ed334c44ace1950504f00bfa6c61828ed7d39e,Saved E2 structure and source for the Fig. 2c redraw,artifacts/paper/README.md#applicable-terms
+artifacts/paper/E2_episodes.csv,E2_episodes.csv,173023,abb888a1b55119a0077174e9f759486143dc09a19ab6d06854746acf05164079,Episode-level outcomes for the circulating-mass scan behind Fig. 2,artifacts/paper/README.md#applicable-terms
+artifacts/paper/E2_summary.csv,E2_summary.csv,16208,c16e32ea263114f1b7c9be1e6a27bced0e7fde855f1bba03dede675d4e34be08,Method-by-mass summaries for the circulating-mass scan behind Fig. 2,artifacts/paper/README.md#applicable-terms
+artifacts/paper/E3_episodes.csv,E3_episodes.csv,100173,2f952351e5bdc73b466e0600e889ef5d7142944156eb8e3f44e7afcc8b95011d,Episode-level outcomes for Fig. 3 method comparisons and Supplementary Table 2,artifacts/paper/README.md#applicable-terms
+artifacts/paper/E3_summary.csv,E3_summary.csv,19537,9da08f8dd1fd1890674203e4a88aa264e22108c3ed1a6da9a2996eec9f074de2,Method-by-scenario summaries supporting Fig. 3 and Supplementary Table 2,artifacts/paper/README.md#applicable-terms

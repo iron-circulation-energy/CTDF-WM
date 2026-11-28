@@ -1,34 +1,38 @@
 # Third-party notices
 
-The [MIT licence](LICENSE) covers the authors' original project code and documentation. It does not relicense third-party data, maps, or separately installed software. The following notices distinguish confirmed source terms from information that remains unresolved.
+The MIT licence covers the authors' original project code and documentation. Saved results, third-party inputs and separately installed software have separate terms. [Project licence](LICENSE)
+
+## Saved CTDF-WM outputs
+
+The five files listed in the artifact manifest are supplied research outputs shared with permission for inclusion in this repository. Further reuse terms remain unspecified. The manifest records original names and hashes, and the artifact notes describe the scope of permission and the limits of historical provenance. [Saved paper outputs](artifacts/paper/README.md#applicable-terms) · [Artifact manifest](artifacts/paper/manifest.csv)
 
 ## WRI Global Power Plant Database
 
-Source: World Resources Institute and the Global Power Plant Database contributors, **Global Power Plant Database v1.3.0**. The [official WRI repository](https://github.com/wri/global-power-plant-database) identifies the database licence as [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+World Resources Institute and the Global Power Plant Database contributors released **Global Power Plant Database v1.3.0** under Creative Commons Attribution 4.0 International. [WRI database and attribution](https://github.com/wri/global-power-plant-database) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-Affected bundled files include `data/national/coal_plants_cn.csv` and `data/national/re_points_cn.csv`. The project modifies the source data by selecting records/fields, assigning provinces, formatting coordinates and attributes, and deriving representative renewable locations. See [DATA_SOURCES.md](DATA_SOURCES.md) and `data/national/prep/make_national.py` for the processing details. Preserve source attribution, the licence link, and this indication of changes when redistributing these data or adaptations. Geographic inputs used in the transformations have a separate unresolved provenance issue below.
+The bundled coal and renewable-point CSVs contain adaptations. The project selects records and fields, assigns provinces, formats coordinates and attributes, and derives representative renewable locations. Preserve source attribution, the licence link and the description of changes when redistributing these data or adaptations. [Coal plants](data/national/coal_plants_cn.csv) · [Renewable points](data/national/re_points_cn.csv) · [Preprocessing](data/national/prep/make_national.py)
 
 ## Open-Meteo and ERA5 weather
 
-The project downloads weather from Open-Meteo at runtime. [Open-Meteo's licence page](https://open-meteo.com/en/licence) offers API data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and identifies C3S as its reanalysis source. Credit Open-Meteo and ERA5/C3S, link the applicable notices, and identify transformations when distributing derived data or figures. Open-Meteo also requires a source link beside displayed data.
+The project retrieves ERA5 reanalysis from the Copernicus Climate Change Service (C3S) through the Open-Meteo historical API. Open-Meteo offers API data under CC BY 4.0 and requires a source link beside displayed data. C3S lists CC BY 4.0 for its ERA5 single-level product. Credit both sources, link the applicable terms, and identify transformations when sharing derived weather data. [Open-Meteo licence](https://open-meteo.com/en/licence) · [C3S ERA5 catalogue](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels)
 
-A suitable project-specific description is: "Weather data: [Open-Meteo](https://open-meteo.com/), using ERA5 reanalysis from C3S. CTDF-WM applies capacity-factor conversion, calibration, and daily aggregation; its load series is a temperature-based scenario reconstruction."
+Project attribution can read “Weather data via Open-Meteo, from ERA5 reanalysis by C3S. CTDF-WM applies capacity-factor conversion, calibration and daily aggregation, and reconstructs load from temperature under scenario assumptions.” [Open-Meteo](https://open-meteo.com/) · [Project data preparation](data/prepareRealData.m)
 
-The code cites Hersbach et al. (2020), *Quarterly Journal of the Royal Meteorological Society*, 146:1999–2049, for ERA5. API access conditions and quotas are separate from the data licence; consult the provider when downloading. This repository does not bundle the downloaded weather caches.
+The code cites Hersbach et al. (2020), *Quarterly Journal of the Royal Meteorological Society*, volume 146, pages 1999–2049, for ERA5. API access conditions and quotas are separate from the data licence. Downloaded weather caches remain local. [Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api)
 
-## Provincial boundaries: provenance unresolved
+## Provincial boundaries
 
-The following files were present in the supplied source package and are excluded from the public Git history pending provenance confirmation:
+The supplied source package contained two local geographic inputs that remain outside the repository.
 
 - `plots/geo/china_provinces.geojson`
 - `plots/geo/china_map.mat`
 
-Their recorded provenance is only "user-provided". The manuscript's Figure 1 caption names base-map approval number GS(2024)0650, but the supplied files do not establish that these geographic assets correspond to that approved map, identify their original provider, or document redistribution terms. The MIT licence does not cover these files. Establish and record their source and redistribution terms before adding them. See [geographic inputs](plots/geo/README.md) for the expected local inputs. The numeric national tables retain derived labels and spatial assignments; the missing source records remain a documented provenance limitation.
+Their recorded provenance is “user-provided”. The original provider, redistribution terms, and correspondence to the manuscript's base-map approval number GS(2024)0650 remain unresolved. These gaps also affect permission to distribute the manuscript's embedded Figure 1. The numeric national input tables retain derived labels and spatial assignments from the supplied boundaries. [Geographic inputs](plots/geo/README.md) · [Data sources](DATA_SOURCES.md#maps-and-geographic-derivatives)
 
 ## Other national compilations
 
-`data/national/prov_stats_2019.csv`, `data/national/uhv_dc_cn.csv`, and `data/national/salt_cn.csv` contain compiled statistics, literature-derived entries, and study classifications. Available source descriptions are summarized in [DATA_SOURCES.md](DATA_SOURCES.md). The original numbered bibliography and source notices are not fully documented. These research tables are included with their original source labels and unresolved references; the project's MIT licence does not override any underlying source terms. Completing those records remains required for a verified reproduction release.
+`data/national/prov_stats_2019.csv`, `data/national/uhv_dc_cn.csv`, and `data/national/salt_cn.csv` contain compiled statistics, literature-derived entries, and study classifications. These tables retain their original source labels. The complete mapping to the underlying bibliography, compilation records, and terms is unresolved. [Bundled national inputs](DATA_SOURCES.md#bundled-national-inputs)
 
 ## External software
 
-MATLAB and its toolboxes, the optional Gurobi MATLAB interface, and Python preprocessing packages are installed separately and retain their own licences. Their presence in the requirements does not convey those licences through this repository. No third-party program binaries are bundled here.
+MATLAB and its toolboxes, the optional Gurobi MATLAB interface, and Python preprocessing packages are installed separately under their own licences. [Reproduction requirements](REPRODUCING.md)

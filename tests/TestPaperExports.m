@@ -41,7 +41,7 @@ classdef TestPaperExports < matlab.unittest.TestCase
             f=openfig(fullfile(d,'elements.fig'),'invisible');
             cf=onCleanup(@() close(f)); %#ok<NASGU>
             t=findall(f,'Type','text'); labels=string(get(t,'String'));
-            tc.verifyFalse(any(contains(labels,"W_1")));   % 不可用的距离不画成相对变化
+            tc.verifyFalse(any(contains(labels,"W_1")));   % Do not plot unavailable distances as relative changes
         end
     end
 end

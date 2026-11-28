@@ -1,12 +1,12 @@
 function F09_droughtWaterfall(e3, p, S, outBase, target)
-%F09_DROUGHTWATERFALL 图 3a：持续低风光事件时间轴（库存曲线与缓冲剩余融合于同一行带；E3 drought 工况）。
-%   每个方法一行：底色为缓冲剩余（%，(库存 − 安全库存)/(事件前平均库存 − 安全库存)，负值赭红），
-%       行内白衬曲线为电厂铁库存合计（各行共用同一纵向比例），点线为安全库存合计 Σ I̲^Fe_i；
-%       空心圆与文字标出各方法的风险预警时刻（episodes.injectedWarningLeadDays 均值）；赭色虚线框为低风光窗口；
-%       红框标出库存低于安全库存的连续日段；
-%       右侧为事件窗口内全部电厂保持在安全库存以上的天数（episodes.injectedSafeDays 的均值；缺失时由轨迹计算），
-%       本文方法下方的徽标为其相对随机 MPC 的差值。
-%   函数名沿用旧版（三维瀑布图），以保持 paperFigures 与 runExperiments 的调用不变。
+%F09_DROUGHTWATERFALL Figure 3a: prolonged low-wind/solar event timeline (inventory curve and remaining buffer in the same row band; E3 drought condition).
+%   One row per method: background shows remaining buffer (%, (inventory − safety stock)/(mean pre-event inventory − safety stock); negative values are ochre-red),
+%       white-backed curves show total plant iron inventory (shared vertical scale across rows); dotted lines show total safety stock Σ I̲^Fe_i;
+%       open circles and text mark each method's risk-warning time (mean episodes.injectedWarningLeadDays); an ochre dashed box marks the low-wind/solar window;
+%       red boxes mark consecutive days below safety stock;
+%       right labels show days within the event window when all plants remain above safety stock (mean episodes.injectedSafeDays; calculate from trajectories if absent),
+%       with a badge below the proposed method showing its difference from stochastic MPC.
+%   Retain the legacy function name (3D waterfall plot) to keep paperFigures and runExperiments calls unchanged.
 if nargin < 5
     target = [];
 end
@@ -46,7 +46,7 @@ for j = 1:n
     M(j, :) = interp1(X{j}, F{j}, days, 'linear', NaN);
 end
 pre = mean(mean(M(:, days < 0), 2, 'omitnan'), 'omitnan');
-rel = 100 * (M - safety) / max(pre - safety, eps);          % 缓冲剩余：事件前缓冲 = 100%，安全库存 = 0
+rel = 100 * (M - safety) / max(pre - safety, eps);          % Remaining buffer: pre-event buffer = 100%, safety stock = 0
 E = [];
 if isfield(e3, 'episodes')
     E = e3.episodes;
@@ -71,7 +71,7 @@ cm = flipud(S.div);
 ylo = min(M(:));
 yhi = max([M(:); safety]);
 yr = max(yhi - ylo, eps);
-yy = @(v, y0) y0 - 0.38 + 0.76 * (v - ylo) / yr;           % 库存映射到行带内
+yy = @(v, y0) y0 - 0.38 + 0.76 * (v - ylo) / yr;           % Map inventory into the row band
 labs = cellfun(@(m) S.methodLabel(m), methods, 'UniformOutput', false);
 for j = 1:n
     y0 = n - j;
@@ -120,14 +120,14 @@ ylim(ax, [-0.55, n - 0.25]);
 xlabel(ax, lab(S, '相对低风光开始的天数/d', 'Days from drought onset'));
 styleAxes(ax, S);
 ax.YAxis.Visible = 'off';
-% 右侧：安全天数条形
+% Right: safe-day bars
 jH = find(strcmp(methods, 'M1'), 1);
 jM = find(strcmp(methods, 'M2'), 1);
 at = axes(fig, 'Position', P([0.855, 0.13, 0.12, 0.70]));
 hold(at, 'on');
 for j = 1:n
     mj = M(j, isfinite(M(j, :)));
-    if ~isempty(mj) && all(mj >= safety)                % 全程未低于安全库存：不计安全天数，标注说明
+    if ~isempty(mj) && all(mj >= safety)                % Never below safety stock throughout: omit the safe-day count and annotate
         text(at, 0, n - j, ' never below', 'FontSize', S.fs - 1.6, 'Color', S.tick, 'VerticalAlignment', 'middle');
         continue;
     end

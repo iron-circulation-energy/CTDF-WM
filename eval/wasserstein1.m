@@ -1,10 +1,10 @@
 function d = wasserstein1(X, Y, opts)
-%WASSERSTEIN1 两个经验分布之间的 1-Wasserstein 距离（列为样本，欧氏距离）。
+%WASSERSTEIN1 1-Wasserstein distance between two empirical distributions (columns are samples, Euclidean distance).
 %   opts.method：
-%     'auto'   （默认）样本数不超过 opts.exactMax（默认 512）时精确求解，否则用切片 W1；
-%     'exact'  等样本数时用 matchpairs 求最优指派（精确），不等时用 linprog 求运输问题（精确）；
-%     'sliced' 随机方向投影后一维 W1 的平均（opts.nDirs 个方向，opts.seed 固定方向），乘 √D 校正到与欧氏 W1 同量级。
-%   两种方法在小样本上交叉校验（见 tests/TestW1）。
+%     'auto'   (default) Solve exactly when sample count ≤ opts.exactMax (default 512); otherwise use sliced W1;
+%     'exact'  Use matchpairs for optimal assignment with equal sample counts (exact), otherwise solve the transport problem with linprog (exact);
+%     'sliced' Average 1D W1 over random projections (opts.nDirs directions fixed by opts.seed), multiplied by √D to match the scale of Euclidean W1.
+%   Cross-check both methods on small samples (see tests/TestW1).
 
 if nargin < 3
     opts = struct();
@@ -24,13 +24,13 @@ X = double(X);
 Y = double(Y);
 switch lower(method)
     case 'exact'
-        C2 = zeros(nX, nY);                       % 逐维累加差的平方（避免展开式的舍入抵消）
+        C2 = zeros(nX, nY);                       % Accumulate squared differences dimension by dimension (avoid cancellation in the expanded formula)
         for d = 1:size(X, 1)
             C2 = C2 + (X(d, :)' - Y(d, :)) .^ 2;
         end
         C = sqrt(C2);                             % nX×nY
         if nX == nY
-            M = matchpairs(C, nX * max(C(:)) + 1);   % 未匹配代价大于任一完全匹配的总代价，保证完全匹配
+            M = matchpairs(C, nX * max(C(:)) + 1);   % Unmatched cost exceeds any complete matching's total cost, ensuring complete matching
             d = sum(C(sub2ind(size(C), M(:, 1), M(:, 2)))) / nX;
         else
             a = ones(nX, 1) / nX;
@@ -58,7 +58,7 @@ switch lower(method)
         d1 = abs(px(:,ix)-py(:,iy))*weights';
         d = mean(d1) * sqrt(Dm);
     otherwise
-        error('wasserstein1:method', '未知方法 %s。', method);
+        error('wasserstein1:method', 'Unknown method %s.', method);
 end
 end
 

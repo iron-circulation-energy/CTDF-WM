@@ -1,26 +1,26 @@
 function out = natPortfolio(svc, pin, n, capCoal, saltOK, dLocal, loopDays, techs)
-%NATPORTFOLIO 省级长时储能组合优化（日尺度容量扩展线性规划）：多条路线共同满足同一条放电需求序列。
+%NATPORTFOLIO Provincial long-duration storage portfolio optimization (daily capacity-expansion LP): multiple routes jointly meet the same discharge-demand sequence.
 %   out = natPortfolio(svc, pin, n, capCoal, saltOK, dLocal, loopDays, techs)
-%   svc       natStorage 的共同储能服务（de：Y×365 日放电需求；chAvailable：Y×365 可用富余电量；单位为平均负荷日）
-%   pin       充电电价（元/kWh）
+%   svc       Common storage service from natStorage (de: Y×365 daily discharge demand; chAvailable: Y×365 available surplus energy; units: mean-load days)
+%   pin       Charging electricity price (CNY/kWh)
 %   n         params_national()
-%   capCoal   可改造煤电放电功率上限（以本省平均负荷为 1；铁与氨两条燃料路线共用）
-%   saltOK    本省是否具备盐穴储氢条件
-%   dLocal    省内铁路短驳里程（km）；loopDays 省内闭环周转时间（d）
-%   techs     参与组合的路线子集（缺省 {'Fe','H2S','H2T','NH3'}；单一路线时即为该路线的最优规模）
+%   capCoal   Upper bound on retrofittable coal-plant discharge power (provincial mean load normalized to 1; shared by iron and ammonia fuel routes)
+%   saltOK    Whether the province has suitable salt-cavern hydrogen storage conditions
+%   dLocal    Intraprovincial rail-haul distance (km); loopDays intraprovincial closed-loop turnover time (d)
+%   techs     Subset of routes in the portfolio (default {'Fe','H2S','H2T','NH3'}; a single route yields its optimal scale)
 %
-%   决策变量（每条路线 r）：放电功率 P^dis_r、充电功率 P^ch_r、储能容量 E_r（可放出电量口径），
-%   以及逐日放电 d_rt、充电 c_rt 与库存 s_rt（循环边界 s_r,0 = s_r,T）。
+%   Decision variables (for each route r): discharge power P^dis_r, charging power P^ch_r, storage capacity E_r (deliverable-energy basis),
+%   and daily discharge d_rt, charging c_rt, and inventory s_rt (cyclic boundary s_r,0 = s_r,T).
 %     Σ_r d_rt = de_t，Σ_r c_rt ≤ ch_t，s_rt = s_r,t−1 + η_r c_rt − d_rt，0 ≤ s_rt ≤ E_r，d_rt ≤ P^dis_r，c_rt ≤ P^ch_r，
-%     P^dis_Fe + P^dis_NH3 ≤ capCoal（两条燃料路线复用同一批煤电机组）；
-%     n.nh3.blendMax = β < 1 时另加掺烧约束 (1 − β)·d_NH3,t ≤ β·d_Fe,t（氨只能与铁粉掺烧，见下）。
-%   目标为年化总成本（元/年，每 MW 平均负荷）：
+%     P^dis_Fe + P^dis_NH3 ≤ capCoal (both fuel routes reuse the same coal units);
+%     when n.nh3.blendMax = β < 1, also impose co-firing constraint (1 − β)·d_NH3,t ≤ β·d_Fe,t (ammonia can only co-fire with iron powder; see below).
+%   Objective: annualized total cost (CNY/year per MW of mean load):
 %     Σ_r [a^dis_r P^dis_r + a^ch_r P^ch_r + 24·a^E_r E_r + 24·(v^out_r Σ_t d_rt + v^in Σ_t c_rt)/Y]，
-%   系数与 natCost 逐项一致（年金 + 运维；铁的在途库存、每循环损耗与铁路运费计入 v^out）。
-%   单一路线评估（natCost）只能在各省之间“择一”，组合优化允许各路线按所长分担：铁的储能容量与放电功率廉价、
-%   往返效率低，氢、氨效率较高而储能或放电功率较贵，二者在长时与高频两类需求上互补。
-%   输出 out：cost（元/年/MW 平均负荷）、costPerMWh（元/MWh 放电量）、share（各路线放电量占比）、
-%             Pdis、Pch、E（各路线规模）、techs、ok。
+%   Coefficients match natCost item by item (annuity + O&M; iron in-transit inventory, per-cycle losses, and rail freight are included in v^out).
+%   Single-route assessment (natCost) can only select one route per province; portfolio optimization lets routes contribute according to their strengths: iron has low-cost storage capacity and discharge power,
+%   but low round-trip efficiency; hydrogen and ammonia offer higher efficiency with more expensive storage or discharge power, complementing iron for long-duration versus frequent demand.
+%   Output out: cost (CNY/year/MW mean load), costPerMWh (CNY/MWh discharged), share (discharged-energy shares by route),
+%             Pdis, Pch, E (route scales), techs, ok.
 
 if nargin < 8 || isempty(techs)
     techs = {'Fe', 'H2S', 'H2T', 'NH3'};
@@ -46,13 +46,13 @@ Y = size(svc.de, 1);
 R = numel(techs);
 cf = @(r, life) capitalFactor(r, life);
 f = n.fe;
-co = zeros(R, 6);                                   % [aDis, aCh, aE（元/年/MWh_out）, vOut（元/MWh_out）, vIn（元/MWh_in）, η]
+co = zeros(R, 6);                                   % [aDis, aCh, aE (CNY/year/MWh_out), vOut (CNY/MWh_out), vIn (CNY/MWh_in), η]
 for k = 1:R
     switch techs{k}
         case 'Fe'
             kk = f.kappa / f.etaEl + f.eps / f.hFe;
             eOut = f.etaSt * f.hFe;
-            perT = f.price * n.r + f.siloPerT * (cf(n.r, f.lifeSt) + n.om);          % 元/年/t 库存
+            perT = f.price * n.r + f.siloPerT * (cf(n.r, f.lifeSt) + n.om);          % CNY/year/t inventory
             co(k, :) = [f.capRetro * 1e3 * (cf(n.r, f.lifeRetro) + n.om), ...
                 (n.fe.capEl * (f.kappa / f.etaEl) / kk + f.capRed / kk) * 1e3 * (cf(n.r, f.lifeSt) + n.om), ...
                 perT / eOut, ...
@@ -73,10 +73,10 @@ for k = 1:R
                 (n.fe.capEl * (h.h2PerNH3 / n.fe.etaEl) / k3 + h.capSyn / k3) * 1e3 * (cf(n.r, h.life) + n.om), ...
                 h.store * 1e3 / h.etaSt * (cf(n.r, h.lifeStore) + n.om), 0, pin * 1e3, h.etaSt / k3];
         otherwise
-            error('natPortfolio:tech', '未知路线 %s。', techs{k});
+            error('natPortfolio:tech', 'Unknown route %s.', techs{k});
     end
 end
-% 变量排布：每条路线 [P^dis, P^ch, E, d(1:T), c(1:T), s(1:T)]
+% Variable layout: [P^dis, P^ch, E, d(1:T), c(1:T), s(1:T)] per route
 nv = 3 + 3 * T;
 N = R * nv;
 iP = @(k) (k - 1) * nv + 1;
@@ -94,7 +94,7 @@ for k = 1:R
     fobj(iCh(k)) = 24 * co(k, 5) / Y;
 end
 tt = (1:T)';
-% 等式：需求平衡（T 行）与各路线库存递推（R·T 行，循环边界）
+% Equalities: demand balance (T rows) and route inventory recurrence (R·T rows, cyclic boundary)
 Jeq = zeros(0, 1);
 Veq = zeros(0, 1);
 Ieq = zeros(0, 1);
@@ -112,7 +112,7 @@ for k = 1:R
     beq = [beq; zeros(T, 1)]; %#ok<AGROW>
 end
 Aeq = sparse(Ieq, Jeq, Veq, T * (R + 1), N);
-% 不等式：充电不超过可用富余（T 行）；库存 ≤ E、放电 ≤ P^dis、充电 ≤ P^ch（各 R·T 行）；煤电共用（1 行）
+% Inequalities: charging ≤ available surplus (T rows); inventory ≤ E, discharge ≤ P^dis, charging ≤ P^ch (R·T rows each); shared coal capacity (1 row)
 Ii = zeros(0, 1); Ji = zeros(0, 1); Vi = zeros(0, 1);
 for k = 1:R
     Ii = [Ii; tt]; Ji = [Ji; iCh(k)]; Vi = [Vi; ones(T, 1)]; %#ok<AGROW>
@@ -143,8 +143,8 @@ if ~isempty(fuel)
     end
     bi = [bi; capCoal];
 end
-% 氨掺烧上限 β（n.nh3.blendMax < 1）：改造锅炉中氨只能承担燃料热量的 β，其余由同一机组的另一种零碳燃料（铁粉）承担，
-% 即逐日 (1 − β)·d_NH3,t − β·d_Fe,t ≤ 0，功率 (1 − β)·P^dis_NH3 − β·P^dis_Fe ≤ 0；无铁路线时氨不能单独供电。
+% Ammonia co-firing limit β (n.nh3.blendMax < 1): ammonia supplies at most fraction β of fuel heat in a retrofitted boiler; another zero-carbon fuel (iron powder) supplies the rest in the same unit,
+% i.e., daily (1 − β)·d_NH3,t − β·d_Fe,t ≤ 0 and power (1 − β)·P^dis_NH3 − β·P^dis_Fe ≤ 0; ammonia cannot supply electricity alone without an iron route.
 beta = 1;
 if isfield(n.nh3, 'blendMax') && ~isempty(n.nh3.blendMax)
     beta = n.nh3.blendMax;
@@ -171,7 +171,7 @@ if ef ~= 1 || isempty(x)
 end
 out.ok = true;
 out.cost = fval;
-Eann = 24 * sum(de) / Y;                            % MWh/年（每 MW 平均负荷）
+Eann = 24 * sum(de) / Y;                            % MWh/year (per MW of mean load)
 out.costPerMWh = fval / max(Eann, eps);
 out.share = zeros(1, R);
 out.Pdis = zeros(1, R);

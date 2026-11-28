@@ -1,9 +1,9 @@
 function F12_sensSurface(e6, S, outBase, target, acct)
-%F12_SENSSURFACE 图 5b：实际往返效率倍数 × 运价倍数下的保留资产价值（三角网格发散色热图 + 等值线 + 盈亏边界；E6）。
-%   往返效率倍数为每一电厂—还原站组合实际往返效率相对基准的倍率，放能与充能两端各承担其平方根（见 applyVariant）。
-%   E6 网格（heatN × heatN）经双线性插值到 13 × 13 单元，每个单元沿对角线分为两个三角形，按三角形形心处的 RV 着色
-%   （以 0 为中间色，正值深青、负值赭色）；细点线为等值线并标注数值，深红粗线为 RV = 0 的盈亏边界；
-%   星号为基准参数；徽标为 RV > 0 的面积占比。函数名沿用旧版（三维曲面），以保持调用不变。
+%F12_SENSSURFACE Figure 5b: retained asset value over actual round-trip-efficiency multiplier × freight-rate multiplier (triangular-mesh diverging heatmap + contours + break-even boundary; E6).
+%   The efficiency multiplier is each plant–station pair's actual round-trip efficiency relative to baseline; discharge and charging each receive its square root (see applyVariant).
+%   Bilinearly interpolate the E6 grid (heatN × heatN) into 13 × 13 cells, split each diagonally into two triangles, and color by RV at each triangle's centroid
+%   (zero at the central color, dark teal for positive values, ochre for negative); fine dotted lines are labeled contours, and a thick dark-red line marks the RV = 0 break-even boundary;
+%   a star marks baseline parameters; a badge gives the area fraction with RV > 0. Retain the old function name (3D surface) to keep calls unchanged.
 if nargin < 4
     target = [];
 end
@@ -12,7 +12,7 @@ gT = e6.heat.transport(:)';
 RV = e6.heat.RV / 1e8;
 comp = false;
 if nargin >= 5 && ~isempty(acct) && isfield(acct, 'summary') && isfield(acct.summary, 'RV_all2030RailPolicy')
-    % 全面核算：基础核算的 RV 加上各分项；铁路边际成本一项与运价成正比，随运价倍数缩放，其余分项取基准值
+    % Comprehensive accounting: add components to baseline RV; the marginal railway-cost component scales with the freight-rate multiplier, while other components remain at baseline values
     It = acct.items;
     iRail = strcmp(It.category, '运输口径');
     dRail = sum(It.dRV(iRail)) / 1e8;

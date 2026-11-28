@@ -1,11 +1,11 @@
 function drawProvMap(ax, S, ext, names, cols, opts)
-%DRAWPROVMAP 省级分级设色底图（全国图 N01—N05）：按省名把颜色 cols（numel(names)×3，NaN 行为无数据）填入
-%   用户提供的标准底图，未列出或无数据的省份（如未评估的港澳台）用浅灰；绘制省界、国界与南海断续线。
-%   drawProvMap(ax, S, ext, names, cols, opts)，ext = [lon0, lon1, lat0, lat1]。opts（可选）：
-%     edge     省界线宽（缺省 0.45）；edgeColor（缺省白色）；noData（缺省 [0.92 0.92 0.92]）；
-%     labels   是否标注省名（缺省 false）；labelColor（缺省 S.ink）；fs（缺省 S.fs − 1.5）。
-%   多边形按面积从大到小绘制，省内“洞”（被其他省份包围的飞地）不单独填色，由飞地所属省份的多边形覆盖，
-%   因此不需要多边形布尔运算。纵横比与 drawChinaMap 相同（中纬度等距）。
+%DRAWPROVMAP Provincial choropleth basemap (national figures N01—N05): assign colors cols (numel(names)×3, NaN rows indicate no data) by province name to
+%   the user-supplied standard basemap; use light gray for unlisted provinces or missing data (e.g., unevaluated Hong Kong, Macao, Taiwan); draw provincial borders, national borders, and the South China Sea dashed line.
+%   drawProvMap(ax, S, ext, names, cols, opts), ext = [lon0, lon1, lat0, lat1]. opts (optional):
+%     edge     Provincial-border width (default 0.45); edgeColor (default white); noData (default [0.92 0.92 0.92]);
+%     labels   Whether to label province names (default false); labelColor (default S.ink); fs (default S.fs − 1.5).
+%   Draw polygons from largest to smallest area; do not separately fill provincial "holes" (enclaves surrounded by other provinces), which are covered by their owning provinces' polygons,
+%   avoiding polygon Boolean operations. Same aspect ratio as drawChinaMap (midlatitude equidistant).
 
 if nargin < 6
     opts = struct();
@@ -37,7 +37,7 @@ end
 for k = 1:numel(G.bndLines)
     s = G.bndLines{k};
     if G.bndIsNanhai(k)
-        plot(ax, s(:, 1), s(:, 2), '-', 'Color', [0.45, 0.45, 0.45], 'LineWidth', 0.8);   % 南海断续线
+        plot(ax, s(:, 1), s(:, 2), '-', 'Color', [0.45, 0.45, 0.45], 'LineWidth', 0.8);   % South China Sea dashed line
     else
         plot(ax, s(:, 1), s(:, 2), '-', 'Color', [0.62, 0.62, 0.62], 'LineWidth', 0.5);
     end
@@ -47,7 +47,7 @@ if getOpt(opts, 'labels', false)
     lc = getOpt(opts, 'labelColor', S.ink);
     for i = 1:nG
         L = G.provLabel(i, :);
-        skip = any(strcmp(G.provName{i}, {'香港特别行政区', '澳门特别行政区'}));   % 面积过小，不标注
+        skip = any(strcmp(G.provName{i}, {'香港特别行政区', '澳门特别行政区'}));   % Area too small to label
         if ~skip && L(1) > ext(1) && L(1) < ext(2) && L(2) > ext(3) && L(2) < ext(4)
             nm = regexprep(char(G.provName{i}), '(省|市|壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区)$', '');
             if isfield(S, 'lang') && strcmpi(S.lang, 'en')
@@ -66,7 +66,7 @@ set(ax, 'XTick', [], 'YTick', [], 'Box', 'on', 'XColor', [0.79, 0.79, 0.79], 'YC
 end
 
 function info = ringInfo(G)
-% 各环的 [省序号, 环序号]（只含外环），按面积从大到小排序；外环/洞的判断：首顶点落在同省更大环内即为洞
+% [Province index, ring index] for each ring (outer rings only), sorted by decreasing area; classify as a hole if its first vertex lies inside a larger ring of the same province.
 persistent cache
 if ~isempty(cache)
     info = cache;

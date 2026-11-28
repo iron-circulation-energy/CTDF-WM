@@ -242,7 +242,7 @@ end
 function T=plannedBudget(p)
 nC2=p.exp.cGridN;
 if isfield(p.exp,'cGridAbs') && ~isempty(p.exp.cGridAbs)
-    nC2=numel(unique(p.exp.cGridAbs))+3;   % 绝对网格并入 M_0、M_crit(ε)、M_crit 三个理论锚点（名义质量已在网格中）
+    nC2=numel(unique(p.exp.cGridAbs))+3;   % Add the three theoretical anchors M_0, M_crit(ε), M_crit to the absolute grid (nominal mass is already included).
 end
 ny=numel(p.weather.test); ns=numel(p.exp.seeds); na=numel(p.exp.elementSeeds);
 n3=numel(p.exp.e3MethodSeeds.M3); s3=numel(p.exp.e3MethodScenarios.M3);

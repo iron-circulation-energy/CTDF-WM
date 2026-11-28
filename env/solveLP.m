@@ -1,8 +1,8 @@
 function [x, fval, exitflag, info] = solveLP(prob, solverPref)
-%SOLVELP 线性规划求解封装：Gurobi（直接接口）、YALMIP（调用 Gurobi）或 linprog（dual-simplex）。
-%   prob 字段：f、Aineq、bineq、Aeq、beq、lb、ub（列向量，ub 可含 Inf）。
-%   solverPref：'auto'（有 Gurobi 用 Gurobi，否则 linprog）、'gurobi'、'yalmip'、'linprog'。
-%   exitflag = 1 表示求得最优解；info 字段：solver、time、status、mipGap（LP 为 0）。
+%SOLVELP Linear-program solver wrapper: Gurobi (direct interface), YALMIP (calling Gurobi), or linprog (dual-simplex).
+%   prob fields: f, Aineq, bineq, Aeq, beq, lb, ub (column vectors; ub may contain Inf).
+%   solverPref: 'auto' (Gurobi if available, otherwise linprog), 'gurobi', 'yalmip', 'linprog'.
+%   exitflag = 1 indicates an optimal solution; info fields: solver, time, status, mipGap (0 for LPs).
 
 if nargin < 2 || isempty(solverPref)
     solverPref = 'auto';
@@ -70,7 +70,7 @@ switch solver
             exitflag = -1;
         end
     otherwise
-        error('solveLP:solver', '未知求解器 %s。', solverPref);
+        error('solveLP:solver', 'Unknown solver %s.', solverPref);
 end
 info.time = toc(tic0);
 end

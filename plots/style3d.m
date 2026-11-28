@@ -1,5 +1,5 @@
 function style3d(ax, S)
-%STYLE3D 三维坐标轴样式：透明背景、浅灰网格与轴线、灰色刻度文字、深色轴标签。
+%STYLE3D 3D axis styling: transparent background, light-gray grid/axis lines, gray tick labels, and dark axis labels.
 
 set(ax, 'Box', 'off', 'Color', 'none', 'XGrid', 'on', 'YGrid', 'on', 'ZGrid', 'on', 'GridColor', S.grid, ...
     'GridAlpha', 1, 'XColor', S.axis, 'YColor', S.axis, 'ZColor', S.axis, 'FontName', S.font, ...

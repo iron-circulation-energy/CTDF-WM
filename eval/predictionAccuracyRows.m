@@ -31,7 +31,7 @@ for q=1:nS
     cet(q)=max(abs(sum(mat,1)-gt.c0(q)));
     ce(q)=cet(q)/gt.c0(q);
     nf(q)=mean(min(mat,[],1)<-1e-9*gt.c0(q));
-    % 断供风险误差：模型与真值样本中“任一电厂铁裕度为负”的概率之差（风险感知决策直接使用该量）
+    % Supply interruption risk error: difference between model and ground-truth probabilities that any plant has negative iron margin (used directly by risk-aware decisions)
     try
         mF=computeMargins(X,ctx,ctx.margin); tF=computeMargins(Y,ctx,ctx.margin);
         pm(q)=mean(min(mF,[],1)<0); pt(q)=mean(min(tF,[],1)<0); re(q)=abs(pm(q)-pt(q));

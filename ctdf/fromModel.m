@@ -1,5 +1,5 @@
 function S = fromModel(X, c, norm)
-%FROMMODEL 模型坐标 → 原始状态（toModel 的逆变换）。
+%FROMMODEL Model coordinates → raw state (inverse of toModel).
 
 n = norm.n;
 c = reshape(c, 1, []);

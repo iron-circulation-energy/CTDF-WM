@@ -1,12 +1,12 @@
 function figs = showFigures(what, stamp)
-%SHOWFIGURES 打开已保存的结果图（.fig）并保持显示，图窗按标签页停靠在同一窗口中。
-%   showFigures()            正文图（results/paper/<时间戳>/figures）；尚无正文图时打开各实验目录的图
-%   showFigures('all')       全部实验目录（E1—E7、common）、正文图与全国评估图
-%   showFigures('E2')        某一实验目录（E1—E7、common）
-%   showFigures('national')  全国评估图（N01—N09）
-%   showFigures(folder)      任意文件夹（递归查找 .fig）
-%   stamp 缺省取 main_progress_paper.mat 中最近一次运行的时间戳。
-%   关闭全部：close all。
+%SHOWFIGURES Open saved result figures (.fig) and keep them visible, docked as tabs in one window.
+%   showFigures()            Main-text figures (results/paper/<timestamp>/figures); if none exist, open figures from experiment directories.
+%   showFigures('all')       All experiment directories (E1—E7, common), main-text figures, and national-assessment figures
+%   showFigures('E2')        A specific experiment directory (E1—E7, common)
+%   showFigures('national')  National-assessment figures (N01—N09)
+%   showFigures(folder)      Any folder (recursively search for .fig)
+%   stamp defaults to the latest run timestamp in main_progress_paper.mat.
+%   Close all: close all.
 setupPaths();
 if nargin < 1 || isempty(what)
     what = 'paper';
@@ -52,7 +52,7 @@ for k = 1:numel(dirs)
 end
 files = unique(files, 'stable');
 if isempty(files)
-    fprintf('未找到 .fig 文件：%s\n', strjoin(dirs, '；'));
+    fprintf('No .fig files found: %s\n', strjoin(dirs, '；'));
     figs = gobjects(0);
     return;
 end
@@ -63,14 +63,14 @@ for k = 1:numel(files)
     try
         figs(k) = openfig(files{k}, 'new', 'visible');
         [~, nm] = fileparts(files{k});
-        set(figs(k), 'Name', nm, 'NumberTitle', 'off', 'WindowStyle', 'docked');   % .fig 保存的窗口样式会覆盖默认值
+        set(figs(k), 'Name', nm, 'NumberTitle', 'off', 'WindowStyle', 'docked');   % Window styles saved in .fig override defaults.
     catch err
-        warning('showFigures:open', '%s 无法打开：%s', files{k}, err.message);
+        warning('showFigures:open', 'Could not open %s: %s', files{k}, err.message);
     end
 end
 set(groot, 'DefaultFigureWindowStyle', old);
 drawnow;
-fprintf('已打开 %d 张图（停靠在同一窗口的标签页中；关闭全部用 close all）。\n', nnz(isgraphics(figs)));
+fprintf('Opened %d figures (docked as tabs in one window; use close all to close them).\n', nnz(isgraphics(figs)));
 end
 
 function d = expDirs(root, stamp)

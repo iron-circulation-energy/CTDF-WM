@@ -1,32 +1,32 @@
 function out = main(opts)
-%MAIN 一键运行全部流程：数据下载、数据导入、单元测试、模型训练、本文方法、对比方法、全国评估与论文图表。
+%MAIN Run the full workflow with one command: data download/import, unit tests, model training, proposed method, comparators, national assessment, and paper figures/tables.
 %
-%   main                                  运行论文算例全部阶段；中断后再次运行即从未完成处继续
-%   main(struct('case', 'smoke'))         合成小算例，快速检查环境与全部流程
-%   main(struct('stages', {{'download', 'import'}}))   只运行列出的阶段
-%   main(struct('restart', true))         放弃已有进度，开始新的运行（已下载数据与已训练模型仍复用）
+%   main                                  Run every stage of the paper case; rerun after interruption to resume unfinished work.
+%   main(struct('case', 'smoke'))         Small synthetic case for a quick environment and full-workflow check
+%   main(struct('stages', {{'download', 'import'}}))   Run only the listed stages.
+%   main(struct('restart', true))         Discard existing progress and start a new run (reuse downloaded data and trained models).
 %
-%   阶段（括号内为依赖）：
-%     download     ERA5 逐时数据下载：浩吉通道站点与全国代表点，可续传
-%     import       数据导入：风光容量因子与负荷指数、偏差校正、日尺度 CSV、气象过程拟合与来源记录；
-%                  全国评估输入表（download）
-%     tests        单元测试
-%     train        数据集、参照后继分布、CTDF-WM 与对比模型、单要素对照模型、λ 与随机 MPC 调参（import、tests）
-%     proposed     本文方法：临界循环质量与事件风险、E2 循环质量扫描、E1 改造与退役、E6 敏感性、气象与示意图（train）
-%     comparison   对比方法：E3 常规与极端工况、E4 长时域预测、E5 各要素贡献、E7 规模扩展、守恒与模型性质检查（train）
-%     national     全国 31 个省级行政区评估与全国图（import）
-%     figures      导出补充表，绘制正文多面板图 2—6，并按编号汇总补充图到 results/paper/<时间戳>/（proposed、comparison）
+%   Stages (dependencies in parentheses):
+%     download     Download hourly ERA5 data: Haoji corridor sites and national representative points, resumable.
+%     import       Import data: wind/solar capacity factors and load indices, bias correction, daily CSV, weather-process fitting, source records;
+%                  national-assessment input tables (download)
+%     tests        Unit tests
+%     train        Dataset, reference successor distribution, CTDF-WM, comparators, single-component ablations, λ and stochastic MPC tuning (import, tests)
+%     proposed     Proposed method: critical circulating mass and event risk, E2 circulating-mass scan, E1 retrofit versus retirement, E6 sensitivity, weather and schematic figures (train)
+%     comparison   Comparators: E3 normal/extreme conditions, E4 long-horizon prediction, E5 component contributions, E7 scaling, conservation and model-property checks (train)
+%     national     Assessment of 31 provincial-level administrative regions and national figures (import)
+%     figures      Export supplementary tables, draw main-text multipanel Figs. 2—6, and collect numbered supplementary figures in results/paper/<timestamp>/ (proposed, comparison).
 %
-%   opts 字段：case（'paper' 缺省 | 'smoke'）、stages（阶段子集）、restart（缺省 false）、
-%              verbose（训练输出，缺省 true）、cache（'use' 缺省 | 'refresh' | 'off'，见 runExperiments）、
-%              redoExp（需重算的实验块，如 {'E2','E3','E5'}；旧结果备份为 results_prev.mat，逐回合缓存保留）。
+%   opts fields: case ('paper' default | 'smoke'), stages (subset of stages), restart (default false),
+%              verbose (training output, default true), cache ('use' default | 'refresh' | 'off', see runExperiments),
+%              redoExp (experiment blocks to recompute, e.g., {'E2','E3','E5'}; back up old results as results_prev.mat, retaining per-episode caches).
 %
-%   断点续跑：每个阶段完成后立即写入 results/main_progress_<算例>.mat。某一阶段出错时，已完成的阶段保留，
-%   不依赖该阶段的阶段继续运行；问题排除（如网络恢复）后再次运行 main 即从未完成处继续。阶段内部同样可续：
-%   下载按站点年缓存，数据采集按分块、参照分布按状态、训练按检查点、评估按回合保存，中断后不必从头计算。
-%   参数改变时自动开始新的运行，已下载数据与指纹相同的模型直接复用。
+%   Resuming: write results/main_progress_<case>.mat immediately after each completed stage. If a stage fails, retain completed stages,
+%   and continue stages that do not depend on it; after resolving the issue (e.g., restored network), rerun main to resume unfinished work. Stages are also internally resumable:
+%   cache downloads by site/year, data collection by chunk, reference distributions by state, training by checkpoint, and evaluation by episode, avoiding a restart from scratch after interruption.
+%   Parameter changes automatically start a new run; reuse downloaded data and models with matching fingerprints directly.
 %
-%   输出 out：progress（进度记录）、summary（各阶段状态表）、paperDir（论文图表目录）。
+%   Output out: progress (progress record), summary (stage status table), paperDir (paper figure/table directory).
 
 if nargin < 1
     opts = struct();
@@ -44,7 +44,7 @@ switch caseName
         n = [];
         order = {'tests', 'train', 'proposed', 'comparison', 'figures'};
     otherwise
-        error('main:case', '未知算例 %s，可选 paper 或 smoke。', caseName);
+        error('main:case', 'Unknown case %s; choose paper or smoke.', caseName);
 end
 deps = struct('download', {{}}, 'import', {{'download'}}, 'tests', {{}}, 'train', {{'import', 'tests'}}, ...
     'proposed', {{'train'}}, 'comparison', {{'train'}}, 'national', {{'import'}}, ...
@@ -55,7 +55,7 @@ if ischar(stages) || isstring(stages)
 end
 bad = setdiff(stages, order);
 if ~isempty(bad)
-    error('main:stages', '未知或不适用于该算例的阶段：%s。可选：%s。', strjoin(bad, ', '), strjoin(order, ', '));
+    error('main:stages', 'Unknown or inapplicable stages for this case: %s. Available stages: %s.', strjoin(bad, ', '), strjoin(order, ', '));
 end
 stages = order(ismember(order, stages));
 
@@ -67,11 +67,11 @@ progFile = fullfile(resRoot, sprintf('main_progress_%s.mat', caseName));
 pr = loadProgress(progFile);
 if ~isempty(pr) && ~getf(opts, 'restart', false) && ~isequaln(pr.pBase, pBase) && ...
         isequaln(mainModelKey(pr.pBase), mainModelKey(pBase))
-    % 只有评估、核算或作图参数改变（如退役对照方案、作图设置），模型相关参数未变：沿用进度、缓存模型与已完成的调参
-    fprintf('只有评估、核算或作图参数改变，沿用上次运行的进度、模型与调参结果。\n');
+    % Only evaluation, accounting, or plotting parameters changed (e.g., retirement comparator or plotting settings), with model-related parameters unchanged: retain progress, cached models, and completed tuning.
+    fprintf('Only evaluation, accounting or plotting parameters changed; reusing the previous progress, models and tuning results.\n');
     pr.pBase = pBase;
     if isfield(pr, 'p') && isstruct(pr.p) && ~isempty(pr.p)
-        for f = {'retire', 'plot', 'mpc', 'exp'}               % prepareRealData 不改动这些字段
+        for f = {'retire', 'plot', 'mpc', 'exp'}               % prepareRealData does not modify these fields.
             if isfield(pBase, f{1})
                 pr.p.(f{1}) = pBase.(f{1});
             end
@@ -81,7 +81,7 @@ if ~isempty(pr) && ~getf(opts, 'restart', false) && ~isequaln(pr.pBase, pBase) &
 end
 if getf(opts, 'restart', false) || isempty(pr) || ~isequaln(pr.pBase, pBase)
     if ~isempty(pr) && ~getf(opts, 'restart', false)
-        fprintf('参数与上次运行不同，开始新的运行；已下载数据与指纹相同的模型将直接复用。\n');
+        fprintf('Parameters differ from the previous run; starting a new run and reusing downloaded data and models with matching fingerprints.\n');
     end
     pr = newProgress(pBase, order);
     if strcmp(caseName, 'smoke')
@@ -92,8 +92,8 @@ if getf(opts, 'restart', false) || isempty(pr) || ~isequaln(pr.pBase, pBase)
     saveProgress(progFile, pr);
 end
 
-% 指定实验块重算（opts.redoExp，如 {'E2','E3','E5'}）：把这些块已有的 results.mat 改名为 results_prev.mat 备份，
-% 并把所属阶段标记为未完成；逐回合缓存保留，未受影响的方法（如 M0、M2）直接读取
+% Recompute specified experiment blocks (opts.redoExp, e.g., {'E2','E3','E5'}): rename their existing results.mat to results_prev.mat as a backup,
+% and mark their stages incomplete; retain per-episode caches and directly read unaffected methods (e.g., M0, M2).
 redoExp = cellstr(getf(opts, 'redoExp', {}));
 if ~isempty(redoExp) && ~isempty(pr) && ~isempty(pr.stamp)
     stageOf = struct('capacity', 'proposed', 'E1', 'proposed', 'E2', 'proposed', 'E6', 'proposed', ...
@@ -103,7 +103,7 @@ if ~isempty(redoExp) && ~isempty(pr) && ~isempty(pr.stamp)
         fr = fullfile(pr.p.exp.resultsRoot, ex, pr.stamp, 'results.mat');
         if isfile(fr)
             movefile(fr, fullfile(pr.p.exp.resultsRoot, ex, pr.stamp, 'results_prev.mat'), 'f');
-            fprintf('重算 %s：已有结果改名为 results_prev.mat。\n', ex);
+            fprintf('Recomputing %s: existing results renamed to results_prev.mat.\n', ex);
         end
         if isfield(stageOf, ex)
             pr.done.(stageOf.(ex)) = false;
@@ -116,18 +116,18 @@ logFile = fullfile(resRoot, sprintf('main_%s.log', caseName));
 diary(logFile);
 diaryGuard = onCleanup(@() diary('off'));
 fprintf('\n==== main（%s）%s ====\n', caseName, char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
-fprintf('进度文件：%s\n', progFile);
+fprintf('Progress file: %s\n', progFile);
 if exist('gurobi', 'file') >= 2
-    fprintf('线性规划求解器：Gurobi（%s）\n', which('gurobi'));
+    fprintf('LP solver: Gurobi (%s)\n', which('gurobi'));
 else
-    fprintf(['线性规划求解器：MATLAB linprog。未在路径中找到 Gurobi，若已安装，请先运行 ', ...
-        'Gurobi 安装目录下 matlab\\gurobi_setup.m 并 savepath，再重新运行 main。\n']);
+    fprintf(['LP solver: MATLAB linprog. Gurobi was not found on the path. If installed, run ', ...
+        'matlab\\gurobi_setup.m in the Gurobi installation directory and savepath, then rerun main.\n']);
 end
 try
     g = gpuDevice;
-    fprintf('GPU：%s（训练自动使用）\n', g.Name);
+    fprintf('GPU: %s (used automatically for training)\n', g.Name);
 catch
-    fprintf('GPU：未检测到可用 GPU，训练使用 CPU。\n');
+    fprintf('GPU: no available GPU detected; training uses the CPU.\n');
 end
 
 ro = struct('skipTests', true, 'verbose', getf(opts, 'verbose', true), 'cache', getf(opts, 'cache', 'use'));
@@ -146,10 +146,10 @@ for s = 1:numel(stages)
     if ~isempty(waiting)
         status{s} = '等待';
         message{s} = ['需先完成 ', strjoin(waiting, '、')];
-        fprintf('\n---- %s：等待 %s ----\n', st, strjoin(waiting, '、'));
+        fprintf('\n---- %s: waiting for %s ----\n', st, strjoin(waiting, '、'));
         continue;
     end
-    fprintf('\n---- 阶段 %s ----\n', st);
+    fprintf('\n---- Stage %s ----\n', st);
     t0 = tic;
     try
         switch st
@@ -166,14 +166,14 @@ for s = 1:numel(stages)
                 present = dir(fullfile(tdir, 'Test*.m'));
                 stray = setdiff(erase({present.name}, '.m'), listed);
                 if ~isempty(stray)
-                    warning('main:strayTests', ['tests 文件夹中有不属于当前版本的旧测试，已跳过：%s。' ...
-                        '建议删除这些文件，或将新版代码解压到空文件夹。'], strjoin(stray, ', '));
+                    warning('main:strayTests', ['Skipped legacy tests in the tests folder that do not belong to this version: %s. ' ...
+                        'Remove these files or extract the current source into an empty folder.'], strjoin(stray, ', '));
                 end
                 tr = runtests(fullfile(tdir, strcat(listed, '.m')));
                 disp(table(tr));
                 failed = {tr([tr.Failed] | [tr.Incomplete]).Name};
                 if ~isempty(failed)
-                    error('main:tests', '单元测试未通过：%s', strjoin(failed, '; '));
+                    error('main:tests', 'Unit tests failed: %s', strjoin(failed, '; '));
                 end
             case 'train'
                 pr = runBlocks(pr, {'train'}, ro, progFile);
@@ -190,8 +190,8 @@ for s = 1:numel(stages)
                 save(fullfile(n.outDir, 'national_results.mat'), 'R');
                 natFigures(R, N, n);
                 if ~Cl.complete
-                    error('main:nationalPartial', ['全国 ERA5 尚未下载齐全，已用 %d 个年份给出阶段结果；', ...
-                        '再次运行 main 将继续下载并更新全国评估。'], numel(Cl.years));
+                    error('main:nationalPartial', ['National ERA5 downloads are incomplete; interim results use %d years. ', ...
+                        'Rerun main to resume downloads and update the national assessment.'], numel(Cl.years));
                 end
             case 'figures'
                 [pr, paperDir] = collectOutputs(pr, n, ro, progFile, order);
@@ -201,7 +201,7 @@ for s = 1:numel(stages)
     catch err
         status{s} = '未完成';
         message{s} = err.message;
-        fprintf(2, '阶段 %s 未完成：%s\n', st, err.message);
+        fprintf(2, 'Stage %s incomplete: %s\n', st, err.message);
         if getf(opts, 'debug', false)
             rethrow(err);
         end
@@ -213,22 +213,22 @@ end
 
 summary = table(stages(:), status, round(elapsed / 60, 2), message, ...
     'VariableNames', {'阶段', '状态', '用时_min', '说明'});
-fprintf('\n==== 运行汇总 ====\n');
+fprintf('\n==== Run summary ====\n');
 disp(summary);
 if all(ismember(status, {'已完成', '本次完成'}))
-    fprintf('全部阶段已完成。论文图表：%s\n', paperDir);
+    fprintf('All stages completed. Paper figures and tables: %s\n', paperDir);
     if getf(opts, 'showFigures', true) && usejava('desktop') && ~isempty(paperDir) && isfolder(fullfile(paperDir, 'figures'))
-        showFigures(fullfile(paperDir, 'figures'));   % 结果图保持显示（opts.showFigures = false 时不打开）
+        showFigures(fullfile(paperDir, 'figures'));   % Keep result figures visible (do not open when opts.showFigures = false).
     end
 else
-    fprintf('仍有阶段未完成；排除上述问题后再次运行 main 即从断点继续。\n');
+    fprintf('Some stages remain incomplete; resolve the issues above and rerun main to resume.\n');
 end
 out = struct('progress', pr, 'summary', summary, 'paperDir', paperDir);
 end
 
 % ======================================================================
 function [pr, res] = runBlocks(pr, keys, ro, progFile)
-% 以同一时间戳调用 runExperiments；首次调用新建运行，之后按时间戳续跑
+% Call runExperiments with the same timestamp; create a run on the first call and resume by timestamp thereafter.
 root = pr.p.exp.resultsRoot;
 if isempty(pr.stamp)
     pr.stamp = char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'));
@@ -253,8 +253,8 @@ catch err
     if ~any(strcmp(err.identifier, {'runExperiments:sourceChanged', 'runExperiments:resume'}))
         rethrow(err);
     end
-    % 计算代码或参数已改变：在新的时间戳下重新运行评估，模型缓存按指纹复用
-    fprintf('代码或参数已改变，在新的运行目录中继续（模型缓存按指纹复用）。\n');
+    % Computation code or parameters changed: rerun evaluation under a new timestamp, reusing model caches by fingerprint.
+    fprintf('Code or parameters changed; continuing in a new run directory (model caches are reused by fingerprint).\n');
     pr.stamp = char(datetime('now', 'Format', 'yyyyMMdd_HHmmss'));
     for f = {'train', 'proposed', 'comparison', 'figures'}
         pr.done.(f{1}) = false;
@@ -267,7 +267,7 @@ end
 end
 
 function [pr, paperDir] = collectOutputs(pr, n, ro, progFile, order)
-% 导出全部补充表，绘制正文多面板图 2—6，并把补充图按编号复制到 results/paper/<时间戳>/
+% Export all supplementary tables, draw main-text multipanel Figs. 2—6, and copy numbered supplementary figures to results/paper/<timestamp>/.
 keys = {'capacity', 'E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'checks', 'figW', 'fig02', 'fig03'};
 [pr, res] = runBlocks(pr, keys, ro, progFile);
 root = pr.p.exp.resultsRoot;
@@ -287,7 +287,7 @@ if ~isempty(n)
             L = load(fr, 'R');
             nat = struct('R', L.R, 'N', natLoadInputs(n));
         catch err
-            warning('main:national', '全国评估结果无法读取：%s', err.message);
+            warning('main:national', 'Could not read national assessment results: %s', err.message);
         end
     end
 end
@@ -316,15 +316,15 @@ map = {
     'SFig16', nf('N07_sustainability')
     'SFig17', nf('N08_mc_robustness')
     };
-% 补充图 15 为 CTDF-WM 训练与每日协调示意图（单独绘制）；原补充图 6、9、20—22 已并入正文图 3d、4c、2a、5c、6d
+% Supplementary Fig. 15 is the CTDF-WM training and daily coordination schematic (drawn separately); former Supplementary Figs. 6, 9, 20—22 are incorporated into main-text Figs. 3d, 4c, 2a, 5c, 6d.
 ext = {'.pdf', '.png', '.fig'};
 rows = cell(size(map, 1), 3);
 for k = 1:size(map, 1)
     [~, base] = fileparts(map{k, 2});
     try
-        refreshFigure(map{k, 2}, 9);               % 统一为 Times New Roman 加粗 18 磅、全英文
+        refreshFigure(map{k, 2}, 9);               % Standardize to bold 18-point Times New Roman, all English.
     catch err
-        warning('main:refresh', '%s 重新导出失败：%s', base, err.message);
+        warning('main:refresh', 'Could not re-export %s: %s', base, err.message);
     end
     got = false;
     for e = 1:numel(ext)
@@ -355,9 +355,9 @@ if ~isempty(n)
     end
 end
 nMiss = nnz(strcmp(T.('状态'), '待生成'));
-fprintf('论文图表已汇总到 %s（图 %d 幅，待生成 %d 幅）。\n', paperDir, height(T) - nMiss, nMiss);
+fprintf('Paper outputs collected in %s (%d figures, %d pending).\n', paperDir, height(T) - nMiss, nMiss);
 if any(strcmp(order, 'national')) && ~pr.done.national
-    fprintf('全国评估完成后再次运行 main，图 6 与补充图 12—14 将自动更新。\n');
+    fprintf('Rerun main after the national assessment finishes to update Fig. 6 and Supplementary Figs. 12–14 automatically.\n');
 end
 end
 
@@ -378,13 +378,13 @@ if isfile(f)
         L = load(f, 'pr');
         pr = L.pr;
     catch
-        warning('main:progress', '进度文件无法读取，开始新的运行：%s', f);
+        warning('main:progress', 'Could not read the progress file; starting a new run: %s', f);
     end
 end
 end
 
 function saveProgress(f, pr)
-% 原子保存：先写临时文件再改名，断电或中断时不会留下损坏的进度文件
+% Atomic save: write a temporary file, then rename, so power loss or interruption cannot leave a corrupt progress file.
 tmp = [f, '.tmp.mat'];
 save(tmp, 'pr');
 movefile(tmp, f, 'f');
@@ -407,7 +407,7 @@ end
 end
 
 function k = mainModelKey(p)
-% 与 runExperiments 的 modelParamKey 相同的参数部分：去掉评估、作图、MPC、退役对照与核算字段
+% Same parameter subset as runExperiments' modelParamKey: remove evaluation, plotting, MPC, retirement-comparator, and accounting fields.
 k = rmfield(p, intersect(fieldnames(p), {'exp', 'plot', 'mpc', 'retire', 'caseName'}));
 if isfield(k, 'ctdf')
     k.ctdf = rmfield(k.ctdf, intersect(fieldnames(k.ctdf), {'lambda', 'lambdaGrid', 'K', 'gpiMode', 'varthetaDays', ...

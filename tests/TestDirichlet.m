@@ -1,6 +1,6 @@
 classdef TestDirichlet < matlab.unittest.TestCase
-    %TESTDIRICHLET Dirichlet(α·1) 抽样（；Marsaglia–Tsang，不依赖统计工具箱）：非负、列和为 1、
-    %   均值 1/n、方差 (n − 1)/(n²(nα + 1))，同一种子可复现；源分布物料分量和为 n（缩放单纯形）。
+    %TESTDIRICHLET Dirichlet(α·1) sampling (Marsaglia–Tsang, no Statistics Toolbox dependency): nonnegative, column sums 1,
+    %   mean 1/n, variance (n − 1)/(n²(nα + 1)), reproducible with the same seed; source-distribution material components sum to n (scaled simplex).
 
     methods (Test)
         function testMoments(tc)

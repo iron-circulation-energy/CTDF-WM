@@ -1,6 +1,6 @@
 classdef TestPipelineShift < matlab.unittest.TestCase
-    %TESTPIPELINESHIFT 在途管道移位检验：第 1 天在线路 e 上发运 f，则第 k 天末该批物料位于
-    %   q_{e,τ_e−k+1}（k = 1..τ_e），第 τ_e + 1 天日初到达目标节点库存；其余管道格与库存不受影响。
+    %TESTPIPELINESHIFT In-transit pipeline-shift test: material dispatched as f on route e on day 1 is located at
+    %   q_{e,τ_e−k+1} at the end of day k (k = 1..τ_e), arriving in destination inventory at the start of day τ_e + 1; other pipeline cells and inventories are unaffected.
 
     properties
         C

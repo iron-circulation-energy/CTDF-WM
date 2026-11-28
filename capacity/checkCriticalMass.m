@@ -1,7 +1,7 @@
 function out = checkCriticalMass(ctx, stats, cm)
-%CHECKCRITICALMASS 固定工序预留下事件缓冲构造的有限检查。
-%   低风光事件 D 与富余事件 U 分别从同一自由铁、自由锈配置出发。c = M_crit 时二者恰好用尽各自缓冲，
-%   c < M_crit 时至少一个孤立事件在该配置下失效。重复事件单独报告，事件间不计恢复能力。
+%CHECKCRITICALMASS Finite checks of the event-buffer construction with fixed process reserves.
+%   Low-wind/solar event D and surplus event U each start from the same free-iron/free-rust allocation. At c = M_crit, each exactly exhausts its respective buffer;
+%   at c < M_crit, at least one isolated event fails under that allocation. Repeated events are reported separately, with no recovery credited between events.
 
 if nargin < 3 || isempty(cm), cm = criticalMass(stats,ctx.Tl,ctx.p); end
 spec = checkedBufferSpec(ctx,stats,cm);

@@ -1,10 +1,10 @@
 function al = drawLegendBox(fig, pos, items, S, ncol, fs)
-%DRAWLEGENDBOX 手绘图例（模板样式，无边框）：在 pos（图窗归一化）内按 ncol 列排列图例项。
-%   items 为结构体数组，字段：
-%     kind   'line'、'dash'、'dot'（圆点）、'tri'（下三角）、'diamond'（空心菱形）、'patch'（色块）、'band'（色带 + 中线）、
-%            'ring'（空心圆）、'box'（红框）
-%     color  RGB；label 文字；可选 lw（线宽）、ms（点大小）、alpha（色块透明度）。
-%   与 MATLAB legend 不同，位置与间距完全确定，跨版本一致。
+%DRAWLEGENDBOX Manually drawn legend (template style, borderless): arrange items in ncol columns within pos (normalized figure coordinates).
+%   items is a struct array with fields:
+%     kind   'line', 'dash', 'dot' (circle), 'tri' (down triangle), 'diamond' (hollow diamond), 'patch' (color block), 'band' (color band + centerline),
+%            'ring' (hollow circle), 'box' (red outline)
+%     color  RGB; label text; optional lw (linewidth), ms (marker size), alpha (patch opacity).
+%   Unlike MATLAB legend, positions and spacing are fully determined and consistent across versions.
 
 if nargin < 5 || isempty(ncol)
     ncol = 1;
@@ -19,7 +19,7 @@ hold(al, 'on');
 xlim(al, [0, ncol]);
 ylim(al, [0, nrow]);
 set(al, 'YDir', 'reverse');
-sw = 0.16;                                       % 符号宽度（列宽的比例）
+sw = 0.16;                                       % Symbol width (fraction of column width)
 for k = 1:n
     it = items(k);
     c = floor((k - 1) / nrow);

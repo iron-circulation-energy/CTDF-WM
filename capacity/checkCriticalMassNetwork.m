@@ -1,12 +1,12 @@
 function out = checkCriticalMassNetwork(ctx, W, years, cm, lib, opts)
-%CHECKCRITICALMASSNETWORK 临界循环质量在完整网络环境中的检查。
-%   流体、有界扰动、无容量约束与事件间可恢复条件下的检查见 checkCriticalMass。
-%   本函数在完整环境（整数日、内层线性规划、机组组合、料仓与运力约束、载体老化）中运行 policyBaseStock，
-%   在气象片段中注入对抗事件族（DU：D_max 天低风光 → 间隔 → U_max 天富余；UD：顺序相反），
-%   比较 c = M_crit 与 c = (1 − η)·M_crit 时的裕度违约天数、失负荷与锈阻塞弃电，
-%   反映整数日、容量约束与时滞对缓冲设计的影响。
-%   opts 字段：eta（默认 p.exp.bufferEta(end)）、gap（默认 p.exp.networkEventGap）、warm（默认 p.exp.warmup）、seed。
-%   输出 out.table：工况、事件族、铁裕度为负天数、锈裕度为负天数、失负荷（MWh）、锈阻塞弃电（MWh）、首次铁裕度违约日。
+%CHECKCRITICALMASSNETWORK Check critical circulating mass in the full network environment.
+%   For checks under fluid, bounded-disturbance, unconstrained-capacity, and inter-event recovery assumptions, see checkCriticalMass.
+%   This function runs policyBaseStock in the full environment (integer days, inner linear program, unit commitment, storage and transport constraints, and carrier aging),
+%   injects adversarial event families into weather segments (DU: D_max low-wind/solar days → gap → U_max surplus days; UD: reversed order),
+%   and compares days with margin violations, unserved load, and oxide-blocking curtailment at c = M_crit and c = (1 − η)·M_crit,
+%   to assess how integer days, capacity constraints, and delays affect buffer design.
+%   opts fields: eta (default p.exp.bufferEta(end)), gap (default p.exp.networkEventGap), warm (default p.exp.warmup), seed.
+%   Output out.table: scenario, event family, days with negative iron margin, days with negative oxide margin, unserved load (MWh), oxide-blocking curtailment (MWh), first iron-margin violation day.
 
 p = ctx.p;
 if nargin < 6

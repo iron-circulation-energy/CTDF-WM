@@ -1,23 +1,23 @@
 function Z = natSustain(R, n)
-%NATSUSTAIN 各燃料路线每 MWh 放电量的可持续性指标（全国评估基准参数），写入 n.outDir/national_sustainability.csv。
+%NATSUSTAIN Sustainability indicators per MWh discharged for each fuel route (national-assessment baseline parameters); write n.outDir/national_sustainability.csv.
 %   Z = natSustain(R, n)；R = natAssess(...)，n = params_national()。
-%   路线  Fe（铁粉—铁锈，绿氢还原 + 改造煤电燃烧）、NH3（绿氨 + 改造煤电纯氨燃烧）、H2（绿氢 + 氢燃机）。
-%   指标（每 MWh 放电量）
-%     rte          往返效率（放电量/充电电量）
-%     reInput      所需风光电量 MWh = 1/rte
-%     h2kg         消耗氢气 kg（氢低位热值 33.33 kWh/kg）
-%     waterGross   电解耗水 m^3（n.water.perKgH2）
-%     waterRecov   可冷凝回收的水 m^3：铁路线还原反应 Fe2O3 + 3H2 → 2Fe + 3H2O 生成的水在还原厂内冷凝回用
-%                  （按化学计量耗氢 3·2.016/(2·55.85) t H2/t Fe 与 n.water.stoich L/kg H2；超过化学计量的供热用氢燃烧生成的水
-%                  与氨、氢路线的燃烧产物水随烟气排出，不计回收）
-%     waterNet     净耗水 m^3
-%     massT        需要转运的燃料质量 t（铁路线为铁粉去程与氧化铁回程合计 (1 + m_Ox)/e_out；氨为液氨质量；氢为氢气质量）
-%     ironOutT     铁路线去程铁粉质量 t = 1/e_out（与燃煤 5000 kcal/kg 动力煤每 MWh 约 0.43 t 对比）
-%     makeupT      每 MWh 的补铁量 t（每循环损耗 n.fe.loss）
-%     makeupCO2Lo/Hi  补铁的隐含排放 t CO2（n.makeupCO2 区间：绿氢直接还原铁到高炉—转炉）
-%     directCO2    燃烧直接排放 t CO2（三条路线均为 0）
-%   NOx 与颗粒物定性说明见正文与补充材料：铁粉火焰温度高，NOx 由分级燃烧与既有脱硝系统控制，生成的氧化铁颗粒以布袋/电除尘回收；
-%   纯氨燃烧需分级燃烧与选择性催化还原控制 NOx 与 N2O；氢燃机需低 NOx 燃烧器。
+%   Routes: Fe (iron powder–oxide, green-hydrogen reduction + combustion in retrofitted coal plants), NH3 (green ammonia + pure-ammonia combustion in retrofitted coal plants), H2 (green hydrogen + hydrogen turbine).
+%   Indicators (per MWh discharged)
+%     rte          Round-trip efficiency (discharge energy/charging electricity)
+%     reInput      Required wind/solar energy MWh = 1/rte
+%     h2kg         Hydrogen consumed, kg (hydrogen LHV 33.33 kWh/kg)
+%     waterGross   Electrolysis water demand, m^3 (n.water.perKgH2)
+%     waterRecov   Water recoverable by condensation, m^3: water from iron-route reduction Fe2O3 + 3H2 → 2Fe + 3H2O is condensed and reused in the reduction plant
+%                  (using stoichiometric hydrogen demand 3·2.016/(2·55.85) t H2/t Fe and n.water.stoich L/kg H2; water from combustion of hydrogen used for heat beyond stoichiometric demand
+%                  and from ammonia/hydrogen-route combustion exits with flue gas and is excluded from recovery)
+%     waterNet     Net water demand, m^3
+%     massT        Fuel mass transported, t (iron: outbound powder + returning oxide, (1 + m_Ox)/e_out; ammonia: liquid-ammonia mass; hydrogen: hydrogen mass)
+%     ironOutT     Outbound iron powder, t = 1/e_out (compared with about 0.43 t/MWh of 5000 kcal/kg thermal coal)
+%     makeupT      Makeup iron per MWh, t (per-cycle loss n.fe.loss)
+%     makeupCO2Lo/Hi  Embodied makeup-iron emissions, t CO2 (n.makeupCO2 range: green-hydrogen direct reduction to blast furnace–basic oxygen furnace)
+%     directCO2    Direct combustion emissions, t CO2 (0 for all three routes)
+%   Qualitative NOx and particulate discussion appears in the main text and supplement: iron-powder flames are hot; staged combustion and existing denitrification control NOx, while bag filters/electrostatic precipitators recover iron-oxide particles;
+%   pure-ammonia combustion requires staged combustion and selective catalytic reduction to control NOx and N2O; hydrogen turbines require low-NOx burners.
 
 f = n.fe;
 h2lhv = 33.33e-3;                                 % MWh/kg
@@ -42,7 +42,7 @@ if ~exist(n.outDir, 'dir')
     mkdir(n.outDir);
 end
 writetable(Z, fullfile(n.outDir, 'national_sustainability.csv'), 'Encoding', 'UTF-8');
-fprintf(['可持续性指标（每 MWh 放电量）：往返效率 铁 %.1f%%、氨 %.1f%%、氢 %.1f%%；净耗水 铁 %.2f、氨 %.2f、氢 %.2f m3；', ...
-    '燃料储运质量 铁 %.2f t（含回程氧化铁）、氨 %.2f t；补铁隐含排放 %.4f—%.4f t CO2。\n'], ...
+fprintf(['Sustainability indicators (per MWh discharged): round-trip efficiency: iron %.1f%%, ammonia %.1f%%, hydrogen %.1f%%; net water use: iron %.2f, ammonia %.2f, hydrogen %.2f m3; ', ...
+    'fuel mass stored and transported: iron %.2f t (including returned iron oxide), ammonia %.2f t; embodied emissions of make-up iron %.4f–%.4f t CO2.\n'], ...
     100 * Z.rte, Z.waterNet, Z.massT(1:2), Z.makeupCO2Lo(1), Z.makeupCO2Hi(1));
 end

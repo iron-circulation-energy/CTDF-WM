@@ -1,5 +1,5 @@
 function styleAxes(ax, S, gridY, gridX)
-%STYLEAXES 二维坐标轴样式：只保留左、下边框，刻度向外，刻度文字灰色、轴标签深色，可选浅灰网格（gridY、gridX）。
+%STYLEAXES 2D axes styling: left/bottom borders only, outward ticks, gray tick text, dark axis labels, optional light-gray grid (gridY, gridX).
 
 if nargin < 3
     gridY = false;

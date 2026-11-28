@@ -1,14 +1,14 @@
 function dg = runDiagGPI2(C, model, lib, ref, lam, years, seed, epDir)
-%RUNDIAGGPI2 公共随机数（CRN）决策诊断（只用验证年份，不训练、不改模型参数）。
-%   B2 价值排序探针：沿 M0 轨迹（第一个验证年）每隔 12 天取一个状态，用两组独立的公共随机数
-%      各估计一次全部候选的 Q̃，报告两次排序的 Spearman 相关（CRN 下的排序可重复性）；
-%      并把各状态的 Q̃ 取平均，与候选在验证年上的实际平均成本（M0_selection）的排序比较
-%      （模型价值排序是否与真实闭环排序一致）。
-%   A2 闭环：验证年 × 常规工况 × 名义循环质量，比较
-%      M0        固定参考策略
-%      M1crn     集中式 GPI + 公共随机数，每日重选
-%      M1crnH    集中式 GPI + 公共随机数，选定后保持 H = ⌈T_loop⌉ 天
-%   输出 dg：probe、probeSummary、closed、closedSummary。
+%RUNDIAGGPI2 Common-random-number (CRN) decision diagnostics (validation years only; no training or model-parameter changes).
+%   B2 value-ranking probe: sample a state every 12 days along the M0 trajectory (first validation year); use two independent sets of common random numbers
+%      to estimate all candidates' Q̃ once each; report Spearman correlation between rankings (ranking reproducibility under CRN);
+%      also average Q̃ across states and compare the ranking with candidates' actual mean validation-year costs (M0_selection)
+%      (to assess whether model value rankings agree with actual closed-loop rankings).
+%   A2 closed loop: validation years × normal operation × nominal circulating mass; compare
+%      M0        Fixed reference policy
+%      M1crn     Centralized GPI + common random numbers, reselected daily
+%      M1crnH    Centralized GPI + common random numbers, held for H = ⌈T_loop⌉ days after selection
+%   Output dg: probe, probeSummary, closed, closedSummary.
 
 p = C.p;
 ctx = C.ctx;
@@ -23,7 +23,7 @@ nC = size(cands, 2);
 E0 = embeddingsFromIds(lib, cands);
 iM0 = find(all(cands == w0.id(:), 1), 1);
 
-% ---------- B2 探针 ----------
+% ---------- B2 probe ----------
 probeEvery = 12;
 sp = specs(1);
 [seg, cap] = buildEvalSegment(ctx, W, sp);
@@ -63,7 +63,7 @@ dg.probeSummary = struct('nStates', height(P), 'medianSpearmanCRN', median(P.spe
     'spearmanMeanQvsTrue', spearman(Qbar, -trueCost), 'rankM0byMeanQ', rankOf(Qbar, iM0), 'iM0', iM0, 'nCand', nC);
 dg.meanQ = table((1:nC)', Qbar, trueCost, 'VariableNames', {'cand', 'meanQ', 'valCost'});
 
-% ---------- A2 闭环 ----------
+% ---------- A2 closed loop ----------
 vars = struct('name', {'M0', 'M1crn', 'M1crnH'}, ...
     'ctrl', {makeController('fixed', 'M0', w0), ...
     makeController('gpicrn', 'M1crn', model, lib, struct('lambda', lam, 'K', K, 'holdDays', 1)), ...
@@ -74,7 +74,7 @@ for v = 1:numel(vars)
     [~, T] = evalEpisodes(ctx, W, specs, vars(v).ctrl, [], epDir);
     T.variant = repmat({vars(v).name}, height(T), 1);
     Tall{end + 1} = T; %#ok<AGROW>
-    fprintf('诊断 A2：%s 完成（%d 回合，%.1f min）。\n', vars(v).name, height(T), toc(t0) / 60);
+    fprintf('Diagnostic A2: %s completed (%d episodes, %.1f min).\n', vars(v).name, height(T), toc(t0) / 60);
 end
 Ecl = vertcat(Tall{:});
 dg.closed = Ecl;

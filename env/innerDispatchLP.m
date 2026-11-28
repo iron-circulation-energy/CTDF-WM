@@ -1,17 +1,17 @@
 function res = innerDispatchLP(T, day, p)
-%INNERDISPATCHLP 内层 24 小时线性规划（—(11)）：给定外层动作求小时级调度。
-%   目标：Σ_t [Σ_i c^op_i·p_{i,t} + c^bk·p^bk_t + π^cur·P^cur_t + π^shed·(P^shed_t + P^ovg_t)
+%INNERDISPATCHLP Inner 24-hour linear program (Eq. (11)): compute hourly dispatch for a given outer action.
+%   Objective: Σ_t [Σ_i c^op_i·p_{i,t} + c^bk·p^bk_t + π^cur·P^cur_t + π^shed·(P^shed_t + P^ovg_t)
 %                       − ε_red·Σ_j p^red_{j,t}] + Σ_i c^NH3·E^NH3_i，
-%         其中 c^bk = 燃料价 + 碳价·排放因子，c^NH3 = nh3Base + nh3PerH2·氢价；ε_red 为还原优先系数
-%         （调度规则，使富余电量优先进入还原而非弃电，不计入真实成本）。
-%   约束（—(11)）：功率平衡；出力上下限 o_i·p̲_i ≤ p_{i,t} ≤ o_i·p̄_i；爬坡（首小时与前一日衔接，
-%         停机时放松）；燃铁能量上限 Σ_t p_{i,t} − E^NH3_i ≤ η_i·h_Fe·b̄_i；掺氨电量 0 ≤ E^NH3_i ≤ β_i·Σ_t p_{i,t}
-%         （两种燃料共用汽轮机效率，以实际发电量限制输入能量占比）；
-%         还原功率与能量上限；P^cur_t ≤ P^RE_t；备用容量上限；启用直流潮流时加入区域线路潮流约束。
+%         where c^bk = fuel price + carbon price·emission factor, c^NH3 = nh3Base + nh3PerH2·hydrogen price; ε_red is the reduction-priority coefficient
+%         (a dispatch rule directing surplus electricity to reduction before curtailment, excluded from actual cost).
+%   Constraints (Eq. (11)): power balance; output bounds o_i·p̲_i ≤ p_{i,t} ≤ o_i·p̄_i; ramping (first hour linked to the previous day,
+%         relaxed when shut down); iron-combustion energy ceiling Σ_t p_{i,t} − E^NH3_i ≤ η_i·h_Fe·b̄_i; ammonia electricity 0 ≤ E^NH3_i ≤ β_i·Σ_t p_{i,t}
+%         (both fuels share steam-turbine efficiency; actual generation limits the input-energy share);
+%         reduction-power and energy ceilings; P^cur_t ≤ P^RE_t; backup-capacity ceiling; regional line-flow constraints when DC power flow is enabled.
 %
-%   day 字段：RE、D（24×1，MW）、o、bcap（t）、beta、Ech（MWh）、redAvail、pLast、etaEff、carbon、h2。
-%   输出 res：p（nP×24）、red（nR×24）、eNH3（nP×1）、bk、cur、shed、ovg（1×24，系统合计）、
-%            Jop（真实运行成本，元）、balRes（功率平衡残差）、time、solver。
+%   day fields: RE, D (24×1, MW), o, bcap (t), beta, Ech (MWh), redAvail, pLast, etaEff, carbon, h2.
+%   Output res: p (nP×24), red (nR×24), eNH3 (nP×1), bk, cur, shed, ovg (1×24, system totals),
+%            Jop (actual operating cost, CNY), balRes (power-balance residual), time, solver.
 
 nP = T.nP;
 nR = T.nR;
@@ -101,10 +101,10 @@ end
 prob = struct('f', f, 'Aineq', Aineq, 'bineq', b, 'Aeq', T.Aeq, 'beq', beq, 'lb', lb, 'ub', ub);
 [xs, ~, ef, info] = solveLP(prob, p.inner.solver);
 if ef ~= 1
-    error('innerDispatchLP:infeasible', '内层调度求解失败（%s）：o = %s，bcap = %s。', ...
+    error('innerDispatchLP:infeasible', 'Inner dispatch solve failed (%s): o = %s, bcap = %s.', ...
         string(info.status), mat2str(o'), mat2str(day.bcap(:)', 4));
 end
-xs = min(max(xs, lb), ub);                     % 消除求解器容差导致的越界
+xs = min(max(xs, lb), ub);                     % Remove bound violations caused by solver tolerances
 res.p = reshape(xs(T.iP(:)), nP, H);
 res.red = reshape(xs(T.iR(:)), nR, H);
 res.eNH3 = xs(T.iN(:));

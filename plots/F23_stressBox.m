@@ -1,9 +1,9 @@
 function F23_stressBox(e3, S, outBase, target, opts)
-%F23_STRESSBOX 图 3c：各方法低风光回合缺供电量（横向云雨图；E3 drought 工况）。
-%   每行一个方法，按均值由低到高自上而下排列：上为渐变填充的半小提琴（核密度 kde1），中为圆角箱（四分位与中位数）
-%   与须线（最小—最大），白色菱形为均值，下为各回合散点（测试年 × 种子，确定性抖动）；
-%   赭色虚线为本文方法（M1）均值；左侧为方法名与名次徽标，右侧为均值及本文方法相对该方法的降低比例。
-%   opts 字段（可选）：scenario（缺省 'drought'）、metric（缺省 'shedMWh'）、scale（缺省 1e-3，MWh → GWh）、label。
+%F23_STRESSBOX Fig. 3c: unserved energy in low-wind/solar episodes by method (horizontal raincloud plot; E3 drought scenario).
+%   One method per row, ordered top to bottom by increasing mean: gradient-filled half-violin above (kernel density kde1), rounded box in the middle (quartiles and median)
+%   with whiskers (minimum—maximum), white diamond for the mean, and episode points below (test year × seed, deterministic jitter);
+%   ochre dashed line marks the proposed method's (M1) mean; left: method names and rank badges; right: means and the proposed method's reduction relative to each comparator.
+%   opts fields (optional): scenario (default 'drought'), metric (default 'shedMWh'), scale (default 1e-3, MWh → GWh), label.
 if nargin < 4
     target = [];
 end
@@ -35,7 +35,7 @@ for k = 1:n
 end
 isM1 = strcmp(meths, 'M1');
 [rkAll, tiedAll] = tieRank(mu);
-[~, ord] = sortrows([rkAll(:), ~isM1(:)]);              % 并列时本文方法在前
+[~, ord] = sortrows([rkAll(:), ~isM1(:)]);              % Place the proposed method first in a tie.
 ord = ord(:)';
 ord = ord(isfinite(mu(ord)));
 n = numel(ord);

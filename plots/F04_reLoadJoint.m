@@ -1,6 +1,6 @@
 function F04_reLoadJoint(W, p, S, outBase)
-%F04_RELOADJOINT 图 F04：风光日电量与负荷日电量的联合分布（分季节；联合核密度 + 边缘密度；模板 5 左上）。
-%   等值线为最高密度区域（包含 25%、50%、75%、90% 概率质量），浅赭色区为低风光区（< regLow × 全部日均值）。
+%F04_RELOADJOINT Figure F04: joint distribution of daily wind/solar and load energy by season (joint KDE + marginal densities; template 5, upper left).
+%   Contours are highest-density regions (25%, 50%, 75%, 90% probability mass); light ochre marks the low-wind/solar region (< regLow × all-day mean).
 
 w = p.weather;
 Y = numel(W);

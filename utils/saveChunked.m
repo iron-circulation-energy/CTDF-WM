@@ -1,7 +1,7 @@
 function files = saveChunked(ds, dirOut, prefix, chunkCols)
-%SAVECHUNKED 数据集分块保存为 .mat：状态矩阵 S 按列分块（每块 chunkCols 列），
-%   其余字段（转移下标、策略编号、元信息）保存在 <prefix>_index.mat。
-%   读取：loadChunked(dirOut, prefix)。
+%SAVECHUNKED Save datasets as chunked .mat files: split state matrix S by columns (chunkCols columns per chunk),
+%   saving other fields (transition indices, policy indices, metadata) in <prefix>_index.mat.
+%   Read with loadChunked(dirOut, prefix).
 
 if ~exist(dirOut, 'dir')
     mkdir(dirOut);
@@ -17,7 +17,7 @@ for k = 1:nCh
 end
 meta = rmfield(ds, 'S'); %#ok<NASGU>
 files{end} = fullfile(dirOut, sprintf('%s_index.mat', prefix));
-% 索引文件最后写入并以“临时文件 + 改名”原子替换：索引存在即表示全部分块已写完（断点续跑据此判断）
+% Write the index file last using atomic temporary-file + rename replacement: its presence indicates all chunks are complete (used for resume checks)
 tmp = fullfile(dirOut, sprintf('%s_index.tmp.mat', prefix));
 save(tmp, 'meta', 'M', 'nCh', '-v7.3');
 movefile(tmp, files{end}, 'f');

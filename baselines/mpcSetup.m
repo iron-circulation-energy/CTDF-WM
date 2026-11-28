@@ -1,15 +1,15 @@
 function mpc = mpcSetup(ctx, W, trainYears, opts)
-%MPCSETUP 随机 MPC（M2）的静态数据：时域、场景库与日物料线性映射。
-%   日物料映射与环境 step 的顺序一致（—(5)）：
+%MPCSETUP Static data for stochastic MPC (M2): horizon, scenario bank, and daily linear material mapping.
+%   The daily material mapping follows the same order as the environment step (Eq. (5)):
 %       x_{k+1} = M_x·x_k + M_b·b_k + M_ρ·ρ_k + M_f·f_k
-%   M_x：到达 a_{e,k} = q_{e,1,k} 计入目标库存，其余管道格前移一格；
-%   M_b：燃铁 b_i 扣减 I^Fe_i，(1 − ℓ_i)·b_i 进入 I^Ox_i，损耗 ℓ_i·b_i 进入 V 后当日按还原站份额补回
-%        （u_j = 份额_j·Σ_i ℓ_i·b_i，与环境补铁规则在 V 充足时一致）；
-%   M_ρ：还原 ρ_j 由 S^Ox_j 转入 S^Fe_j；M_f：发运自源节点进入管道最远格 q_{e,τ_e}。
-%   各矩阵列和为零（M_x 列和为 1），故 1ᵀx 守恒。
-%   场景库：训练年份每日的气象状态、日序与日电量，供按“当前气象状态 + 季节窗口”条件抽样。
-%   opts 字段（可选）：S、horizonFactor、ironValueMult、terminalNet（覆盖 p.mpc，验证集调参用）。
-%   输出 mpc：S、Hm、Hf、T4、gamma、solver、bank、M（Mx、Mb、Mr、Mf）、lay（变量布局）。
+%   M_x: arrivals a_{e,k} = q_{e,1,k} enter destination inventories; remaining pipeline cells advance by one cell;
+%   M_b: iron combustion b_i subtracts from I^Fe_i, (1 − ℓ_i)·b_i enters I^Ox_i, and loss ℓ_i·b_i enters V and is replenished that day according to reduction-station shares
+%        (u_j = share_j·Σ_i ℓ_i·b_i, matching the environment's iron-replenishment rule when V is sufficient);
+%   M_ρ: reduction ρ_j transfers S^Ox_j to S^Fe_j; M_f: shipments enter the farthest pipeline cell q_{e,τ_e} from the source node.
+%   Matrix columns sum to zero (M_x columns sum to 1), so 1ᵀx is conserved.
+%   Scenario bank: daily weather states, day of year, and daily energy from training years, sampled conditionally on current weather state + seasonal window.
+%   Optional opts fields: S, horizonFactor, ironValueMult, terminalNet (override p.mpc for validation-set tuning).
+%   Output mpc: S, Hm, Hf, T4, gamma, solver, bank, M (Mx, Mb, Mr, Mf), lay (variable layout).
 
 p = ctx.p;
 if nargin < 4
@@ -21,7 +21,7 @@ mpc.Hm = max(ceil(hf * ctx.Tl.mean - 1e-9), ceil(ctx.Tl.mean) + 1);
 mpc.Hf = min(p.mpc.Hf, mpc.Hm - 1);
 mpc.T4 = p.mpc.periods;
 if mod(24, mpc.T4) ~= 0
-    error('mpcSetup:periods', '每日时段数须整除 24。');
+    error('mpcSetup:periods', 'The number of periods per day must divide 24 exactly.');
 end
 mpc.gamma = p.mpc.gamma;
 mpc.terminalMode = getf(p.mpc, 'terminalMode', 'shortfall');
@@ -30,7 +30,7 @@ mpc.oxValueFrac = getf(p.mpc, 'oxValueFrac', 0.5);
 mpc.terminalNet = logical(getf(opts, 'terminalNet', getf(p.mpc, 'terminalNet', false)));
 mpc.solver = p.mpc.solver;
 
-% 场景库
+% Scenario bank
 bank.year = [];
 bank.day = [];
 bank.reg = [];
@@ -50,7 +50,7 @@ if isempty(bank.day)
     error('mpcSetup:emptyBank','No training-only weather windows are long enough for the MPC horizon.');
 end
 
-% 日物料线性映射
+% Daily linear material mapping
 idx = ctx.idx;
 topo = ctx.topo;
 n = idx.n;
@@ -85,11 +85,11 @@ for e = 1:nE
 end
 chk = max(abs([sum(Mx, 1) - 1, sum(Mb, 1), sum(Mr, 1), sum(Mf, 1)]));
 if chk > 1e-12
-    error('mpcSetup:conservation', '日物料映射不守恒（列和偏差 %.2e）。', chk);
+    error('mpcSetup:conservation', 'The daily material mapping is not conservative (column-sum deviation %.2e).', chk);
 end
 mpc.M = struct('Mx', Mx, 'Mb', Mb, 'Mr', Mr, 'Mf', Mf);
-% 终端储量价值的位置修正（terminalNet）：各分量扣除其送达使用点的最低物流成本——铁送达任一电厂、锈送达任一还原站，
-% 在途分量从所在线路终点起算（本线路运费已在发运时计入）。使时域末端的发运不因“只付运费、不增价值”而被压缩。
+% Location adjustment of terminal inventory value (terminalNet): subtract each component's minimum transport cost to its point of use—iron to any power plant, oxide to any reduction station;
+% in-transit components start from their route destination (this route's freight cost was charged at dispatch). This prevents end-of-horizon shipments from being suppressed by paying freight without adding value.
 mpc.termDeduct = zeros(n, 1);
 if mpc.terminalNet
     dist = zeros(topo.nNodes, 2);
@@ -121,7 +121,7 @@ if mpc.terminalNet
     end
 end
 
-% 变量布局（单日块）
+% Variable layout (single-day block)
 T4 = mpc.T4;
 lay.iB = (1:nP)';
 lay.iR = nP + (1:nR)';

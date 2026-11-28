@@ -12,7 +12,7 @@ classdef TestScalingTiming < matlab.unittest.TestCase
             i=strcmp(e.repetitions.Method,'M3');
             tc.verifyEqual(e.repetitions.K(i),3);
             tc.verifyEqual(e.repetitions.Tcap(i),4);
-            tc.verifyEqual(e.repetitions.nEvaluated(i),5);   % 五个命名原型（含前瞻补货型），nRandCand = 0
+            tc.verifyEqual(e.repetitions.nEvaluated(i),5);   % Five named prototypes (including look-ahead replenishment), nRandCand = 0
             tc.verifyFalse(e.timingScope.networksTrained);
             tc.verifyEqual(e.timingScope.type,'synthetic_forward_timing_fixture');
         end

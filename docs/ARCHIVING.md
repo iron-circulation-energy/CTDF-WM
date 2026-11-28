@@ -11,9 +11,11 @@ The README badges and software citation point to the specific v1.0.0 records. A 
 
 ## Relationship to GitHub
 
-The software ZIP contains 297 MATLAB/Python/numeric-input/selected-design files that are byte-identical to their counterparts in the GitHub upgrade at `861c0a8`. The live repository additionally contains later documentation, the small E2/E3 example package and the redraw/verification entry points. The existing Zenodo v1.0.0 DOI does not archive those later additions. The exact historical Git commit that originally produced the experimental results remains unresolved.
+The software ZIP contains 297 MATLAB/Python/numeric-input/selected-design files that are byte-identical to their counterparts in the GitHub upgrade at `861c0a8`. The live repository additionally contains later documentation, the small E2/E3 example package, the redraw/verification entry points and English annotation/message edits. The existing Zenodo v1.0.0 DOI does not archive those later additions. The exact historical Git commit that originally produced the experimental results remains unresolved.
 
 The root [LICENSE](../LICENSE) matches the archived software's MIT text. The dataset record declares CC BY 4.0; preserve its attribution and third-party notices. A software licence does not replace data-source terms.
+
+The current English cleanup is synchronized to GitHub only. A new manual Zenodo version is deferred until external review has passed; the existing software and dataset archives remain unchanged.
 
 ## Publish a subsequent version
 

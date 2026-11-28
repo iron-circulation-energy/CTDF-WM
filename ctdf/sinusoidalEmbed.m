@@ -1,6 +1,6 @@
 function te = sinusoidalEmbed(t, dT)
-%SINUSOIDALEMBED 流时间 t ∈ [0,1] 的正弦嵌入（dT 维，频率在 1~1000 间按几何级数分布）。
-%   t：1×B；te：dT×B，与 t 同类型（numeric、gpuArray 或 dlarray）。
+%SINUSOIDALEMBED Sinusoidal embedding of flow time t ∈ [0,1] (dT dimensions, geometrically spaced frequencies from 1~1000).
+%   t: 1×B; te: dT×B, same type as t (numeric, gpuArray, or dlarray).
 
 half = floor(dT / 2);
 k = (0:half - 1)';

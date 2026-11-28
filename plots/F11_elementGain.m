@@ -1,14 +1,14 @@
 function F11_elementGain(e5, S, outBase, target)
-%F11_ELEMENTGAIN 图 4b：CTDF-WM 各要素带来的提升与显著性（火山图，图内竖色带为各要素平均提升；E5）。
-%   每个点为“要素 × 指标”：横轴为提升 (对照值 − CTDF-WM 值)/|对照值|（截断到 [−60%, 100%]），对照模型仅在该要素上不同；
-%   纵轴为 −log10 P，P 为配对 t 检验（运行指标 pF、ShedMWh、Cost 按 e5.episodes 的年份 × 种子 × 工况配对；
-%   预测指标 ConsErrT、NegFrac、W1 按 e5.raw 的种子配对；样本不足时 P 记为 NaN，点落在横轴上）。
-%   虚线为 P = 0.05 与提升 10%；右上浅红区为显著提升区；点大小 ∝ 提升；红圈为断供风险提升最大的要素；
-%   竖色带为各要素在全部可用指标上的平均提升。CTDF-WM 的指标取值列于图注；某指标对 CTDF-WM 或对照不可用时标为 NA。
+%F11_ELEMENTGAIN Figure 4b: gains and significance from CTDF-WM components (volcano plot; vertical color bands show each component's mean gain; E5).
+%   Each point is a component × metric: horizontal axis is gain (control − CTDF-WM)/|control| (clipped to [−60%, 100%]); the control differs only in that component;
+%   vertical axis is −log10 P, with P from a paired t-test (operating metrics pF, ShedMWh, Cost paired by year × seed × scenario in e5.episodes;
+%   prediction metrics ConsErrT, NegFrac, W1 paired by seed in e5.raw; with insufficient samples, P is NaN and the point lies on the horizontal axis).
+%   Dashed lines mark P = 0.05 and 10% gain; the light-red upper-right region denotes significant gains; point size ∝ gain; the red ring marks the component with the largest supply-risk gain;
+%   vertical color bands show each component's mean gain across all available metrics. CTDF-WM metric values appear in the caption; mark NA if a metric is unavailable for CTDF-WM or its control.
 if nargin < 4
     target = [];
 end
-% 逐状态预测记录（最终 γ），先对种子取平均，再按状态配对；四个对照模型与 CTDF-WM 的决策完全相同，故只比较预测指标
+% Per-state prediction records (final γ): average over seeds first, then pair by state; the four controls make exactly the same decisions as CTDF-WM, so compare prediction metrics only
 PR = e5.predictionRaw;
 gm = max(PR.gamma);
 PR = PR(abs(PR.gamma - gm) < 1e-12, :);
@@ -63,10 +63,10 @@ for b = 1:nc
 end
 rowLab = cellfun(@(n) enName(n), rows, 'UniformOutput', false);
 pal = [S.hero; S.slate; S.teal; S.sand; S.sky; S.mute];
-mk = {'o', 's', '^', 'd', 'v', 'p'};                     % 形状区分指标，颜色区分要素
+mk = {'o', 's', '^', 'd', 'v', 'p'};                     % Shape distinguishes metrics; color distinguishes components
 Y = -log10(Pv);
 Y(~isfinite(Y)) = 0;
-ycap = 20;                                               % 守恒类指标的 P 值极小，纵轴截断于 20 并以空心标出
+ycap = 20;                                               % Conservation metrics have extremely small P values; cap the vertical axis at 20 and mark capped points with hollow symbols
 capped = Y > ycap;
 Y = min(Y, ycap);
 ymax = ycap * 1.08;
@@ -103,7 +103,7 @@ xlabel(ax, lab(S, '要素带来的提升', 'Improvement from the element'));
 ylabel(ax, '-log_{10} P');
 text(ax, -0.62, thr, 'P = 0.05', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'bottom', ...
     'FontSize', S.fs - 1.5, 'Color', S.ink);
-% 图例：左上为要素（颜色），其下为指标（形状）
+% Legend: components (colors) at upper left, metrics (shapes) below
 items = struct('kind', {}, 'color', {}, 'label', {}, 'alpha', {}, 'lw', {});
 for a = 1:nr
     items(end + 1) = struct('kind', 'dot', 'color', pal(1 + mod(a - 1, size(pal, 1)), :), 'label', rowLab{a}, ...
@@ -113,7 +113,7 @@ drawLegendBox(fig, P([0.15, 0.70, 0.36, 0.22]), items, S, 1, S.fs - 1.6);
 al = axes(fig, 'Position', P([0.15, 0.42, 0.36, 0.26]), 'Visible', 'off');
 hold(al, 'on');
 xlim(al, [0, 1]);
-shown = find(any(isfinite(G), 1));                      % 只列出有数值的指标
+shown = find(any(isfinite(G), 1));                      % List only metrics with numeric values
 ylim(al, [0.5, max(numel(shown), 1) + 0.5]);
 set(al, 'YDir', 'reverse');
 for r = 1:numel(shown)
@@ -127,7 +127,7 @@ finishFigure(fig, S, outBase, isPanel, sprintf('Paired over %d states at \\gamma
 end
 
 function p = pairedP(T, key, a, b, f, by)
-%PAIREDP 配对 t 检验的双侧 P 值（不依赖统计工具箱）：按 by 列对齐 key = a 与 key = b 两组的 f 列。
+%PAIREDP Two-sided paired t-test P value (no Statistics Toolbox dependency): align column f for groups key = a and key = b using the by columns.
 p = NaN;
 if isempty(T)
     return;

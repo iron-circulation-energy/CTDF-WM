@@ -1,8 +1,8 @@
 classdef TestODE < matlab.unittest.TestCase
-    %TESTODE 中点法生成 ODE（odeMidpoint，零空间投影）：
-    %   (1) 速度场经零空间投影时，物料分量之和全程守恒（双精度舍入误差量级）；不投影时一般不守恒；
-    %   (2) 二阶收敛：时间嵌入权重置零使速度场光滑且与 t 无关，相对 1280 步参考解，20 步与 40 步误差之比约为 4；
-    %   (3) dlarray 输入与数值输入结果一致（训练与采样共用同一前向函数）。
+    %TESTODE Midpoint-method generative ODE (odeMidpoint, null-space projection):
+    %   (1) With null-space-projected velocity fields, the sum of material components is conserved throughout (up to double-precision rounding); without projection, generally not conserved;
+    %   (2) Second-order convergence: zero time-embedding weights to make the velocity field smooth and t-independent; relative to a 1280-step reference, the 20-step/40-step error ratio is approximately 4;
+    %   (3) dlarray and numeric inputs give matching results (training and sampling share the same forward function).
 
     properties
         net
@@ -25,7 +25,7 @@ classdef TestODE < matlab.unittest.TestCase
                 if startsWith(fn{m}, 'W2')
                     v = 0.3 * randn(rs, size(v)) / sqrt(size(v, 2));
                 elseif strcmp(fn{m}, 'Wt1')
-                    v = zeros(size(v));                % 去掉高频时间特征，便于检验收敛阶
+                    v = zeros(size(v));                % Remove high-frequency time features to test the convergence order.
                 elseif strcmp(fn{m}, 'Wout')
                     v = v * 50;
                 end

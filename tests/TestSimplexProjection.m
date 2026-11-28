@@ -1,6 +1,6 @@
 classdef TestSimplexProjection < matlab.unittest.TestCase
-    %TESTSIMPLEXPROJECTION 缩放单纯形欧氏投影 Π（Duchi 等排序算法，终端投影）：可行性、幂等性、非扩张性，
-    %   并与二分法求阈值 θ（Σ max(y − θ, 0) = s）的独立实现比较最优性。
+    %TESTSIMPLEXPROJECTION Scaled-simplex Euclidean projection Π (Duchi et al. sorting algorithm, terminal projection): feasibility, idempotence, nonexpansiveness,
+    %   and optimality compared with an independent bisection implementation for threshold θ (Σ max(y − θ, 0) = s).
 
     methods (Test)
         function testFeasibleAndOptimal(tc)

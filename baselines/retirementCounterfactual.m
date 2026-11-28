@@ -1,34 +1,34 @@
 function res = retirementCounterfactual(ctx, wx, retro, opts)
-%RETIREMENTCOUNTERFACTUAL 改造与直接退役反事实对比。
-%   退役情景：全部改造电厂退役（p.retire.selected 为全部电厂），新增替代容量（p.retire.type：'h2' 氢燃机配储氢，或 'battery' 4 h 电池），
-%   不建设还原站与循环铁库存。替代容量的运行由评估期逐小时的完全预见线性规划给出（对退役情景有利，
-%   保留价值估计因而偏保守）：
+%RETIREMENTCOUNTERFACTUAL Counterfactual comparison of retrofit versus outright retirement.
+%   Retirement scenario: retire all retrofitted plants (p.retire.selected includes all plants) and add replacement capacity (p.retire.type: 'h2', hydrogen turbines with hydrogen storage, or 'battery', 4 h batteries),
+%   without building reduction stations or circulating iron inventory. Replacement capacity is dispatched by an hourly perfect-foresight linear program over the evaluation period (favoring retirement,
+%   thus making the retained-value estimate conservative):
 %       min Σ_t [c^bk·p^bk_t + π^cur·P^cur_t + π^shed·(P^shed_t + P^ovg_t) + ε·(ch_t + dis_t)]
 %       s.t. dis_t − ch_t + p^bk_t − P^cur_t + P^shed_t − P^ovg_t = D_t − P^RE_t
 %            e_t = e_{t−1} + η_c·ch_t − dis_t/η_d，0 ≤ e_t ≤ E_cap = P·hours/η_d，e_0 = 0.5·E_cap，e_N ≥ e_0
-%            0 ≤ ch_t, dis_t ≤ P，0 ≤ p^bk_t ≤ 备用容量，0 ≤ P^cur_t ≤ P^RE_t
-%   用二分法调整替代功率 P，使退役情景评估期缺供电量 EUE 不高于改造情景（相对容差 p.retire.eueTol，
-%   绝对容差 p.exp.eueAbsTol）。
-%   年化成本（资本回收系数 CRF(r, N) = r(1+r)^N / ((1+r)^N − 1)）：
-%     改造：改造投资（retrofitFrac·新建投资·容量，剩余寿命）+ 还原站与电解槽、循环铁库存 c·铁粉单价、料仓（还原站寿命）
-%           + 年运维（opexFrac）+ 评估期运行成本折算到年（含物流、仓储、补铁与惩罚项）；
-%     退役：替代容量投资（功率 + 能量，寿命 lifeRep）+ 年运维 + 运行成本（备用、
-%           弃电与失负荷惩罚）。
+%            0 ≤ ch_t, dis_t ≤ P, 0 ≤ p^bk_t ≤ backup capacity, 0 ≤ P^cur_t ≤ P^RE_t
+%   Use bisection to adjust replacement power P so that retirement-scenario expected unserved energy EUE over the evaluation period does not exceed the retrofit scenario (relative tolerance p.retire.eueTol,
+%   absolute tolerance p.exp.eueAbsTol).
+%   Annualized costs (capital recovery factor CRF(r, N) = r(1+r)^N / ((1+r)^N − 1)):
+%     Retrofit: retrofit investment (retrofitFrac·new-build investment·capacity, remaining lifetime) + reduction stations and electrolyzers, circulating iron inventory c·iron powder price, and silos (reduction-station lifetime)
+%           + annual O&M (opexFrac) + evaluation-period operating costs annualized (including logistics, storage, makeup iron, and penalties);
+%     Retirement: replacement-capacity investment (power + energy, lifetime lifeRep) + annual O&M + operating costs (backup,
+%           curtailment, and load-shedding penalties).
 %   Historical book value is reported separately and never added to prospective cost.
 %   Recoverable iron incurs financing r; capital CRFs imply a financial residual credit
 %   for assets surviving the common horizon, which ends at the first selected retirement.
-%   保留资产价值 RV = (A_退役 − A_改造)·(1 − (1+r)^(−N))/r，N 为剩余寿命；分解为容量价值（投资相关年成本差）
-%   与电量价值（运行成本差）。
-%   输入：wx 为元胞数组，每个元素含评估期小时曲线 RE、D（24×nd，MW）与 carbon；retro 字段 eueMWh、opCost（元）、
-%         curMWh、REMWh、evalDays、c；opts 字段 cache（可选，复用已计算的 P—EUE 曲线）、type。
-%   输出 res：P、Ecap、eue、eueTarget、matched、costs（表）、RV、capValue、enValue、curRateRetro、curRateRet、cache。
+%   Retained asset value RV = (A_retirement − A_retrofit)·(1 − (1+r)^(−N))/r, where N is the remaining lifetime; decomposed into capacity value (difference in investment-related annual costs)
+%   and energy value (difference in operating costs).
+%   Inputs: wx is a cell array whose elements contain hourly evaluation-period curves RE and D (24×nd, MW) and carbon; retro fields: eueMWh, opCost (CNY),
+%         curMWh, REMWh, evalDays, c; opts fields: cache (optional, reuse a previously computed P—EUE curve), type.
+%   Output res: P, Ecap, eue, eueTarget, matched, costs (table), RV, capValue, enValue, curRateRetro, curRateRet, cache.
 
 p = ctx.p;
 if nargin < 4
     opts = struct();
 end
 if ~isequal(sort(p.retire.selected(:))', 1:ctx.topo.nP)
-    error('retirementCounterfactual:partial', '退役情景按全部改造电厂退役设置（p.retire.selected 应为 1:nP）。');
+    error('retirementCounterfactual:partial', 'The retirement scenario retires all retrofitted plants (p.retire.selected must be 1:nP).');
 end
 typ = getf(opts, 'type', p.retire.type);
 sp = p.retire.(typ);
@@ -65,7 +65,7 @@ end
 [rs, cache] = evalP(Pstar, cache);
 Ecap = Pstar * sp.hours / sp.etaDischarge;
 
-% ---------------- 年化成本 ----------------
+% ---------------- Annualized costs ----------------
 r = p.retire.discount;
 crf = @(N) capitalFactor(r, N);
 lifeRetro = p.plant.remainLife(:);

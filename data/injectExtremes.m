@@ -1,13 +1,13 @@
 function [seg, capSched] = injectExtremes(seg, ext, p, topo)
-%INJECTEXTREMES 向气象片段注入极端事件，并生成时变容量表。
-%   ext 字段：type（'none'、'drought'、'outage'、'stationOut'，可为元胞数组组合多个事件）、
-%             start（片段内开始日）、days（持续天数）、lines（中断线路编号）、stations（故障还原站编号）。
-%   'drought'    将连续 days 天强制为低风光状态，并由原 AR 残差重算日电量；
-%   'surplus'    将连续 days 天强制为富余状态（完整网络环境检查用）；
-%   'outage'     线路运力 F̄_e(k) 置零；
-%   'stationOut' 还原站可用率 ρ̄_j(k) 置零。
-%   注入后重新计算 seg.F，使预测器只在事件发生后才“看到”低风光（事件本身不可预知）。
-%   输出 capSched：Fcap（nE×N，t/d）、rhoAvail（nR×N，0~1）。
+%INJECTEXTREMES Inject extreme events into weather segments and generate time-varying capacity schedules.
+%   ext fields: type ('none', 'drought', 'outage', 'stationOut'; may be a cell array combining events),
+%             start (start day within segment), days (duration), lines (interrupted link IDs), stations (failed reduction-station IDs).
+%   'drought'    Force low-wind/solar state for days consecutive days and recalculate daily energy from original AR residuals;
+%   'surplus'    Force surplus state for days consecutive days (for full-network environment checks);
+%   'outage'     Set link capacity F̄_e(k) to zero;
+%   'stationOut' Set reduction-station availability ρ̄_j(k) to zero.
+%   Recompute seg.F after injection so the forecaster sees low wind/solar only after the event begins (the event itself is unforeseeable).
+%   Output capSched: Fcap (nE×N, t/d), rhoAvail (nR×N, 0–1).
 
 N = numel(seg.EW);
 capSched.Fcap = repmat(topo.Fcap(:), 1, N);
@@ -42,7 +42,7 @@ for m = 1:numel(ext)
         case 'stationout'
             capSched.rhoAvail(e.stations, dd) = 0;
         otherwise
-            error('injectExtremes:type', '未知极端事件类型 %s。', e.type);
+            error('injectExtremes:type', 'Unknown extreme-event type %s.', e.type);
     end
 end
 if changed || ~isfield(seg, 'F')

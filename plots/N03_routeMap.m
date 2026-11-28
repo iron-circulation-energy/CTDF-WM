@@ -1,12 +1,12 @@
 function N03_routeMap(R, N, S, outBase, target)
-%N03_ROUTEMAP 图 6a：季节性储能路线竞争格局（模板“全国流动网络 + 局部放大 + 热点分级图例”）。
-%   各省按基准情景下单位放电成本（LCOS）最低的路线设色，颜色深浅表示领先幅度（与第二名之差，越深越明显）；
-%   特高压直流为弧线（送端风光中心 → 受端煤电中心），颜色与线宽随额定容量增大（流线色图），白色衬线保证可读，
-%   虚线为在建；送端为实心点、受端为空心点；青色虚线边框为具备盐穴条件（等级 ≤ saltTierMax）的省份。
-%   左下为华东—华中局部放大（小省份与密集受端），红色虚线框与连线标出放大范围；右下为南海诸岛小图。
-%   图下方：路线图例、特高压容量色标与三项关键数字（铁燃料路线最优省数、改造年轻煤电容量、剩余寿命价值）。
-%   完善：地图加浅灰投影；送入“送端铁循环 + 特高压”（FeT）胜出省份的线路按容量着色加粗，其余线路淡化为浅灰；
-%   左上为比例尺（1 000 km，按 35°N 经度换算）与指北针。
+%N03_ROUTEMAP Fig. 6a: competitive landscape of seasonal-storage routes (template: "national flow network + inset zoom + graded hotspot legend").
+%   Color each province by the route with lowest levelized cost of storage (LCOS) in the baseline scenario; darker shades indicate a larger lead over the runner-up;
+%   UHV DC links are arcs (sending-end wind/solar center → receiving-end coal-power center), with color and width increasing with rated capacity (flow colormap), white backing for readability,
+%   and dashed lines for construction; sending ends are filled dots, receiving ends hollow dots; cyan dashed borders mark provinces suitable for salt caverns (tier ≤ saltTierMax).
+%   Lower left: eastern—central China zoom (small provinces and dense receiving ends), with red dashed rectangle and connectors showing its extent; lower right: South China Sea islands inset.
+%   Below the map: route legend, UHV-capacity colorbar, and three key figures (provinces where iron fuel is optimal, retrofitted young-coal capacity, remaining-lifetime value).
+%   Refinements: light-gray map shadow; links feeding provinces won by "sending-end iron loop + UHV" (FeT) are colored and thickened by capacity, while other links fade to light gray;
+%   upper left: scale bar (1 000 km, longitude conversion at 35°N) and north arrow.
 if nargin < 5
     target = [];
 end
@@ -54,7 +54,7 @@ if ~any(focus)
     focus(:) = true;
 end
 drawUHV(ax, U, N.prov, S, mwr, 1.0, focus);
-% 比例尺与指北针
+% Scale bar and north arrow
 kmDeg = 1000 / (111.32 * cosd(35));
 plot(ax, 75 + [0, kmDeg], [51.2, 51.2], '-', 'Color', S.ink, 'LineWidth', 2);
 text(ax, 75 + kmDeg / 2, 51.9, '1 000 km', 'HorizontalAlignment', 'center', 'FontSize', S.fs - 1.8, 'Color', S.ink);
@@ -62,7 +62,7 @@ plot(ax, [88.5, 88.5], [49.6, 52.6], '-', 'Color', S.ink, 'LineWidth', 1.0);
 patch(ax, 88.5 + [-0.6, 0, 0.6], [52.0, 53.4, 52.0], S.ink, 'EdgeColor', 'none');
 text(ax, 88.5, 49.2, 'N', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', 'FontSize', S.fs - 1, 'FontWeight', 'bold');
 plot(ax, zext([1, 2, 2, 1, 1]), zext([3, 3, 4, 4, 3]), '--', 'Color', S.hl, 'LineWidth', 1.0);
-% 局部放大
+% Inset zoom
 ia = axes(fig, 'Position', P([0.005, 0.255, 0.30, 0.185]));
 drawProvMap(ia, S, zext, names, cols, struct('labels', true, 'fs', S.fs - 2.2, 'labelColor', [0.1, 0.1, 0.1], 'edge', 0.5));
 drawSalt(ia, names(salt), S, 1.0);
@@ -71,10 +71,10 @@ set(ia, 'XColor', S.hl, 'YColor', S.hl, 'LineWidth', 0.9);
 text(ia, zext(2) - 0.15, zext(3) + 0.15, lab(S, '华东局部放大', 'East China'), 'FontSize', S.fs - 2, 'Color', S.hl, ...
     'VerticalAlignment', 'bottom', 'HorizontalAlignment', 'right', 'FontWeight', 'bold', 'BackgroundColor', 'w', 'Margin', 0.5);
 connect(fig, ax, ia, zext, S);
-% 南海诸岛
+% South China Sea islands
 addNanhaiInset(fig, S, P([0.86, 0.27, 0.12, 0.20]), names, cols);
 
-% ---------------- 图下方：图例、色标与关键数字 ----------------
+% ---------------- Below the map: legends, colorbar, and key figures ----------------
 items = struct('kind', {}, 'color', {}, 'label', {}, 'alpha', {}, 'lw', {});
 for k = 1:numel(st.keys)
     if any(strcmp(win, st.keys{k}))
@@ -114,7 +114,7 @@ finishFigure(fig, S, outBase, isPanel, lab(S, '颜色越深表示与第二名路
 end
 
 function drawShadow(ax, off)
-% 省界多边形的浅灰投影，置于最底层
+% Light-gray shadow of provincial polygons, at the bottom layer
 G = loadChinaMap();
 hold(ax, 'on');
 for i = 1:numel(G.provRings)
@@ -172,7 +172,7 @@ end
 end
 
 function connect(fig, ax, ia, zext, S)
-% 主图放大框与局部放大图之间的连线（图窗归一化坐标）
+% Connectors between the main-map zoom rectangle and inset (normalized figure coordinates)
 [x1, y1] = d2f(fig, ax, zext([1, 1]), zext([4, 3]));
 p = get(ia, 'Position');
 [bx, by] = plotBox(fig, ia);
@@ -185,7 +185,7 @@ plot(ov, [x1(2), bx(2)], [y1(2), by(1)], '--', 'Color', S.hl, 'LineWidth', 0.6);
 end
 
 function [fx, fy] = d2f(fig, ax, x, y)
-% 数据坐标 → 图窗归一化坐标（考虑 daspect 造成的绘图框收缩与居中）
+% Data coordinates → normalized figure coordinates (accounting for plot-box shrinkage and centering due to daspect)
 [bx, by, xl, yl] = plotBox(fig, ax);
 fx = bx(1) + (x - xl(1)) / diff(xl) * diff(bx);
 fy = by(1) + (y - yl(1)) / diff(yl) * diff(by);

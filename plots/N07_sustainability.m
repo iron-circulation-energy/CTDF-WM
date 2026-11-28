@@ -1,11 +1,11 @@
 function N07_sustainability(Z, S, outBase, T)
-%N07_SUSTAINABILITY 补充图 18：各省风光输入需求与三条燃料路线的资源指标（倾斜地图 + 尖峰 + 环带；natSustain 与 natAssess）。
-%   地图按 x' = (lon − 104) + 0.55·(lat − 36)、y' = 0.62·(lat − 36) 倾斜投影，并加浅灰投影；
-%   每省一簇尖峰：主尖峰高度为该省最优路线所需的年风光输入 = 稳定供电量 firmTWh / 该路线族往返效率（Z.rte），
-%   颜色为路线族（铁基 FeL/FeX/FeT、绿氨 NH3L、绿氢 H2S/H2T），周围细尖峰为同一高度按固定比例缩放的装饰簇；
-%   地图下方实心环带为三类路线族的最优省份占比，上方虚线弧注出每 MWh 的风光输入与净耗水（Z.reInput、Z.waterNet），
-%   左上标注燃烧直接排放（Z.directCO2）；右下为尖峰高度的分布图例（低—高）。
-%   T 为 natAssess 的逐省表 R.T（需 name、winner、firmTWh）；缺省时只绘地图与环带。
+%N07_SUSTAINABILITY Supplementary Fig. 18: provincial wind/solar input requirements and resource indicators for three fuel routes (tilted map + spikes + ring bands; natSustain and natAssess).
+%   Tilted map projection x' = (lon − 104) + 0.55·(lat − 36), y' = 0.62·(lat − 36), with a light-gray shadow;
+%   one spike cluster per province: main spike height is annual wind/solar input required by its optimal route = firm supply firmTWh / route-family round-trip efficiency (Z.rte),
+%   colored by route family (iron FeL/FeX/FeT, green ammonia NH3L, green hydrogen H2S/H2T); surrounding thin spikes are decorative clusters scaled from the same height by fixed ratios;
+%   solid ring bands below the map show optimal-province shares of the three route families; dashed arcs above annotate wind/solar input and net water use per MWh (Z.reInput, Z.waterNet),
+%   upper left annotates direct combustion emissions (Z.directCO2); lower right shows a spike-height distribution legend (low—high).
+%   T is natAssess's provincial table R.T (requires name, winner, firmTWh); if omitted, draw only the map and ring bands.
 if nargin < 4
     T = [];
 end
@@ -87,7 +87,7 @@ if ~isempty(T)
     end
     share = [mean(fam == 1), mean(fam == 2), mean(fam == 3)];
 end
-% 环带：路线族占比
+% Ring bands: route-family shares
 cx = 2.0; cy = -1.5; R = 26.5;
 t0 = 200;
 for f = 1:3
@@ -114,7 +114,7 @@ axis(ax, 'equal');
 xlim(ax, [-30, 34]);
 ylim(ax, [-18, 20]);
 ax.Visible = 'off';
-% 尖峰高度图例（低—高）
+% Spike-height legend (low—high)
 al = axes(fig, 'Position', [0.81, 0.11, 0.15, 0.10]);
 hold(al, 'on');
 g = linspace(0, 1, 100);

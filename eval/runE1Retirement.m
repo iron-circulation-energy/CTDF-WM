@@ -1,18 +1,18 @@
 function e1 = runE1Retirement(C, ctrlFactory, years, seeds, opts)
-%RUNE1RETIREMENT E1 改造与直接退役对比（图 5）。
-%   改造情景：以给定控制器（p.exp.e1Method）在测试年份 × 种子的常规工况回合上运行铁—锈闭环系统，
-%   统计评估期失负荷（EUE）、运行成本、弃电量与风光可用电量；
-%   退役情景：retirementCounterfactual（同一评估期的逐小时风光与负荷，完全预见调度，二分法匹配 EUE）。
-%   opts 字段（可选）：spec 附加字段（carbon、h2 覆盖，E6 用）、cache（退役情景 P—EUE 缓存）、type、
-%   altType（为真时另以 p.retire.altTypes 中的其余替代方案（默认 4 h 电池与 100 h 长时储能）计算 e1.resAlt
-%   与 e1.resAlts，图 F17 用；E6 不使用）、
-%   epDir（断点续跑的逐回合缓存目录，见 evalEpisodes；E6 不使用）、
-%   foresightDays（替代方案滚动预见天数，缺省 p.retire.foresightDays；Inf 时不计算有限预见版本）、
-%   e2（E2 结果；给出时计算可靠性—保留价值曲线 e1.curve）。
-%   输出 e1：res（退役反事实结果，含保留资产价值及其容量/电量分解）、retro（改造情景汇总）、episodes。
-%   会计期：res.RV 采用共同会计期（最早到期电厂的剩余寿命，较长寿命资产以残值计入，偏保守）；
-%   res.RVplant 按各电厂自身剩余寿命分摊同一年化成本差（按装机容量加权），res.RVhorizon 为会计期 5—25 年的取值，
-%   二者为会计期的敏感性，不改变 res.RV。
+%RUNE1RETIREMENT E1 retrofit versus direct retirement (Figure 5).
+%   Retrofit case: run the iron–oxide closed-loop system with the specified controller (p.exp.e1Method) over normal-condition episodes for test years × seeds,
+%   collecting evaluation-period unserved energy (EUE), operating cost, curtailed energy, and available wind/solar energy;
+%   Retirement case: retirementCounterfactual (hourly wind/solar and load over the same period, perfect-foresight dispatch, bisection to match EUE).
+%   Optional opts fields: extra spec fields (carbon, h2 overrides for E6), cache (retirement-case P—EUE cache), type,
+%   altType (if true, also evaluate other alternatives in p.retire.altTypes, default 4 h batteries and 100 h long-duration storage, producing e1.resAlt
+%   and e1.resAlts for Figure F17; unused by E6),
+%   epDir (per-episode cache directory for resuming; see evalEpisodes; unused by E6),
+%   foresightDays (alternative's rolling foresight in days, default p.retire.foresightDays; Inf skips the finite-foresight version),
+%   e2 (E2 results; if supplied, compute reliability–retained-value curve e1.curve).
+%   Output e1: res (retirement-counterfactual results, including retained asset value and its capacity/energy decomposition), retro (retrofit summary), episodes.
+%   Accounting period: res.RV uses a common period (remaining life of the earliest-expiring plant; longer-lived assets enter at residual value, a conservative treatment);
+%   res.RVplant allocates the same annualized cost difference by each plant's own remaining life (capacity-weighted); res.RVhorizon covers accounting periods of 5—25 years;
+%   both are accounting-period sensitivities and do not alter res.RV.
 
 p = C.p;
 if nargin < 5
@@ -31,9 +31,9 @@ if isfield(opts, 'h2')
 end
 Tall = {};
 wx = {};
-logi = 0;      % 改造情景物流运费合计（元）
-logiRail = 0;  % 其中铁路部分（元）
-opOnly = 0;    % 运行成本中的机组可变、备用与掺氨部分（元，不含物流与惩罚项）
+logi = 0;      % Total retrofit logistics freight cost (CNY)
+logiRail = 0;  % Railway portion (CNY)
+opOnly = 0;    % Unit variable, backup, and ammonia co-firing components of operating cost (CNY, excluding logistics and penalties)
 for s = seeds(:)'
     ctrl = ctrlFactory(s);
     specs = makeEvalSpecs(p, years, s, {'normal'}, C.cNominal, extra);
@@ -90,9 +90,9 @@ end
 e1.retro = retro;
 e1.episodes = E;
 if isfield(p.retire, 'acct')
-    e1.acct = e1Comprehensive(e1.res, p, C.stats.Phi, retro);   % 全面核算（只改核算，不重跑闭环）
+    e1.acct = e1Comprehensive(e1.res, p, C.stats.Phi, retro);   % Comprehensive accounting (accounting changes only; do not rerun the closed loop)
 end
-% 信息对称：替代方案滚动有限预见（retirementForesight），与完全预见并列报告
+% Symmetric information: rolling finite foresight for alternatives (retirementForesight), reported alongside perfect foresight
 fdays = Inf;
 if isfield(p.retire, 'foresightDays') && ~isempty(p.retire.foresightDays)
     fdays = p.retire.foresightDays;
@@ -108,15 +108,15 @@ if isfinite(fdays)
         e1.acctForesight = e1Comprehensive(rf, p, C.stats.Phi, retro);
     end
 end
-% 可靠性—保留价值曲线：E2 各质量点上同一方法、同一测试年与种子的改造结果，替代方案按各点的 EUE 匹配
+% Reliability–retained-value curve: retrofit results for the same method, test years, and seeds at each E2 mass point; match alternatives to each point's EUE
 if isfield(opts, 'e2') && ~isempty(opts.e2)
     e1.curve = reliabilityCurve(C, wx, opts.e2, p, e1.res.cache);
 end
 end
 
 function T = reliabilityCurve(C, wx, e2, p, cache)
-% 每个质量点 c：改造情景取 E2 中 p.exp.e1Method 的回合（与 E1 相同的测试年 × 种子、常规工况），
-% 替代方案按完全预见调度、二分法匹配该点的 EUE（P—EUE 缓存与质量无关，各点共用），给出保留资产价值与全面核算。
+% At each mass c: use E2 episodes for p.exp.e1Method (same test years × seeds and normal conditions as E1),
+% match alternative EUE by perfect-foresight dispatch and bisection (mass-independent P—EUE cache shared across points), and report retained asset value and comprehensive accounting.
 E = e2.episodes;
 E = E(strcmp(E.method, p.exp.e1Method), :);
 loadMWh = 0;
@@ -130,7 +130,7 @@ for c = cs
     rc = struct('eueMWh', sum(Ec.shedMWh), 'opCost', sum(Ec.cost), 'curMWh', sum(Ec.curMWh), 'REMWh', sum(Ec.REMWh), ...
         'evalDays', height(Ec) * p.exp.evalDays, 'c', c, 'pF', mean(Ec.pF));
     if height(Ec) ~= numel(wx)
-        warning('runE1Retirement:curve', '质量 %.0f t 的回合数 %d 与 E1 评估期数 %d 不一致，跳过。', c, height(Ec), numel(wx));
+        warning('runE1Retirement:curve', 'Skipping mass %.0f t: %d episodes do not match the %d E1 evaluation periods.', c, height(Ec), numel(wx));
         continue;
     end
     r = retirementCounterfactual(C.ctx, wx, rc, struct('type', p.retire.type, 'cache', cache));
@@ -156,7 +156,7 @@ end
 end
 
 function sp = altSpec(p, name)
-% 替代方案参数；p.retire 中已有时直接使用，否则取默认值（100 h 金属—空气类长时储能，参数为情景设定）
+% Alternative parameters: use p.retire values if present, otherwise defaults (100 h metal–air-type long-duration storage, with scenario parameters)
 if isfield(p.retire, name)
     sp = p.retire.(name);
     return;
@@ -165,12 +165,12 @@ switch name
     case 'ldes100'
         sp = struct('capexP', 1500, 'capexE', 150, 'etaCharge', 0.65, 'etaDischarge', 0.65, 'hours', 100);
     otherwise
-        error('runE1Retirement:altType', '未定义的替代方案 %s。', name);
+        error('runE1Retirement:altType', 'Undefined replacement option %s.', name);
 end
 end
 
 function res = addHorizons(res, p)
-% 会计期敏感性：同一年化成本差按不同会计期折现（年化成本差 ΔA = RV/AF(N_common)）
+% Accounting-period sensitivity: discount the same annualized cost difference over different periods (annualized difference ΔA = RV/AF(N_common))
 r = p.retire.discount;
 af = @(N) (r == 0) .* N + (r ~= 0) .* (1 - (1 + r) .^ (-N)) ./ max(r, eps);
 if ~isfield(res, 'detail') || ~isfinite(res.RV)

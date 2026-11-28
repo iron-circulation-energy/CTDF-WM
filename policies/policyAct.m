@@ -1,18 +1,18 @@
 function a = policyAct(obs, w, ctx)
-%POLICYACT 参数化基准库存型联合策略 π_w。只使用状态向量中包含的信息
-%   （物料、品质、上一日出力、当日派生量与 3 日/H 日预测和、当日容量），因此 π_w(s) 是状态的函数，
-%   世界模型可由 (s, w) 学习其后果。
+%POLICYACT Parameterized base-stock joint policy π_w. Uses only information contained in the state vector
+%   (material, quality, previous-day output, current daily quantities and 3-day/H-day forecast sums, current capacity), so π_w(s) is a function of state,
+%   and the world model can learn its consequences from (s, w).
 %
-%   电厂：位置 pos_i = I^Fe_i + 前 H 格在途 − b̂ 的 H 日和（即裕度 + 安全库存）；
-%         储备目标 T_i = kRes_i·δ̄^D_i + I̲_i；替代意愿 λ_i = clip((pos_i − T_i)/(band_i·δ̄^D_i), 0, 1)；
-%         按峰值缺口做最小出力覆盖的机组组合，λ ≥ 0.5 且可替代电量足够时追加开机；
-%         当日能量目标 E_i = Emin_i + must_i + λ_i·(may_i − must_i)（注水分配），
-%         b̄_i = min(可用铁, (1 + slack)·E_i /(η_i·h_Fe))；pos_i < thNH3_i·T_i 时启用掺氨。
-%   还原站：计划还原 = kapRho_j·ρ̄_j·可用率（实际还原量由内层调度按富余电量决定）。
-%   物流：电厂补货目标 S_i = omega·δ̄^D_i + I̲_i + max(r_i, Φ̄_i)·(τ^Fe_i + 1) + fwd·b̂^H_i（不超过料仓），
-%         b̂^H_i = 份额_i·E^H/(η_i·h_Fe) 为未来 H 日必需燃铁量预测（前瞻补货：在预报的低风光期之前把铁运到电厂）；
-%         按覆盖率从低到高分配上游可用铁；枢纽按 hubDays 周转并补足下游缺口；
-%         电厂与枢纽按回运比例 psi 返锈，枢纽锈按还原站锈缺口（kOx_j·δ̄^U_j + S̲_j）分配，均不超过目的地剩余料仓。
+%   Plants: position pos_i = I^Fe_i + in-transit mass in the first H slots − H-day sum of b̂ (i.e., margin + safety inventory);
+%         reserve target T_i = kRes_i·δ̄^D_i + I̲_i; willingness to replace backup λ_i = clip((pos_i − T_i)/(band_i·δ̄^D_i), 0, 1);
+%         commit units to cover the peak deficit with minimum total minimum output; start additional units when λ ≥ 0.5 and replaceable energy is sufficient;
+%         current-day energy target E_i = Emin_i + must_i + λ_i·(may_i − must_i) (water-filling allocation),
+%         b̄_i = min(available iron, (1 + slack)·E_i /(η_i·h_Fe)); enable ammonia co-firing when pos_i < thNH3_i·T_i.
+%   Reduction stations: planned reduction = kapRho_j·ρ̄_j·availability (inner dispatch determines actual reduction from surplus energy).
+%   Logistics: plant replenishment target S_i = omega·δ̄^D_i + I̲_i + max(r_i, Φ̄_i)·(τ^Fe_i + 1) + fwd·b̂^H_i (capped at bin capacity),
+%         b̂^H_i = share_i·E^H/(η_i·h_Fe) is predicted required iron burn over the next H days (forward replenishment: deliver iron before forecast low-wind/solar periods);
+%         allocate available upstream iron by ascending coverage; hubs turn inventory over according to hubDays and cover downstream shortfalls;
+%         plants and hubs return oxide at fraction psi; allocate hub oxide by station oxide shortfall (kOx_j·δ̄^U_j + S̲_j), always within remaining destination-bin capacity.
 
 p = ctx.p;
 topo = ctx.topo;
@@ -30,7 +30,7 @@ eRed = obs.eRedEff;
 EH = obs.xi(L.xi.EH - L.n);
 pmax = p.plant.pmax(:);
 
-% ---------------- 电厂 ----------------
+% ---------------- Plants ----------------
 arr = zeros(nP, 1);
 posPipe = zeros(nP, 1);
 inPipeAll = zeros(nP, 1);
@@ -70,10 +70,10 @@ E = o .* (Emin + mustA + lam .* (mayA - mustA));
 bcap = o .* min(av, E * (1 + p.policy.burnSlack) ./ (eta * hFe));
 beta = (o & nh3ok) .* p.plant.betaMax(:);
 
-% ---------------- 还原站 ----------------
+% ---------------- Reduction stations ----------------
 rho = w.kapRho(:) .* p.station.rhoMax(:) .* obs.rhoAvail(:);
 
-% ---------------- 物流 ----------------
+% ---------------- Logistics ----------------
 f = zeros(nE, 1);
 used = zeros(nE, 1);
 Fcap = obs.Fcap(:);
@@ -124,7 +124,7 @@ for r = 1:nP
         end
     end
 end
-% 枢纽补货
+% Hub replenishment
 for h = 1:topo.nH
     g = topo.H(h);
     served = [];
@@ -155,7 +155,7 @@ for h = 1:topo.nH
         end
     end
 end
-% 电厂返锈
+% Plant oxide returns
 for i = 1:nP
     g = topo.P(i);
     amt = w.psi * (x(idx.IOx(i)) + (1 - p.plant.loss(i)) * bcap(i));
@@ -173,7 +173,7 @@ for i = 1:nP
         end
     end
 end
-% 枢纽转运锈
+% Hub oxide transfers
 for h = 1:topo.nH
     g = topo.H(h);
     amt = x(idx.HOx(h));

@@ -1,11 +1,11 @@
 function o = storageDispatchRolling(w, P, sp, p, W, vMult)
-%STORAGEDISPATCHROLLING 替代方案的滚动有限预见调度：与改造情景的信息条件对称。
+%STORAGEDISPATCHROLLING Rolling finite-foresight dispatch for alternatives: symmetric information conditions with retrofit.
 %   o = storageDispatchRolling(w, P, sp, p, W, vMult)
-%   每日求解一次覆盖未来 W 天（含当日）的逐小时线性规划（storageWindowLP），只执行当日 24 h，储能量逐日传递；
-%   W 天之外的未来以窗口末储能量的单位价值 v_S = vMult·c^bk·η_d 表示（储能放出 1 MWh 电量替代备用机组的燃料与碳成本），
-%   vMult 由 retirementForesight 在参考功率下按评估期总成本最小选取（在评估期内选取，对替代方案有利）。
-%   年末储能量与初值 e_0 = 0.5·E_cap 之差按 v_S 计入运行成本（多存的电量记为收益），对应完全预见口径的末端约束 e_N ≥ e_0。
-%   输出字段与 storageDispatchLP 相同：eue、op、cur、RE，另含 eEnd、vS。
+%   Solve an hourly LP (storageWindowLP) each day over the next W days (including today); execute only today's 24 h and carry stored energy forward daily;
+%   represent the future beyond W days by terminal stored-energy unit value v_S = vMult·c^bk·η_d (1 MWh discharged replaces backup fuel and carbon costs),
+%   with vMult selected by retirementForesight at reference power to minimize total evaluation-period cost (selection within the evaluation period favors the alternative).
+%   Charge the difference between year-end stored energy and initial e_0 = 0.5·E_cap to operating costs at v_S (extra stored energy is a benefit), corresponding to perfect-foresight terminal constraint e_N ≥ e_0.
+%   Output fields match storageDispatchLP: eue, op, cur, RE, plus eEnd, vS.
 
 RE = reshape(w.RE, 24, []);
 D = reshape(w.D, 24, []);
@@ -15,7 +15,7 @@ cBk = p.backup.fuelCost + w.carbon * p.backup.ef;
 vS = vMult * cBk * sp.etaDischarge;
 e = 0.5 * Ecap;
 e0 = e;
-u = 0;          % 上一执行段末的燃机在线容量（运行约束开启时传递，避免每日重复计启动）
+u = 0;          % Online turbine capacity at the end of the previous executed segment (passed forward when operating constraints are enabled, avoiding repeated daily startup counting)
 o = struct('eue', 0, 'op', 0, 'cur', 0, 'RE', 0);
 for d = 1:nd
     win = d:min(nd, d + W - 1);

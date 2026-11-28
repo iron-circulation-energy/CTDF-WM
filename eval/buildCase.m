@@ -1,8 +1,8 @@
 function C = buildCase(p, W, seedStats)
-%BUILDCASE 由参数构造算例：拓扑、状态索引、闭环周转时间、气象年、训练年统计量、上下文与临界质量。
-%   W 为空时调用 genWeatherYears(p, p.seed)。统计量只用训练年份（p.weather.train）。
-%   名义循环铁总质量 cNominal：p.stats.cNominalMode = 'eps' 取 M_crit(ε)，'crit' 取 M_crit，'fixed' 取 p.stats.cNominalFixed（设计点）。
-%   输出 C：p、topo、idx、Tl、W、stats、ctx、cm、cNominal。
+%BUILDCASE Construct a case from parameters: topology, state indices, closed-loop turnover time, weather years, training-year statistics, context, and critical mass.
+%   If W is empty, call genWeatherYears(p, p.seed). Statistics use training years only (p.weather.train).
+%   Nominal total circulating iron mass cNominal: p.stats.cNominalMode = 'eps' uses M_crit(ε), 'crit' uses M_crit, 'fixed' uses p.stats.cNominalFixed (design point).
+%   Output C: p, topo, idx, Tl, W, stats, ctx, cm, cNominal.
 
 if nargin < 2 || isempty(W)
     W = genWeatherYears(p, p.seed);
@@ -36,6 +36,6 @@ switch lower(p.stats.cNominalMode)
     case 'fixed'
         C.cNominal = p.stats.cNominalFixed;
     otherwise
-        error('buildCase:cNominal', '未知 cNominalMode %s。', p.stats.cNominalMode);
+        error('buildCase:cNominal', 'Unknown cNominalMode %s.', p.stats.cNominalMode);
 end
 end

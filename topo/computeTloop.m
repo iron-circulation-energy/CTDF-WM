@@ -1,23 +1,23 @@
 function Tl = computeTloop(topo, p)
-%COMPUTETLOOP 已执行的闭环运输时延与裕度预测时域 H。
-%   当前日尺度环境支持到货后当日转换和发运，没有额外工序队列。
-%   因此运行口径为 T_loop,i = τ^Fe_i + τ^Ox_i；它不包含排队或等待策略造成的停留。
-%   p.loop 中的非零工序时滞只保存在 Tl.reference 作为假设参照，环境按线路时延执行。
-%   全网 T_loop 取以电厂容量份额为权重的通量加权平均（hMode='mean'）或最大值（hMode='max'），
+%COMPUTETLOOP Implemented closed-loop transport delay and margin-forecast horizon H.
+%   The current daily environment allows conversion and dispatch on the arrival day, with no additional process queues.
+%   Thus the operational definition is T_loop,i = τ^Fe_i + τ^Ox_i; it excludes residence caused by queuing or waiting policies.
+%   Nonzero process lags in p.loop are stored only in Tl.reference as assumed references; the environment executes route delays.
+%   Network-wide T_loop is the throughput-weighted average using plant capacity shares (hMode='mean') or the maximum (hMode='max');
 %   H = ceil(T_loop)。
 %
-%   输出字段：perPlant (nP×1, d)、tauFe、tauOx (nP×1, d)、mean、max、H、share (nP×1)。
+%   output fields: perPlant (nP×1, d), tauFe, tauOx (nP×1, d), mean, max, H, share (nP×1).
 
 nP = topo.nP;
 INF = 1e9;
-% 枢纽到达时延：任一还原站经铁线路到达枢纽 h 的最短时延
+% Hub-arrival delay: shortest delay from any reduction station to hub h along iron routes
 dHubFe = INF * ones(topo.nNodes, 1);
 for e = 1:topo.nE
     if topo.mat(e) == 1 && strcmp(topo.nodeType{topo.from(e)}, 'R') && strcmp(topo.nodeType{topo.to(e)}, 'H')
         dHubFe(topo.to(e)) = min(dHubFe(topo.to(e)), topo.tau(e));
     end
 end
-% 枢纽到还原站的回运时延
+% Return delay from hub to reduction station
 dHubOx = INF * ones(topo.nNodes, 1);
 for e = 1:topo.nE
     if topo.mat(e) == 2 && strcmp(topo.nodeType{topo.from(e)}, 'H') && strcmp(topo.nodeType{topo.to(e)}, 'R')
@@ -49,7 +49,7 @@ for i = 1:nP
     end
 end
 if any(tauFe >= INF) || any(tauOx >= INF)
-    error('computeTloop:path', '存在电厂无法与还原站构成闭环。');
+    error('computeTloop:path', 'At least one plant cannot form a closed loop with a reduction station.');
 end
 
 share = p.plant.pmax(:) / sum(p.plant.pmax);
@@ -78,7 +78,7 @@ switch lower(p.loop.hMode)
     case 'max'
         Tl.H = ceil(Tl.max - 1e-9);
     otherwise
-        error('computeTloop:hMode', 'hMode 只能为 mean 或 max。');
+        error('computeTloop:hMode', 'hMode must be mean or max.');
 end
 Tl.H = max(Tl.H, 1);
 end

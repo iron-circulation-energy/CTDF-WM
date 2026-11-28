@@ -1,8 +1,8 @@
 function grid = buildPTDF(p, topo)
-%BUILDPTDF 区域映射与直流潮流功率转移分布因子（p.grid.useDCPF 为真时启用，默认单区域）。
-%   区域线路 [起点, 终点, x, Fmax]；关联矩阵 A（Lz×Z），B = Aᵀ·diag(1/x)·A，
-%   PTDF(:, 非平衡节点) = diag(1/x)·A(:, 非平衡节点)·B(非平衡, 非平衡)^(−1)，平衡节点列为零。
-%   电厂、还原站按 p.net.nodes 第三列（区域名）映射到 p.grid.zones。
+%BUILDPTDF Regional mapping and DC power-transfer distribution factors (enabled when p.grid.useDCPF is true; single region by default).
+%   Regional lines [origin, destination, x, Fmax]; incidence matrix A (Lz×Z), B = Aᵀ·diag(1/x)·A,
+%   PTDF(:, non-slack nodes) = diag(1/x)·A(:, non-slack nodes)·B(non-slack, non-slack)^(−1); the slack-node column is zero.
+%   Map plants and stations to p.grid.zones using column 3 of p.net.nodes (region name).
 
 g = struct();
 if ~p.grid.useDCPF
@@ -24,7 +24,7 @@ g.plantZone = zeros(topo.nP, 1);
 for i = 1:topo.nP
     z = find(strcmp(zones, topo.nodeRegion{topo.P(i)}));
     if isempty(z)
-        error('buildPTDF:zone', '电厂 %s 的区域 %s 不在 p.grid.zones 中。', topo.nodeNames{topo.P(i)}, topo.nodeRegion{topo.P(i)});
+        error('buildPTDF:zone', 'Plant %s belongs to zone %s, which is not in p.grid.zones.', topo.nodeNames{topo.P(i)}, topo.nodeRegion{topo.P(i)});
     end
     g.plantZone(i) = z;
 end
@@ -32,7 +32,7 @@ g.stationZone = zeros(topo.nR, 1);
 for j = 1:topo.nR
     z = find(strcmp(zones, topo.nodeRegion{topo.R(j)}));
     if isempty(z)
-        error('buildPTDF:zone', '还原站 %s 的区域 %s 不在 p.grid.zones 中。', topo.nodeNames{topo.R(j)}, topo.nodeRegion{topo.R(j)});
+        error('buildPTDF:zone', 'Reduction station %s belongs to zone %s, which is not in p.grid.zones.', topo.nodeNames{topo.R(j)}, topo.nodeRegion{topo.R(j)});
     end
     g.stationZone(j) = z;
 end
@@ -40,7 +40,7 @@ g.reShare = p.grid.reShare(:) / sum(p.grid.reShare);
 g.loadShare = p.grid.loadShare(:) / sum(p.grid.loadShare);
 g.bkShare = p.grid.backupShare(:) / sum(p.grid.backupShare);
 if numel(g.reShare) ~= Z || numel(g.loadShare) ~= Z || numel(g.bkShare) ~= Z
-    error('buildPTDF:share', '区域份额向量长度须等于区域数。');
+    error('buildPTDF:share', 'The zone-share vector length must equal the number of zones.');
 end
 Lz = size(p.grid.lines, 1);
 A = zeros(Lz, Z);

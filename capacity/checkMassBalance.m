@@ -1,16 +1,16 @@
 function out = checkMassBalance(ctx, W, years, c, nDays, seed)
-%CHECKMASSBALANCE 活动质量守恒与荷电状态恒等式的数值检查。
-%   在 dispatchMode = 'direct' 下以随机动作连续仿真 nDays 天（跨气象年片段衔接，物料状态逐段传递）：
-%     随机燃铁量 b ~ U(0, 1.2)·(当日可用铁)、随机还原量 ρ ~ U(0, 1.2)·(当日可用锈)（超出部分由环境截断并记录）、
-%     随机发运量（每条线路以 0.5 概率发运 U(0,1)·F̄_e，环境截断到源节点库存）。
-%   逐日检查：
-%     (1) 全网守恒 |1ᵀx_{k+1} − c| / c（环境内部容差 1e−9 时即报错）；
-%     (2) 荷电状态恒等式 SOC_{k+1} − SOC_k = (Σ_j ρ_{j,k} + Σ_j u_{j,k} − Σ_i b_{i,k}) / c；
-%         同时报告补铁项 Σu/c 的量级；
-%     (3) 锈总量恒等式 ΔOx = Σ(1 − ℓ_i)b_i − Σρ_j，储备恒等式 ΔV = Σℓ_i b_i − Σu_j；
-%     (4) 非负性 min(x) ≥ −1e−9·c。
-%   输入：W 气象年结构体数组，years 使用的年份（取训练年），c 循环铁总质量（t），nDays 仿真天数。
-%   输出 out：maxConsRel、maxSocErr、maxOxErr、maxVErr、minX、maxMakeupTerm、nDays、nShortFe、nShortOx、pass。
+%CHECKMASSBALANCE Numerical checks of active-mass conservation and the state-of-charge identity.
+%   Under dispatchMode = 'direct', simulate nDays consecutive days with random actions (join weather-year segments and pass material states between segments):
+%     random iron burn b ~ U(0, 1.2)·(iron available that day), random reduction ρ ~ U(0, 1.2)·(oxide available that day) (the environment clips and records excess requests),
+%     random shipments (each link ships U(0,1)·F̄_e with probability 0.5; the environment clips to source-node inventory).
+%   Check each day:
+%     (1) Network conservation |1ᵀx_{k+1} − c| / c (the environment raises an error at its internal tolerance of 1e−9);
+%     (2) State-of-charge identity SOC_{k+1} − SOC_k = (Σ_j ρ_{j,k} + Σ_j u_{j,k} − Σ_i b_{i,k}) / c;
+%         also report the magnitude of the iron makeup term Σu/c;
+%     (3) Total-oxide identity ΔOx = Σ(1 − ℓ_i)b_i − Σρ_j, and reserve identity ΔV = Σℓ_i b_i − Σu_j;
+%     (4) Nonnegativity min(x) ≥ −1e−9·c.
+%   Inputs: W, a struct array of weather years; years, the years used (training years); c, total circulating iron mass (t); nDays, simulation days.
+%   Output out: maxConsRel, maxSocErr, maxOxErr, maxVErr, minX, maxMakeupTerm, nDays, nShortFe, nShortOx, pass.
 
 p = ctx.p;
 idx = ctx.idx;
@@ -49,7 +49,7 @@ while done < nDays
         soc0 = env.soc();
         ox0 = sum(x0(oxMask));
         v0 = x0(idx.V);
-        % 当日可用量（含到达）
+        % Amount available that day (including arrivals)
         arrFe = zeros(idx.n, 1);
         for e = 1:ctx.topo.nE
             arrFe(idx.lineTgt(e)) = arrFe(idx.lineTgt(e)) + x0(idx.qFirst(e));

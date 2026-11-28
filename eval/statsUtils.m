@@ -1,15 +1,15 @@
 function varargout = statsUtils(op, varargin)
-%STATSUTILS 统计工具。用法：
-%   [mu, sd, lo, hi] = statsUtils('meanCI', x)            均值、标准差与 t 分布 95% 置信区间（x 为向量，忽略 NaN）
-%   [pval, dMean, n] = statsUtils('pairedT', a, b)         配对 t 检验（双侧），a、b 为同一（年份, 种子, 工况）配对的样本
-%   [lo, hi] = statsUtils('bootCI', x, fun, B, seed)       百分位自助法 95% 置信区间
-%   F = statsUtils('tcdf', t, nu)                          学生 t 分布累积分布函数（由不完全 Beta 函数计算）
-%   q = statsUtils('tinv', p, nu)                          学生 t 分布分位数（二分法求解）
-%   [b, sse] = statsUtils('knee2seg', x, y)                连续两段线性拟合 y = β0 + β1·min(x − b, 0) + β2·max(x − b, 0)，
-%                                                          在细网格上取残差平方和最小的断点 b（E2 拐点方法一）
-%   [b, kap] = statsUtils('kneeCurv', x, y, bw)            Nadaraya–Watson 高斯核平滑后（带宽 bw 为 x 跨度的比例，缺省 0.08），
-%                                                          在归一化坐标下取曲率 |y''|/(1 + y'^2)^(3/2) 最大点（E2 拐点方法二）
-%   T = statsUtils('summaryTable', T, keys, metrics)       按 keys 分组，输出各指标的均值、标准差与 95% 置信区间
+%STATSUTILS Statistical utilities. Usage:
+%   [mu, sd, lo, hi] = statsUtils('meanCI', x)            Mean, standard deviation, and Student-t 95% confidence interval (x is a vector; ignore NaN)
+%   [pval, dMean, n] = statsUtils('pairedT', a, b)         Paired t-test (two-sided); a and b are samples paired by (year, seed, scenario)
+%   [lo, hi] = statsUtils('bootCI', x, fun, B, seed)       Percentile-bootstrap 95% confidence interval
+%   F = statsUtils('tcdf', t, nu)                          Student-t cumulative distribution function (computed using the incomplete Beta function)
+%   q = statsUtils('tinv', p, nu)                          Student-t quantile (solved by bisection)
+%   [b, sse] = statsUtils('knee2seg', x, y)                Continuous two-segment linear fit y = β0 + β1·min(x − b, 0) + β2·max(x − b, 0),
+%                                                          select breakpoint b minimizing residual sum of squares on a fine grid (E2 knee method 1)
+%   [b, kap] = statsUtils('kneeCurv', x, y, bw)            After Nadaraya–Watson Gaussian-kernel smoothing (bandwidth bw as a fraction of x range, default 0.08),
+%                                                          select the maximum-curvature point |y''|/(1 + y'^2)^(3/2) in normalized coordinates (E2 knee method 2)
+%   T = statsUtils('summaryTable', T, keys, metrics)       Group by keys; output each metric's mean, standard deviation, and 95% confidence interval
 
 switch lower(op)
     case 'meanci'
@@ -40,7 +40,7 @@ switch lower(op)
     case 'summarytable'
         varargout{1} = summaryTable(varargin{:});
     otherwise
-        error('statsUtils:op', '未知操作 %s。', op);
+        error('statsUtils:op', 'Unknown operation %s.', op);
 end
 end
 

@@ -1,17 +1,17 @@
 function N = natLoadInputs(n)
-%NATLOADINPUTS 读取全国评估输入数据（data/national/*.csv，来源与许可见 README“全国评估数据”）并整理为省级结构。
-%   N = natLoadInputs(n)，n 为 params_national()。参与评估的是 31 个省级行政区（港澳台缺少 2019 年省级统计，
-%   在地图上照常绘制、标注为未评估）。输出 N：
-%     prov     31 行 table：name、short、gb、lon、lat（标注点）、windMW、windHours、windCurt（%）、pvMW、consGWh、
-%              reShare、nhShare（%）、phiW（风电容量占比）、hydroShare（水电消纳占比）、saltTier（无盐穴记录为 Inf）、saltSites、
-%              gwAll、gwYoung（GW）、nYoung、yearYoung（容量加权平均投运年）、coalLon、coalLat（搁浅风险机组容量加权
-%              中心；无此类机组时取全部煤电，仍无则取标注点）、reLon、reLat（风光代表点按 2019 年装机加权的中心）、
-%              dLocal（km，省内风光代表点到搁浅风险机组的铁路里程 = 容量加权大圆距离 × 绕行系数，下限 50 km）
-%     coal     燃煤电厂 table（GPPD），增加 provIdx（0 为港澳台）与 young（投运年 ≥ n.coal.yearMin）
-%     pts      风光代表点 table：provIdx、kind（'wind'/'pv'）、lon、lat、weight（省内同类点权重）、key（缓存文件名）
-%     uhv      特高压直流 table：增加 fromIdx、toIdx
-%     dHub     31×31 铁路里程（km）：dHub(h, i) 为省 h 风光中心到省 i 煤电中心的大圆距离 × 绕行系数
-%     names    31×1 省名（string）
+%NATLOADINPUTS Read national-assessment inputs (data/national/*.csv; sources and licenses in the README national-assessment data section) and organize by province.
+%   N = natLoadInputs(n), where n = params_national(). Assessment covers 31 provincial-level administrative divisions (Hong Kong, Macao, and Taiwan lack 2019 provincial statistics;
+%   still draw them on maps and label them not evaluated). Output N:
+%     prov     31-row table: name, short, gb, lon, lat (label point), windMW, windHours, windCurt (%), pvMW, consGWh,
+%              reShare, nhShare (%), phiW (wind share of capacity), hydroShare (hydropower share of consumption), saltTier (Inf if no salt-cavern record), saltSites,
+%              gwAll, gwYoung (GW), nYoung, yearYoung (capacity-weighted mean commissioning year), coalLon, coalLat (capacity-weighted center of
+%              units at risk of stranding; use all coal units if none, then the label point if still none), reLon, reLat (center of representative wind/solar points weighted by 2019 capacity),
+%              dLocal (km, in-province rail distance from representative renewable points to units at risk of stranding = capacity-weighted great-circle distance × detour factor, minimum 50 km)
+%     coal     Coal-plant table (GPPD), adding provIdx (0 for Hong Kong, Macao, Taiwan) and young (commissioning year ≥ n.coal.yearMin)
+%     pts      Representative wind/solar point table: provIdx, kind ('wind'/'pv'), lon, lat, weight (within-province same-type point weight), key (cache filename)
+%     uhv      UHV DC table: add fromIdx, toIdx
+%     dHub     31×31 rail distances (km): dHub(h, i) is great-circle distance from province h's renewable center to province i's coal center × detour factor
+%     names    31×1 province names (string)
 
 d = n.dataDir;
 rd = @(f) readtable(fullfile(d, f), 'Encoding', 'UTF-8', 'TextType', 'string', 'Delimiter', ',');
@@ -20,7 +20,7 @@ P = P(P.assessed == 1, :);
 st = rd('prov_stats_2019.csv');
 [ok, loc] = ismember(P.prov, st.prov);
 if ~all(ok)
-    error('natLoadInputs:prov', '省级统计缺少：%s。', strjoin(P.prov(~ok), '、'));
+    error('natLoadInputs:prov', 'Provincial statistics are missing for: %s.', strjoin(P.prov(~ok), '、'));
 end
 st = st(loc, :);
 nP = height(P);
@@ -33,10 +33,10 @@ T.consGWh = st.consGWh;
 T.reShare = st.reSharePct;
 T.nhShare = st.nhSharePct;
 T.phiW = st.windMW ./ max(st.windMW + st.pvMW, eps);
-T.hydroShare = max(0, st.reSharePct - st.nhSharePct) / 100;   % 2019 年水电消纳占比（含区外来水）
+T.hydroShare = max(0, st.reSharePct - st.nhSharePct) / 100;   % 2019 hydropower consumption share (including imports from other regions)
 names = T.name;
 
-% 盐穴
+% Salt caverns
 S = rd('salt_cn.csv');
 T.saltTier = inf(nP, 1);
 T.saltSites = strings(nP, 1);
@@ -44,10 +44,10 @@ T.saltSites = strings(nP, 1);
 T.saltTier(loc(ok)) = S.tier(ok);
 T.saltSites(loc(ok)) = S.sites(ok);
 
-% 煤电
+% Coal power
 C = rd('coal_plants_cn.csv');
 [~, C.provIdx] = ismember(C.prov, names);
-C.young = C.year >= n.coal.yearMin;           % 投运年缺失（NaN）视为非搁浅风险机组
+C.young = C.year >= n.coal.yearMin;           % Treat missing commissioning years (NaN) as units not at risk of stranding
 T.gwAll = zeros(nP, 1);
 T.gwYoung = zeros(nP, 1);
 T.nYoung = zeros(nP, 1);
@@ -71,11 +71,11 @@ for i = 1:nP
     end
 end
 
-% 风光代表点
+% Representative wind/solar points
 R = rd('re_points_cn.csv');
 [ok, R.provIdx] = ismember(R.prov, names);
 if ~all(ok)
-    error('natLoadInputs:pts', '风光代表点中有未知省份。');
+    error('natLoadInputs:pts', 'Wind/PV representative sites include unknown provinces.');
 end
 R.key = compose("n%08.3f_%07.3f", R.lon, R.lat);
 R.key = replace(R.key, '.', 'p');
@@ -97,7 +97,7 @@ for i = 1:nP
         sel = C.provIdx == i;
     end
     if any(sel)
-        % 每个风光点到每个电厂的距离，按（风光权重 × 电厂容量）加权平均
+        % Distance from each renewable point to each plant, averaged with weights (renewable-point weight × plant capacity)
         D = natHaversine(lon, lat, C.lon(sel)', C.lat(sel)');
         W = (w / sum(w)) * (C.mw(sel)' / sum(C.mw(sel)));
         T.dLocal(i) = sum(D(:) .* W(:)) * n.rail.detour;
@@ -105,12 +105,12 @@ for i = 1:nP
 end
 T.dLocal = max(T.dLocal, 50);
 
-% 特高压
+% UHV
 U = rd('uhv_dc_cn.csv');
 [~, U.fromIdx] = ismember(U.fromProv, names);
 [~, U.toIdx] = ismember(U.toProv, names);
 if any(U.fromIdx == 0 | U.toIdx == 0)
-    error('natLoadInputs:uhv', '特高压线路中有未知省份。');
+    error('natLoadInputs:uhv', 'UHV lines include unknown provinces.');
 end
 
 N.prov = T;
@@ -119,13 +119,13 @@ N.pts = R;
 N.uhv = U;
 N.dHub = natHaversine(T.reLon, T.reLat, T.coalLon', T.coalLat') * n.rail.detour;
 N.names = names;
-fprintf(['全国评估输入：%d 省；燃煤电厂 %d 座 %.0f GW（其中 %d 年及以后投运 %.0f GW）；风光代表点 %d 个；', ...
-    '特高压直流 %d 回；盐穴记录 %d 省。\n'], nP, nnz(C.provIdx > 0), sum(T.gwAll), n.coal.yearMin, ...
+fprintf(['National inputs: %d provinces; %d coal plants, %.0f GW (commissioned in or after %d: %.0f GW); %d wind/PV representative sites; ', ...
+    '%d UHV DC circuits; salt-cavern records for %d provinces.\n'], nP, nnz(C.provIdx > 0), sum(T.gwAll), n.coal.yearMin, ...
     sum(T.gwYoung), height(R), height(U), nnz(isfinite(T.saltTier)));
 end
 
 function [lo, la] = wCentroid(lon, lat, w)
-% 加权球面中心（三维单位向量加权平均后投回球面）
+% Weighted spherical center (weighted mean of 3D unit vectors, projected back onto the sphere)
 w = w(:) / sum(w);
 x = sum(w .* cosd(lat(:)) .* cosd(lon(:)));
 y = sum(w .* cosd(lat(:)) .* sind(lon(:)));

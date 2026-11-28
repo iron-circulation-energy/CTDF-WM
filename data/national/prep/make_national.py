@@ -1,18 +1,24 @@
-"""全国评估输入数据整理（一次性预处理，结果已随代码提供在 data/national/，MATLAB 端只读取 CSV）。
+"""Prepare national-assessment inputs (one-time preprocessing).
 
-用法：python3 make_national.py <GPPD csv> <省级 GeoJSON> <输出目录>
-  GPPD：WRI Global Power Plant Database v1.3.0（CC BY 4.0），
-        https://github.com/wri/global-power-plant-database（output_database/global_power_plant_database.csv）
-  GeoJSON：用户提供的标准中国省级行政区底图（plots/geo/china_provinces.geojson，EPSG:4490）
+Outputs are already included in data/national/; MATLAB reads only the CSVs.
+Usage: python3 make_national.py <GPPD csv> <provincial GeoJSON> <output directory>
+  GPPD: WRI Global Power Plant Database v1.3.0 (CC BY 4.0),
+        https://github.com/wri/global-power-plant-database (output_database/global_power_plant_database.csv)
+  GeoJSON: user-supplied standard provincial boundary map of China
+           (plots/geo/china_provinces.geojson, EPSG:4490).
 
-输出：
-  coal_plants_cn.csv  中国燃煤电厂（GPPD primary_fuel = Coal 且 source = GCPT），按点在多边形判断所在省份；
-                      落在所有多边形之外（海岸线简化误差）的电厂归入距离最近的省（距离 ≤ 50 km，写入 distKm）。
-  re_points_cn.csv    各省风电、光伏代表点：GPPD 中该省风电（或光伏）电厂按装机加权的“中心点”（medoid，
-                      即到其余电厂加权大圆距离之和最小的实际厂址）；加权均方根距离 > 350 km 且电厂数 ≥ 10 时
-                      用两个代表点（加权 k-medoids，k = 2），权重为各簇装机占比；该省 GPPD 中没有风电厂时取光伏
-                      中心点（method = pvMedoid），仍没有则取省级多边形最大环的顶点均值（method = label）。
-  provinces_cn.csv    省级单元名称、国标码、简称、标注点、是否参与评估（港澳台无 2019 年统计数据，不参与评估）。
+Outputs:
+  coal_plants_cn.csv  Chinese coal plants (GPPD primary_fuel = Coal, source = GCPT), assigned by point-in-polygon tests.
+                      Plants outside all polygons due to coastline simplification are assigned to the nearest province
+                      if within 50 km; the distance is recorded in distKm.
+  re_points_cn.csv    Provincial wind/PV representative sites: capacity-weighted medoids of the corresponding GPPD plants.
+                      Each medoid is an actual plant minimizing the weighted sum of great-circle distances to other plants.
+                      Use two sites (weighted k-medoids, k = 2) when the weighted RMS distance exceeds 350 km and there are
+                      at least 10 plants; weights are the cluster capacity shares. If a province has no GPPD wind plants,
+                      use the PV medoid (method = pvMedoid); if neither exists, use the mean of the vertices of the
+                      largest provincial polygon ring (method = label).
+  provinces_cn.csv    Provincial names, national-standard codes, abbreviations, label points and inclusion flags.
+                      Hong Kong, Macao and Taiwan lack 2019 statistics and are excluded from the assessment.
 """
 import csv
 import json
@@ -56,7 +62,7 @@ def locate(prov, lon, lat):
         for outer, holes, _ in p['polys']:
             if outer.contains_point(pt) and not any(h.contains_point(pt) for h in holes):
                 return i, 0.0
-    # 最近省份（到边界顶点的最小距离）
+    # Nearest province (minimum distance to a boundary vertex).
     best, bd = -1, 1e9
     for i, p in enumerate(prov):
         for _, _, ring in p['polys']:
@@ -75,7 +81,7 @@ def wmedoid(lon, lat, w, idx):
 
 
 def kmedoids2(lon, lat, w, idx, iters=50):
-    # 初值：加权中心点与离它加权距离最远的电厂
+    # Initialize with the weighted medoid and the plant farthest from it by weighted distance.
     k1, _ = wmedoid(lon, lat, w, idx)
     d = hav(lon[k1], lat[k1], lon[idx], lat[idx]) * np.sqrt(w[idx])
     k2 = idx[int(np.argmax(d))]
@@ -103,8 +109,8 @@ def main(gppd, geo, out):
     prov = load_prov(geo)
     rows = list(csv.DictReader(open(gppd, encoding='utf-8')))
     chn = [r for r in rows if r['country'] == 'CHN']
-    # 1 燃煤电厂
-    # 只取 GCPT 来源的记录：GPPD 中其余 72 条中国燃煤记录（Industry About 等）多与 GCPT 记录重复或燃料标注不一致
+    # 1. Coal-fired power plants.
+    # Use GCPT records only: the other 72 Chinese coal records in GPPD (Industry About, etc.) mostly duplicate GCPT entries or have inconsistent fuel labels.
     coal = [r for r in chn if r['primary_fuel'] == 'Coal' and r['source'] == 'GCPT']
     with open(f'{out}/coal_plants_cn.csv', 'w', newline='', encoding='utf-8') as fh:
         wtr = csv.writer(fh)
@@ -114,14 +120,14 @@ def main(gppd, geo, out):
             lon, lat = float(r['longitude']), float(r['latitude'])
             i, d = locate(prov, lon, lat)
             if d > 50:
-                print('远离陆地，跳过：', r['name'], lon, lat, round(d, 1))
+                print('Far from land; skipping:', r['name'], lon, lat, round(d, 1))
                 nout += 1
                 continue
             yr = r['commissioning_year']
             yr = '' if yr == '' else str(int(round(float(yr))))
             wtr.writerow([r['gppd_idnr'], r['name'], prov[i]['name'], f'{lon:.4f}', f'{lat:.4f}',
                           f"{float(r['capacity_mw']):.1f}", yr, r['owner'], r['source'], f'{d:.1f}'])
-    # 2 风光代表点
+    # 2. Representative wind and PV sites.
     with open(f'{out}/re_points_cn.csv', 'w', newline='', encoding='utf-8') as fh:
         wtr = csv.writer(fh)
         wtr.writerow(['prov', 'kind', 'k', 'lon', 'lat', 'weight', 'nPlants', 'mwGPPD', 'rmsKm', 'method', 'siteName'])
@@ -157,7 +163,7 @@ def main(gppd, geo, out):
                 else:
                     wtr.writerow([p['name'], kind, 1, f'{lon[k]:.4f}', f'{lat[k]:.4f}', '1', len(idx), f'{mw:.0f}',
                                   f'{rms:.0f}', 'medoid', sel[k]['name']])
-    # 3 省份列表（名称、国标码、标注点）
+    # 3. Province list (names, national-standard codes and label points).
     with open(f'{out}/provinces_cn.csv', 'w', newline='', encoding='utf-8') as fh:
         wtr = csv.writer(fh)
         wtr.writerow(['prov', 'gb', 'short', 'labelLon', 'labelLat', 'assessed'])

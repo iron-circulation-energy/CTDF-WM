@@ -1,6 +1,6 @@
 function q = quantileLin(x, pr)
-%QUANTILELIN 线性插值分位数（R type 7 规则，即 h = (n − 1)·p + 1；与 MATLAB quantile 的默认规则不同），不依赖统计工具箱。
-%   x 为向量，pr 为概率（标量或向量，取值 0~1）。空向量返回 NaN。
+%QUANTILELIN Linearly interpolated quantile (R type 7: h = (n − 1)·p + 1; differs from MATLAB quantile defaults), without a Statistics Toolbox dependency.
+%   x is a vector; pr contains probabilities (scalar or vector, range 0–1). Return NaN for an empty vector.
 
 x = sort(x(:));
 x = x(~isnan(x));

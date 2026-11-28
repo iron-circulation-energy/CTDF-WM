@@ -1,8 +1,8 @@
 function w = policyBaseStock(ctx, lib)
-%POLICYBASESTOCK 临界循环质量对应的基准库存策略在完整环境中的实现：
-%   电厂侧自由铁目标 F* = δ^D·D_max（按容量份额分配），还原站侧自由锈目标 O* = δ^U·U_max，
-%   正常期按通量补货（omega = kRes），不启用掺氨。参数可超出策略库取值范围，嵌入按范围截断。
-%   流体模型中的同一策略见 fluidLoopSim。
+%POLICYBASESTOCK Implement the base-stock policy corresponding to critical circulating mass in the full environment:
+%   plant-side free-iron target F* = δ^D·D_max (allocated by capacity share), station-side free-oxide target O* = δ^U·U_max,
+%   normal-period replenishment follows throughput (omega = kRes), with no ammonia co-firing. Parameters may exceed policy-library ranges; clip embeddings to their ranges.
+%   For the same policy in the fluid model, see fluidLoopSim.
 
 st = ctx.stats;
 nP = ctx.topo.nP;

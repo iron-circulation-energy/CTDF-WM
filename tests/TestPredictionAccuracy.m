@@ -93,7 +93,7 @@ classdef TestPredictionAccuracy < matlab.unittest.TestCase
             pts=findobj(f,'Tag','PredictionDistance');
             tc.assertEqual(numel(pts),1);
             tc.verifyEqual(numel(pts.XData),2);
-            tc.verifyEqual(pts.YData(:),[2;4],'AbsTol',1e-12);   % 无 raw 时箱体由 W1lo、W1、W1hi 三点代表，均值等于 W1
+            tc.verifyEqual(pts.YData(:),[2;4],'AbsTol',1e-12);   % Without raw data, represent the box by W1lo, W1, and W1hi; the mean equals W1
             sz=pts.SizeData;
             tc.verifyEqual(sz(2)/sz(1),4,'AbsTol',1e-12);
             loop=findobj(f,'Tag','MaterialLoopTime');

@@ -1,7 +1,7 @@
 function f = kde1(x, g, bw)
-%KDE1 一维高斯核密度估计（分箱 + 卷积，等距网格 g，不依赖统计工具箱）。
-%   f = kde1(x, g)：带宽取 Silverman 规则 0.9·min(σ, IQR/1.34)·n^(−1/5)；f = kde1(x, g, bw) 指定带宽。
-%   输出 f 与 g 同尺寸，积分为 1（网格外的样本按截断处理）。
+%KDE1 One-dimensional Gaussian kernel density estimate (binning + convolution, equally spaced grid g, no Statistics Toolbox dependency).
+%   f = kde1(x, g): Silverman bandwidth rule 0.9·min(σ, IQR/1.34)·n^(−1/5); f = kde1(x, g, bw) specifies bandwidth.
+%   Output f has the same size as g and integrates to 1 (samples outside the grid are treated as truncated).
 
 x = double(x(:));
 x = x(isfinite(x));

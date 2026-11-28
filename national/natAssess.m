@@ -1,30 +1,30 @@
 function R = natAssess(n, N, Cl)
-%NATASSESS 全国 31 省评估：季节性储能需求、临界循环铁质量与路线竞争边界。
+%NATASSESS National assessment of 31 provinces: seasonal storage demand, critical circulating iron mass, and route-competition boundaries.
 %   R = natAssess(n, N, Cl)；n = params_national()，N = natLoadInputs(n)，Cl = natClimate(N, n)。
-%   对 n.scenarios 的每个情景各算一遍（情景只改动参数，不改动气象数据），基准情景的逐省结果写入 R.T，
-%   全部情景的汇总写入 R.scen，并导出 n.outDir/national_results.csv、national_scenarios.csv 与 .mat。
+%   Evaluate every scenario in n.scenarios (scenarios change parameters only, not weather data); write baseline provincial results to R.T,
+%   summaries of all scenarios to R.scen, and export n.outDir/national_results.csv, national_scenarios.csv, and .mat.
 %
-%   每省：
-%     储能服务  natStorage(r, d, η_ref, λ, pinQ)，r = φ_W·cf_W + (1 − φ_W)·cf_S（φ_W 为 2019 年风电容量占比），
-%               d 为日负荷指数；η_ref 为铁路线（或情景 h2Service 下氢路线）往返效率。
-%     输入电价  省内风光组合度电成本 LCOE_i × surplusValue（ERA5 校正后多年平均容量因子）。
-%     路线（LCOS，元/kWh 放电量，natCost）：
-%       FeL  省内还原、省内铁路短驳（里程 dLocal）、省内改造煤电燃烧；
-%       FeX  其他省 h 还原（h 的电价与充电利用小时）、跨省铁路运铁（里程 dHub(h, i)）至省 i 电厂，取 h 的最小值；
-%       FeT  特高压送端省 h 就地铁循环（h 的电价、充电利用小时与省内里程），电力经特高压直流送省 i：
-%            LCOS_h/(1 − 线损) + 输电价，取送入省 i 的各回线路的最小值（仅有线路的受端省）；
-%       H2S  省内电解制氢 + 盐穴储氢 + 氢燃机（仅盐穴等级 ≤ saltTierMax 的省）；
-%       H2T  省内电解制氢 + 地面储罐 + 氢燃机；
-%       NH3L 省内电解制氢 + 合成氨 + 液氨储罐 + 省内改造煤电纯氨燃烧（与 FeL 同样复用本省机组）。
-%     临界循环铁质量  以省内 2005 年后投运煤电容量 C_i 作为放电功率，可稳定供应的平均负荷
-%                     P̄_i = min(C_i/P_dis, 本省 2019 年平均负荷)，实际改造容量 = P̄_i·P_dis；
-%                     序列峰值库存 M_sp 与临界循环质量的 M_event（natCapacityCheck）分别乘以 P̄_i，记为就地口径参考值 MtSP；
-%                     汇总量 MtTotal 只计铁基路线获胜的省份，并按获胜路线（FeL、FeX、FeT）各自的充电条件与周转时间重算（MtWin）。
-%     可保留资产价值  搁浅风险机组按 n.coal.life 年直线折算到提前退役年 n.coal.retireYear 的剩余寿命价值
-%                     （单位造价 n.coal.capex），计入最优路线为 FeL 或 FeX（改造本省机组）的省份；另报 ±5 年与扣除改造投资后的净值。
-%     风光结构      φ_W 的几率按 n.svc.windOdds 缩放（mix2024、pv2035 情景改变风电与光伏的相对规模）。
-%     水电          基准情景下各省水电按 2019 年消纳占比视为平稳出力，从日负荷中扣除（n.svc.hydro）。
-%   Cl.years必须为严格递增且连续的真实历年，避免将缺失年份两侧错误拼成连续过程。
+%   For each province:
+%     Storage service  natStorage(r, d, η_ref, λ, pinQ), r = φ_W·cf_W + (1 − φ_W)·cf_S (φ_W is the 2019 wind-capacity share),
+%               where d is the daily load index and η_ref is the iron route's round-trip efficiency (hydrogen under h2Service).
+%     Input electricity price  Provincial wind/solar mix LCOE_i × surplusValue (bias-corrected ERA5 multi-year mean capacity factors).
+%     Routes (LCOS, CNY/kWh discharged, natCost):
+%       FeL  Local reduction, local rail transfer (distance dLocal), and combustion in local retrofitted coal plants;
+%       FeX  Reduction in another province h (using h's electricity price and charging utilization hours), interprovincial iron transport by rail (distance dHub(h, i)) to province i's plants, minimized over h;
+%       FeT  Local iron cycle in UHV sending province h (h's electricity price, charging utilization hours, and local distance), with electricity sent to province i by UHV DC:
+%            LCOS_h/(1 − line loss) + transmission tariff, minimized over lines entering province i (only receiving provinces with lines);
+%       H2S  Local electrolysis + salt-cavern hydrogen storage + hydrogen turbine (only provinces with salt-cavern tier ≤ saltTierMax);
+%       H2T  Local electrolysis + aboveground hydrogen tanks + hydrogen turbine;
+%       NH3L Local electrolysis + ammonia synthesis + liquid-ammonia tanks + pure-ammonia combustion in local retrofitted coal units (reusing local units as in FeL).
+%     Critical circulating iron mass  With coal capacity C_i commissioned after 2005 as discharge power, the firm average load is
+%                     P̄_i = min(C_i/P_dis, provincial 2019 average load), and actual retrofitted capacity = P̄_i·P_dis;
+%                     multiply sequent-peak inventory M_sp and critical circulating-mass event buffer M_event (natCapacityCheck) by P̄_i, recording the local-route reference as MtSP;
+%                     total MtTotal includes only provinces where iron routes win, recalculated with each winning route's (FeL, FeX, FeT) charging conditions and turnover time (MtWin).
+%     Retainable asset value  Remaining-life value of units at risk of stranding, depreciated linearly over n.coal.life years to premature-retirement year n.coal.retireYear
+%                     (unit cost n.coal.capex); include provinces where FeL or FeX wins (retrofitting local units); also report ±5 years and net value after retrofit investment.
+%     Wind/solar mix      Scale the odds of φ_W by n.svc.windOdds (mix2024 and pv2035 alter the relative scale of wind and PV).
+%     Hydropower          Baseline provincial hydropower is steady output at its 2019 consumption share, subtracted from daily load (n.svc.hydro).
+%   Cl.years must contain strictly increasing, consecutive actual calendar years to avoid falsely joining a process across missing years.
 
 if ~isfield(Cl,'years') || ~isnumeric(Cl.years) || ~isreal(Cl.years) || ...
         isempty(Cl.years) || ~isvector(Cl.years) || any(~isfinite(Cl.years)) || ...
@@ -85,17 +85,17 @@ b = R.scen(1, :);
 if isfield(n, 'quiet') && n.quiet
     return;
 end
-fprintf(['全国评估（基准，%d—%d 年 ERA5）：最优路线 FeL %d、FeX %d、FeT %d、H2S %d、H2T %d、NH3L %d 省；', ...
-    '季节性储能自治天数中位数 %.0f d；铁基路线最优省份按获胜路线所需循环铁合计 %.0f Mt（为 2019 年全国粗钢产量的 %.0f%%）；', ...
-    '铁燃料路线最优省份改造煤电 %.0f GW，可保留剩余寿命价值 %.0f 亿元（%.0f—%.0f）。\n'], ...
+fprintf(['National assessment (baseline, ERA5 %d–%d): least-cost routes by province: FeL %d, FeX %d, FeT %d, H2S %d, H2T %d, NH3L %d; ', ...
+    'median seasonal-storage autonomy %.0f d; circulating iron required by the winning routes in iron-leading provinces totals %.0f Mt (%.0f%% of 2019 national crude-steel production); ', ...
+    'retrofitted coal capacity in iron-leading provinces %.0f GW, retained remaining-life value %.0f × 10^8 CNY (%.0f–%.0f).\n'], ...
     R.years(1), R.years(end), b.nFeL, b.nFeX, b.nFeT, b.nH2S, b.nH2T, b.nNH3L, b.medD, b.MtTotal, 100 * b.steelShare, ...
     b.gwFeWin, b.assetBn, b.assetBnLo, b.assetBnHi);
 if isfield(R, 'Tport')
     pn = fieldnames(R.Tport);
     for q = 1:numel(pn)
         bq = R.scen(R.scen.name == string(pn{q}), :);
-        fprintf(['全国组合优化（%s）：%d 省求解；铁基路线在最优组合中承担 ≥ %.0f%% 放电量的省份 %d 个（与其他路线共存 %d 个）；', ...
-            '全国储能放电量份额 铁 %.0f%%、氨 %.0f%%、氢 %.0f%%；组合相对最优单一路线降本 中位数 %.1f%%、按电量加权 %.1f%%。\n'], ...
+        fprintf(['National portfolio optimization (%s): %d provinces solved; iron supplies >= %.0f%% of discharge in %d provinces (coexisting with other routes in %d); ', ...
+            'national storage-discharge shares: iron %.0f%%, ammonia %.0f%%, hydrogen %.0f%%; portfolio cost reduction relative to the best single route: median %.1f%%, energy-weighted %.1f%%.\n'], ...
             bq.label, bq.nPortProv, 100 * getfOr(n, 'portfolio', 'minShare', 0.05), bq.nFeInPort, bq.nMixed, ...
             100 * bq.feSharePort, 100 * bq.nh3SharePort, 100 * bq.h2SharePort, 100 * bq.mixGainMed, 100 * bq.mixGainWeighted);
         fn = 'national_portfolio.csv';
@@ -154,11 +154,11 @@ for i = 1:nP
         dl = dl(:)';
     end
     if n.svc.hydro
-        dl = dl - P.hydroShare(i);                  % 水电按 2019 年消纳占比平稳出力，风光 + 储能承担其余负荷
+        dl = dl - P.hydroShare(i);                  % Hydropower provides steady output at its 2019 consumption share; wind/solar + storage serve the remaining load
     end
     phi = P.phiW(i);
     o = windOdds(n);
-    phi = phi * o / (phi * o + 1 - phi);             % 风电容量占比的几率按情景缩放
+    phi = phi * o / (phi * o + 1 - phi);             % Scale wind-capacity-share odds by scenario
     phiUsed(i) = phi;
     r = phi * cw + (1 - phi) * cs;
     rAll{i} = r;
@@ -195,9 +195,9 @@ H2S = nan(nP, 1);
 H2T = nan(nP, 1);
 NH3L = nan(nP, 1);
 hubX = zeros(nP, 1);
-shX = cell(nP, 1);                                   % 跨省运铁最优送端的路线服务（获胜路线铁质量用）
+shX = cell(nP, 1);                                   % Route service at the optimal source for interprovincial iron transport (for winning-route iron mass)
 loopX = nan(nP, 1);
-shT = cell(nP, 1);                                   % 送端特高压最优线路的送端路线服务
+shT = cell(nP, 1);                                   % Source-side route service for the optimal UHV line
 hT = zeros(nP, 1);
 lineT = strings(nP, 1);
 compFeL = zeros(nP, 4);
@@ -259,8 +259,8 @@ for i = 1:nP
         NH3L(i) = natCost('nh3', svcNH3{i}, pin(i), n, 0, 0);
     end
 end
-% 氨掺烧上限 β < 1：单一路线 NH3L 变为同一机组的氨—铁掺烧（放电量 β 来自氨、1 − β 来自就地铁循环），
-% 成本按放电量份额加权；本省铁循环不可行时该路线不可行。
+% Ammonia co-firing ceiling β < 1: single route NH3L becomes ammonia–iron co-firing in the same unit (discharge share β from ammonia, 1 − β from the local iron cycle),
+% with costs weighted by discharge-energy shares; infeasible if the local iron cycle is infeasible.
 betaNH3 = 1;
 if isfield(n.nh3, 'blendMax') && ~isempty(n.nh3.blendMax)
     betaNH3 = n.nh3.blendMax;
@@ -281,27 +281,27 @@ bestFe = min([FeL, FeX, FeT], [], 2, 'omitnan');
 bestH2 = min([H2S, H2T], [], 2, 'omitnan');
 bestNH3 = NH3L;
 
-% 搁浅风险机组（情景 young2010 改变投运年下限）与剩余寿命价值
+% Units at risk of stranding (young2010 changes the commissioning-year cutoff) and remaining-life value
 Trs = n.coal.retireYear + [-5, 0, 5];
-A = zeros(nP, 3);                                    % 亿元，按直线折算到提前退役年的剩余寿命价值
+A = zeros(nP, 3);                                    % 100 million CNY, remaining-life value depreciated linearly to the premature-retirement year
 for j = 1:3
     remF = max(0, C.year(young) + n.coal.life - Trs(j)) / n.coal.life;
     A(:, j) = accumarray(C.provIdx(young), C.mw(young) * 1e3 * n.coal.capex .* remF, [nP, 1]) / 1e8;
 end
-feWin = winner == "FeL" | winner == "FeX";           % 改造本省机组的路线（FeT 改造的是送端省机组，不计入受端省）
-coalWin = feWin | winner == "NH3L";                 % 复用本省煤电的全部燃料路线（铁或氨）
+feWin = winner == "FeL" | winner == "FeX";           % Routes retrofitting local units (FeT retrofits units in the sending province, excluded from the receiving province)
+coalWin = feWin | winner == "NH3L";                 % All fuel routes reusing local coal plants (iron or ammonia)
 
-% 临界循环铁质量（以搁浅风险煤电容量为放电功率）
+% Critical circulating iron mass (using at-risk coal capacity as discharge power)
 eOut = f.etaSt * f.hFe;
-% 以搁浅风险机组为放电功率可稳定供应的平均负荷，不超过本省 2019 年平均负荷（多余机组服务外送或退役，不计入）
+% Firm average load supplied by at-risk units as discharge capacity, capped at provincial 2019 average load (surplus units serve exports or retire and are excluded)
 pk = cellfun(@(t) t.peakFe, th);
-Pbar = min(gwY * 1e3 ./ pk, P.consGWh * 1e3 / 8760);         % MW 平均负荷
-retroGW = Pbar .* pk / 1e3;                                  % 实际改造容量（GW）
+Pbar = min(gwY * 1e3 ./ pk, P.consGWh * 1e3 / 8760);         % MW average load
+retroGW = Pbar .* pk / 1e3;                                  % Actual retrofitted capacity (GW)
 retroShare = retroGW ./ max(gwY, eps);
 Msp = cellfun(@(t) t.Msp, th) .* Pbar / 1e6;                   % Mt
 Mevent = cellfun(@(t) t.Mevent, th) .* Pbar / 1e6;
-% 获胜路线的循环铁量（Mt）：就地铁循环取本省口径；跨省运铁按送端充电条件与跨省周转时间重算；
-% 送端特高压按送端储能（含线损）与送端周转时间重算，稳定供电负荷取送端改造容量与受端负荷的较小者；非铁路线为 0。
+% Winning-route circulating iron mass (Mt): local iron uses local conditions; interprovincial transport is recalculated with source charging conditions and interprovincial turnover time;
+% source-side UHV is recalculated with source storage (including line losses) and turnover time, with firm load limited by source retrofitted capacity and receiving load; noniron routes use 0.
 MtWin = zeros(nP, 1);
 MtWinThm = zeros(nP, 1);
 for i = 1:nP
@@ -353,38 +353,38 @@ T.saltTier = P.saltTier;
 T.gwYoung = gwY;
 T.retroGW = retroGW;
 T.hydroShare = P.hydroShare;
-T.assetAllBn = A(:, 2);                              % 搁浅风险机组在提前退役年的剩余寿命价值（亿元）
-T.assetBn = A(:, 2) .* retroShare .* feWin;         % 铁路线胜出省份实际改造部分可保留的价值（按改造容量比例）
-T.assetBnLo = A(:, 3) .* retroShare .* feWin;       % 提前退役年 +5 年：较低剩余价值
-T.assetBnHi = A(:, 1) .* retroShare .* feWin;       % 提前退役年 −5 年：较高剩余价值
-T.retrofitBn = n.fe.capRetro * retroGW * 1e6 / 1e8 .* feWin;   % 改造投资（亿元）
-T.assetCoalBn = A(:, 2) .* retroShare .* coalWin;   % 铁或氨燃料路线胜出省份可保留的价值
+T.assetAllBn = A(:, 2);                              % Remaining-life value of at-risk units in the premature-retirement year (100 million CNY)
+T.assetBn = A(:, 2) .* retroShare .* feWin;         % Retainable value of the actual retrofitted portion in iron-winning provinces (proportional to retrofitted capacity)
+T.assetBnLo = A(:, 3) .* retroShare .* feWin;       % Premature-retirement year +5 years: lower residual value
+T.assetBnHi = A(:, 1) .* retroShare .* feWin;       % Premature-retirement year −5 years: higher residual value
+T.retrofitBn = n.fe.capRetro * retroGW * 1e6 / 1e8 .* feWin;   % Retrofit investment (100 million CNY)
+T.assetCoalBn = A(:, 2) .* retroShare .* coalWin;   % Retainable value in provinces where iron or ammonia fuel routes win
 T.PbarGW = Pbar / 1e3;
 T.firmTWh = Pbar * 8760 / 1e6;
 T.firmShare = T.firmTWh * 1e3 ./ P.consGWh;
-T.MtSP = Msp;                                        % 就地铁循环口径的参考循环铁量（全部省份，与获胜路线无关）
+T.MtSP = Msp;                                        % Reference circulating iron mass for local iron cycles (all provinces, independent of the winning route)
 T.MtThm = Mevent;
-T.MtWin = MtWin;                                     % 获胜路线为铁基路线时的循环铁量（其余省份为 0）
+T.MtWin = MtWin;                                     % Circulating iron mass where an iron-based route wins (0 in other provinces)
 T.MtWinThm = MtWinThm;
-T.thmRatio = cellfun(@(t) t.Mevent / max(t.Msp, eps), th);          % 与容量无关（每 MW）
-T.tPerMW = cellfun(@(t) t.Msp, th) ./ cellfun(@(t) t.peakFe, th);   % t 铁 / MW 改造容量
+T.thmRatio = cellfun(@(t) t.Mevent / max(t.Msp, eps), th);          % Independent of capacity (per MW)
+T.tPerMW = cellfun(@(t) t.Msp, th) ./ cellfun(@(t) t.peakFe, th);   % t iron / MW retrofitted capacity
 T.Dmax = cellfun(@(t) t.Dmax, th);
 T.lowFreq = cellfun(@(t) t.lowFreq, th);
 T.loopDays = loopL;
-% 组合优化（日尺度容量扩展线性规划，natPortfolio）：多条路线共同满足同一放电需求，与单一路线“择一”对照
+% Portfolio optimization (daily capacity-expansion LP, natPortfolio): multiple routes jointly meet the same discharge demand, compared with selecting a single route
 T.portOK = false(nP, 1);
-T.portCost = nan(nP, 1);                             % 元/MWh 放电量
-T.singleBest = nan(nP, 1);                           % 同一线性规划下最优单一路线的成本（元/MWh）
+T.portCost = nan(nP, 1);                             % CNY/MWh discharged
+T.singleBest = nan(nP, 1);                           % Cost of the best single route under the same linear program (CNY/MWh)
 T.singleBestRoute = strings(nP, 1);
-T.mixGain = nan(nP, 1);                              % 组合相对最优单一路线的成本降低比例
+T.mixGain = nan(nP, 1);                              % Portfolio cost reduction relative to the best single route
 T.shareFe = zeros(nP, 1);
 T.shareH2S = zeros(nP, 1);
 T.shareH2T = zeros(nP, 1);
 T.shareNH3 = zeros(nP, 1);
-T.portEoutTWh = zeros(nP, 1);                        % 省级储能年放电量（TWh）
+T.portEoutTWh = zeros(nP, 1);                        % Provincial annual storage discharge (TWh)
 if isfield(n, 'portfolio') && isfield(n.portfolio, 'enable') && n.portfolio.enable
     for i = 1:nP
-        Lmean = P.consGWh(i) * 1e3 / 8760;           % MW 平均负荷
+        Lmean = P.consGWh(i) * 1e3 / 8760;           % MW average load
         capCoal = gwY(i) * 1e3 / max(Lmean, eps);
         saltOK = P.saltTier(i) <= n.h2.saltTierMax;
         po = natPortfolio(svc{i}, pin(i), n, capCoal, saltOK, P.dLocal(i), loopL(i));
@@ -404,7 +404,7 @@ if isfield(n, 'portfolio') && isfield(n.portfolio, 'enable') && n.portfolio.enab
         best = inf;
         for k = 1:numel(po.techs)
             if strcmp(po.techs{k}, 'NH3') && betaNH3 < 1
-                continue;                            % 掺烧上限下氨不能单独供电
+                continue;                            % Ammonia cannot supply power alone under the co-firing ceiling
             end
             ps = natPortfolio(svc{i}, pin(i), n, capCoal, saltOK, P.dLocal(i), loopL(i), po.techs(k));
             if ps.ok && ps.costPerMWh < best
@@ -454,9 +454,9 @@ s.medD = median(T.D);
 s.medFeL = median(T.FeL);
 s.medH2T = median(T.H2T);
 s.medNH3L = median(T.NH3L, 'omitnan');
-s.MtTotal = sum(T.MtWin,'omitnan');                 % 铁基路线获胜省份按获胜路线汇总的循环铁量
+s.MtTotal = sum(T.MtWin,'omitnan');                 % Aggregate circulating iron mass by winning route in iron-winning provinces
 s.MtThmTotal = sum(T.MtWinThm,'omitnan');
-s.MtRefAll = sum(T.MtSP,'omitnan');                  % 全部省份就地铁循环口径的参考总量（不用于路线结论）
+s.MtRefAll = sum(T.MtSP,'omitnan');                  % Reference total for local iron cycles in all provinces (not used for route conclusions)
 s.nFeChargeInfeasible = nnz(~T.feChargeFeasible);
 s.nNoFeasibleRoute = nnz(w == "infeasible");
 if ismember('portOK', T.Properties.VariableNames) && any(T.portOK)
@@ -467,13 +467,13 @@ if ismember('portOK', T.Properties.VariableNames) && any(T.portOK)
     ok = T.portOK;
     wE = T.portEoutTWh(ok);
     s.nPortProv = nnz(ok);
-    s.nFeInPort = nnz(ok & T.shareFe >= ms);           % 铁基路线在最优组合中承担 ≥ minShare 放电量的省份数
-    s.feSharePort = sum(T.shareFe(ok) .* wE) / max(sum(wE), eps);   % 全国储能放电量中铁基路线的份额
+    s.nFeInPort = nnz(ok & T.shareFe >= ms);           % Number of provinces where iron-based routes supply ≥ minShare of discharge in the optimal portfolio
+    s.feSharePort = sum(T.shareFe(ok) .* wE) / max(sum(wE), eps);   % Iron-based share of national storage discharge
     s.nh3SharePort = sum(T.shareNH3(ok) .* wE) / max(sum(wE), eps);
     s.h2SharePort = sum((T.shareH2S(ok) + T.shareH2T(ok)) .* wE) / max(sum(wE), eps);
     s.mixGainMed = median(T.mixGain(ok), 'omitnan');
     s.mixGainWeighted = sum(T.mixGain(ok) .* wE, 'omitnan') / max(sum(wE), eps);
-    s.nMixed = nnz(ok & (T.shareFe >= ms) & (T.shareFe <= 1 - ms));   % 铁与其他路线共存的省份数
+    s.nMixed = nnz(ok & (T.shareFe >= ms) & (T.shareFe <= 1 - ms));   % Number of provinces where iron coexists with other routes
 else
     s.nPortProv = 0; s.nFeInPort = NaN; s.feSharePort = NaN; s.nh3SharePort = NaN; s.h2SharePort = NaN;
     s.mixGainMed = NaN; s.mixGainWeighted = NaN; s.nMixed = NaN;

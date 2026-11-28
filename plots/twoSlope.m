@@ -1,6 +1,6 @@
 function t = twoSlope(v, vmin, vmax)
-%TWOSLOPE 以 0 为中心的双斜率归一化：v = vmin → 0，v = 0 → 0.5，v = vmax → 1（截断到 [0, 1]）。
-%   用于发散色图在正负范围不对称时保持 0 对应中间色。vmin < 0 < vmax。
+%TWOSLOPE Zero-centered two-slope normalization: v = vmin → 0, v = 0 → 0.5, v = vmax → 1 (clipped to [0, 1]).
+%   Keep 0 at the middle color of a diverging colormap when positive and negative ranges are asymmetric. vmin < 0 < vmax.
 
 t = 0.5 * ones(size(v));
 neg = v < 0;

@@ -1,9 +1,9 @@
 classdef TestCriticalMassSmall < matlab.unittest.TestCase
-    %TESTCRITICALMASSSMALL 临界循环质量与事件风险的小算例（流体模型 fluidLoopSim，两座电厂）：
-    %   (a) c = M_crit：全部对抗序列族下无缺铁断供、无锈阻塞，守恒误差 ≤ 1e−9·c；
-    %   (b) c = 0.9·M_crit：存在违约序列；c < W + 安全库存：初始即不可行；
-    %   (c) 事件风险：'rustFirst' 分配下单次低风光事件的断供阈值 D* = ⌊(c − M_0)/δ^D⌋ + 1；
-    %   (d) 还原功率上限低于 Φ̄ + δ^U 时报告功率违约。
+    %TESTCRITICALMASSSMALL Small critical-circulating-mass and event-risk case (fluidLoopSim fluid model, two plants):
+    %   (a) c = M_crit: no iron-shortage outages or rust blockage across all adversarial sequence families; conservation error ≤ 1e−9·c;
+    %   (b) c = 0.9·M_crit: a violating sequence exists; c < W + safety stock: infeasible initially;
+    %   (c) Event risk: single low-wind/solar-event outage threshold under 'rustFirst' allocation D* = ⌊(c − M_0)/δ^D⌋ + 1;
+    %   (d) Report a power violation when reduction power capacity is below Φ̄ + δ^U.
 
     properties
         fl

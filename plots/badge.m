@@ -1,6 +1,6 @@
 function h = badge(ax, x, y, txt, S, col, varargin)
-%BADGE 关键数字徽标：浅色底、彩色细边框的文字框（模板中的均值与名次标注、图内结论）。
-%   h = badge(ax, x, y, txt, S, col, 名称-值...)，col 为文字与边框颜色；其余参数传给 text（如 'Units','normalized'）。
+%BADGE Key-number badge: text box with a pale background and thin colored border (template mean/rank annotations and in-figure conclusions).
+%   h = badge(ax, x, y, txt, S, col, name-value...), where col is text/border color; pass remaining arguments to text (e.g., 'Units','normalized').
 if nargin < 6 || isempty(col)
     col = S.hero;
 end

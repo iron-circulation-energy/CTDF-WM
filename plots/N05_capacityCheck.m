@@ -1,7 +1,7 @@
 function N05_capacityCheck(R, S, outBase)
-%N05_CAPACITYCHECK 补充图 18：各省事件缓冲质量与多年循环库存的对照（t 铁/MW 改造容量，对数坐标）。
-%   横轴：序列峰值储能能量折算的铁库存 + 在途量（多年累计亏欠）；纵轴：事件缓冲质量（单次最长事件）；
-%   颜色为低风光日频率；对角线为 1:1，阴影为 ±25%。
+%N05_CAPACITYCHECK Supplementary Figure 12: provincial event-buffer mass versus multi-year circulating inventory (t iron/MW retrofitted capacity, logarithmic axes).
+%   X: iron inventory converted from sequent-peak storage energy + in-transit mass (multi-year cumulative deficit); Y: event-buffer mass (single longest event);
+%   color shows low-wind/solar-day frequency; diagonal is 1:1, shading is ±25%.
 
 T = R.T;
 pk = cellfun(@(t) t.peakFe, R.info.th);
@@ -10,7 +10,7 @@ y = cellfun(@(t) t.Mevent, R.info.th) ./ pk;
 fig = styledFigure(S, 6.4, 5.2);
 ax = axes(fig, 'Position', [0.12, 0.13, 0.70, 0.82]);
 hold(ax, 'on');
-% 坐标范围收紧到数据所在区间（对数坐标两侧各留余量），使各省点位与标注分开
+% Tighten axes to the data range (with margins on both logarithmic ends), separating provincial points and labels
 xl = [min(x) / 1.2, max(x) * 1.5];
 yl = [min(y) / 1.3, max(y) * 1.3];
 g = [min(xl(1), yl(1)), max(xl(2), yl(2))];
@@ -22,7 +22,7 @@ if diff(cl) <= 0
     cl = cl + [-0.01, 0.01];
 end
 scatter(ax, x, y, 40, lf, 'filled', 'MarkerEdgeColor', [1, 1, 1], 'LineWidth', 0.5);
-% 标注避让：按纵向对数位置排序，横向相近的标注之间保持最小间距，移动后以细线连回点位
+% Avoid label overlap: sort by vertical log position, maintain minimum spacing between horizontally close labels, and connect moved labels to points with thin lines
 lx = log10(x(:));
 ly = log10(y(:));
 ty = ly;

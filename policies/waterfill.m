@@ -1,6 +1,6 @@
 function a = waterfill(E, cap, wts)
-%WATERFILL 按权重分配总量 E，单项不超过上限 cap（注水法），超出部分在未饱和项之间按权重再分配。
-%   用于把系统必需电量与可替代电量分配到各电厂。总量超过 Σcap 时截断为 Σcap。
+%WATERFILL Allocate total E by weights with per-item ceilings cap (water filling), redistributing excess among unsaturated items by weight.
+%   Used to allocate system required and substitutable energy to plants. Cap the total at Σcap if exceeded.
 
 cap = max(cap(:), 0);
 wts = max(wts(:), 0);

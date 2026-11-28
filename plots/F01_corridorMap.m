@@ -1,10 +1,10 @@
 function F01_corridorMap(flow, p, S, outBase)
-%F01_CORRIDORMAP 图 F01：研究区域与铁—锈年物流（地图 + 流线 + 节点气泡；模板 1）。
-%   左：全走廊（还原站—枢纽干线）；右：枢纽—电厂节点群放大；左下角为全国位置示意（含南海断续线）。
-%   每条线路画 nY 条细弧线，对应 nY 个测试年（弧度依次递增），颜色为该年的年物流量（百万 t，对数色标）；
-%   铁粉流线较粗、铁锈回运流线较细且弯向另一侧。节点气泡面积 ∝ 容量（还原站 p̄^red、电厂 p̄），枢纽为固定大小。
-%   flow：结构体，字段 F（nE×nY，各线路各测试年的年物流量，t/年）、years（测试年标签）、method。
-%   需要 p.site（节点名称与坐标，haoji 算例）；缺少坐标时不作图。p.siteLines（可选）为铁路、河流的示意走向。
+%F01_CORRIDORMAP Figure F01: study area and annual iron–oxide logistics (map + flow lines + node bubbles; template 1).
+%   Left: full corridor (reduction-station–hub trunk routes); right: enlarged hub–plant cluster; lower-left national locator map includes the South China Sea dashed line.
+%   Draw nY thin arcs per route for nY test years (progressively increasing curvature), colored by annual freight volume (million t, logarithmic scale);
+%   iron-powder flows are thicker; oxide returns are thinner and curve to the opposite side. Node bubble area ∝ capacity (reduction station p̄^red, plant p̄); hubs have fixed size.
+%   flow: structure with F (nE×nY, annual freight volume by route and test year, t/year), years (test-year labels), method.
+%   Requires p.site (node names and coordinates, Haoji case); skip plotting without coordinates. Optional p.siteLines gives schematic rail/river paths.
 
 if ~isfield(p, 'site') || isempty(flow) || ~isfield(flow, 'F')
     return;
@@ -24,7 +24,7 @@ for i = 1:nN
     end
 end
 if any(~isfinite(pos(:)))
-    warning('F01_corridorMap:coord', 'p.site 缺少部分节点坐标，跳过地图。');
+    warning('F01_corridorMap:coord', 'p.site is missing coordinates for some nodes; skipping the map.');
     return;
 end
 typ = p.net.nodes(:, 2);
@@ -38,7 +38,7 @@ L = p.net.lines;
 from = cellfun(@(s) find(strcmp(names, s)), L(:, 1));
 to = cellfun(@(s) find(strcmp(names, s)), L(:, 2));
 isFe = strcmp(L(:, 3), 'Fe');
-F = flow.F / 1e6;                                   % 百万 t/年
+F = flow.F / 1e6;                                   % Million t/year
 nY = size(F, 2);
 pf = F(F > 0);
 if isempty(pf)
@@ -48,7 +48,7 @@ cl = [10 ^ floor(log10(min(pf))), 10 ^ ceil(log10(max(pf)))];
 tcol = @(v) mapColors(S.flow, (log10(max(v, cl(1))) - log10(cl(1))) / diff(log10(cl)));
 colT = struct('R', S.teal, 'H', S.sand, 'P', S.accent);
 
-% 范围：主图覆盖全部节点，放大图覆盖枢纽与电厂
+% Extents: main map covers all nodes; inset covers hubs and plants
 ext = [min(pos(:, 1)) - 4.5, max(pos(:, 1)) + 3.6, min(pos(:, 2)) - 0.8, max(pos(:, 2)) + 1.8];
 q = isH | isP;
 zext = [min(pos(q, 1)) - 0.5, max(pos(q, 1)) + 0.57, min(pos(q, 2)) - 0.36, max(pos(q, 2)) + 0.40];
@@ -60,14 +60,14 @@ drawChinaMap(az, S, zext);
 for a = [ax, az]
     drawSiteLines(a, p);
 end
-% 流线
+% Flow lines
 for e = 1:size(L, 1)
     if ~isFe(e)
         continue;
     end
     a = from(e);
     b = to(e);
-    eo = find(from == b & to == a & ~isFe, 1);        % 对应的铁锈回运线路
+    eo = find(from == b & to == a & ~isFe, 1);        % Corresponding oxide return route
     trunk = isR(a) || isR(b);
     tgt = ax;
     base = 0.14;
@@ -88,7 +88,7 @@ for e = 1:size(L, 1)
         end
     end
 end
-% 节点
+% Nodes
 drawNodes(ax, find(isR | isH), pos, capN, typ, colT, 0.07);
 drawNodes(az, find(isH | isP), pos, capN, typ, colT, 0.11);
 for i = find(isR)'
@@ -100,12 +100,12 @@ end
 rectangle(ax, 'Position', [zext(1), zext(3), zext(2) - zext(1), zext(4) - zext(3)], 'EdgeColor', S.accent, ...
     'LineWidth', 0.9);
 text(ax, zext(2) + 0.15, zext(3) + 0.2, lab(S, '右图范围', 'zoom area'), 'FontSize', S.fs - 1, 'Color', S.accent);
-% 全国位置示意（含南海断续线）
+% National locator map (including South China Sea dashed line)
 ia = axes(fig, 'Position', [0.005, 0.175, 0.15, 0.19]);
 drawChinaMap(ia, S, [73, 135.5, 3, 54], struct('edge', 0.25, 'labels', false, 'land', [0.87, 0.89, 0.91]));
 rectangle(ia, 'Position', [ext(1), ext(3), ext(2) - ext(1), ext(4) - ext(3)], 'EdgeColor', S.accent, ...
     'LineWidth', 0.8);
-% 图例与色标
+% Legend and color scale
 hold(ax, 'on');
 h = gobjects(0);
 h(end + 1) = plot(ax, nan, nan, '-', 'Color', [0.80, 0.29, 0.19], 'LineWidth', 1.5);
@@ -144,7 +144,7 @@ saveFigure(fig, outBase);
 end
 
 function c = blend(c, a, bg)
-% 以背景色预混合实现半透明效果（线对象不使用 RGBA 颜色）
+% Preblend with the background color to simulate transparency (line objects do not use RGBA colors)
 c = a * c(:)' + (1 - a) * bg(:)';
 end
 

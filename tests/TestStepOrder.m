@@ -1,10 +1,10 @@
 classdef TestStepOrder < matlab.unittest.TestCase
-    %TESTSTEPORDER 单日推进顺序检验：
-    %   (1) 日初到达先于燃铁：电厂库存为零而当日到达 A 时，可燃 A 且无缺铁截断；
-    %   (2) 当日燃烧生成的锈可在当日发运（发运在燃铁之后）；
-    %   (3) 燃铁请求超过可用铁时截断并记录；
-    %   (4) 补铁：当日损耗先计入虚拟储备 V，再按 u ≤ V 等量补回还原站（V 初值为 0 时 V 保持为 0）；
-    %   (5) lp 模式下动作可行化：燃铁上限截断到库存并记录。
+    %TESTSTEPORDER Check the single-day advancement order:
+    %   (1) Start-of-day arrivals precede iron burn: with zero plant inventory and arrival A that day, the plant can burn A without iron-shortage clipping;
+    %   (2) Oxide produced by combustion can ship that same day (shipment follows iron burn);
+    %   (3) Clip iron-burn requests exceeding available iron and record the clipping;
+    %   (4) Iron makeup: first add same-day losses to virtual reserve V, then replenish stations equally subject to u ≤ V (if V starts at 0, it remains 0);
+    %   (5) Action feasibility in lp mode: clip iron-burn caps to inventory and record the clipping.
 
     properties
         C
@@ -23,7 +23,7 @@ classdef TestStepOrder < matlab.unittest.TestCase
             i = 1;
             g = ctx.topo.P(i);
             e = ctx.inFe{g}(1);
-            A = x0(idx.IFe(i)) + x0(idx.qFirst(e));        % 把电厂库存全部移入最近管道格（总量不变）
+            A = x0(idx.IFe(i)) + x0(idx.qFirst(e));        % Move all plant inventory into the nearest pipeline slot (total unchanged)
             x0(idx.IFe(i)) = 0;
             x0(idx.qFirst(e)) = A;
             env = tc.resetWith(env, x0);
@@ -44,7 +44,7 @@ classdef TestStepOrder < matlab.unittest.TestCase
             x0(idx.IOx(i)) = 0;
             env = tc.resetWith(env, x0);
             lossI = tc.C.p.plant.loss(i);
-            b = min(0.5 * x0(idx.IFe(i)), 0.5 * ctx.topo.Fcap(eo) / (1 - lossI));   % 发运量不超过线路运力
+            b = min(0.5 * x0(idx.IFe(i)), 0.5 * ctx.topo.Fcap(eo) / (1 - lossI));   % Shipment does not exceed link capacity
             a = zeroAction(ctx.topo);
             a.burn(i) = b;
             a.f(eo) = (1 - tc.C.p.plant.loss(i)) * b;
@@ -96,7 +96,7 @@ classdef TestStepOrder < matlab.unittest.TestCase
             obs = env.getObs();
             lib = policyLibrary(C.p, C.topo, C.stats, C.p.seed);
             a = policyAct(obs, jointPolicy(lib, lib.alignedIds(:, 2)), C.ctx);
-            a.bcap = a.bcap + 10 * C.cNominal;                % 远超库存的燃铁上限
+            a.bcap = a.bcap + 10 * C.cNominal;                % Iron-burn cap far above inventory
             info = env.step(a);
             tc.verifyGreaterThan(info.trunc.b, 0);
             tc.verifyLessThanOrEqual(abs(sum(env.x) - C.cNominal) / C.cNominal, 1e-9);

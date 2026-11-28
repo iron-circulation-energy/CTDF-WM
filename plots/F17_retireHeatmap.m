@@ -1,10 +1,10 @@
 function F17_retireHeatmap(e1, S, outBase, target)
-%F17_RETIREHEATMAP 图 5a：退役替代方案的成本差构成与保留价值（三元热图 + 光晕气泡 + 渐变流向弧 + 分项环带；E1）。
-%   三元坐标的三个分量为“退役 − 改造”年化成本差中的年化投资、固定运维与运行成本占比（负分量按 0 计，图注说明）；
-%   彩色气泡为各替代方案（氢燃机配盐穴储氢、100 h 长时储能、4 h 电池等），面积 ∝ 保留资产价值 RV（亿元），外加两层光晕；
-%   底层三元热图为各方案分项成本 ±25%（对数正态，固定种子）扰动后的位置密度；星号为改造情景自身的年化成本构成，
-%   由星号指向各方案的弧线线宽与色深 ∝ 年化节省；外环三段色带标出三个分项方向；红圈为节省最大的方案；
-%   右侧注明各方案容量相关部分占比。服务不匹配（RV 为 NaN）的方案以灰色空心圆标出。
+%F17_RETIREHEATMAP Figure 5a: retirement-alternative cost-difference composition and retained value (ternary heatmap + halo bubbles + gradient flow arcs + component bands; E1).
+%   Ternary components are capital annuity, fixed O&M, and operating-cost shares of annualized retirement-minus-retrofit cost differences (negative components set to 0, noted in caption);
+%   colored bubbles represent alternatives (hydrogen turbine with salt-cavern storage, 100 h long-duration storage, 4 h batteries, etc.), area ∝ retained asset value RV (100 million CNY), with two halo layers;
+%   background ternary density comes from ±25% perturbations to each alternative's cost components (lognormal, fixed seed); the star marks the retrofit case's own annualized cost composition;
+%   arcs from the star to alternatives have width and color depth ∝ annual savings; three outer bands indicate component directions; a red circle marks the greatest-saving alternative;
+%   the right side shows each alternative's capacity-related share. Service-mismatched alternatives (RV is NaN) use gray open circles.
 if nargin < 4
     target = [];
 end
@@ -34,7 +34,7 @@ ret = rs{1}.Aretro;
 star = [ret.capex, ret.fixedOM, ret.op] / 1e8;
 pal = [S.teal; S.slate; S.sand; S.sky; S.mute];
 h = sqrt(3) / 2;
-txy = @(v) [v(:, 1) + v(:, 2) / 2, v(:, 2) * h] ./ max(sum(v, 2), eps);   % v = [投资, 运维, 运行]：投资→右下，运维→顶点，运行→左下
+txy = @(v) [v(:, 1) + v(:, 2) / 2, v(:, 2) * h] ./ max(sum(v, 2), eps);   % v = [capital, O&M, operation]: capital → lower right, O&M → top vertex, operation → lower left
 [fig, P, isPanel] = panelHost(S, 6.8, 5.6, target);
 ax = axes(fig, 'Position', P([0.02, 0.06, 0.70, 0.88]));
 hold(ax, 'on');
@@ -42,7 +42,7 @@ axis(ax, 'equal');
 xlim(ax, [-0.30, 1.30]);
 ylim(ax, [-0.45, 1.12]);
 ax.Visible = 'off';
-% 敏感性扰动点云与三角网格密度
+% Sensitivity-perturbation point cloud and triangular-grid density
 rsd = RandStream('twister', 'Seed', 11);
 cloud = [];
 for a = 1:nr
@@ -65,7 +65,7 @@ for i = 0:ng - 1
             cand{end + 1} = [B; Dd; C]; %#ok<AGROW>
         end
         for t = 1:numel(cand)
-            uv = cand{t};                                   % (投资, 运维) 份额
+            uv = cand{t};                                   % (Capital, O&M) shares
             xy = txy([uv, 1 - sum(uv, 2)]);
             cc = mean(xy, 1);
             if isempty(cloud)
@@ -88,7 +88,7 @@ for t = 1:numel(tris)
     end
     patch(ax, tris{t}(:, 1), tris{t}(:, 2), c, 'EdgeColor', 'w', 'LineWidth', 0.4);
 end
-% 三角框、刻度与坐标名
+% Triangle border, ticks, and axis labels
 plot(ax, [0, 1, 0.5, 0], [0, 0, h, 0], '-', 'Color', S.ink, 'LineWidth', 0.9);
 for v = 0.2:0.2:0.8
     p1 = txy([v, 0, 1 - v]); p2 = txy([v, 1 - v, 0]);
@@ -103,7 +103,7 @@ end
 text(ax, 0.5, -0.12, lab(S, '年化投资占比/% →', 'Investment share (%) →'), 'HorizontalAlignment', 'center', 'FontSize', S.fs - 0.5);
 text(ax, 0.86, 0.47, lab(S, '← 固定运维占比/%', '← Fixed O&M share (%)'), 'HorizontalAlignment', 'center', 'Rotation', -60, 'FontSize', S.fs - 0.5);
 text(ax, 0.14, 0.47, lab(S, '运行成本占比/% →', 'Operation share (%) →'), 'HorizontalAlignment', 'center', 'Rotation', 60, 'FontSize', S.fs - 0.5);
-% 外环分项色带
+% Outer component bands
 cx = 0.5; cy = h / 3; Rr = 0.76;
 seg = {[200, 330], S.slate, lab(S, '年化投资', 'Investment'); [330, 450], S.sand, lab(S, '固定运维', 'Fixed O&M'); ...
     [90, 200], S.teal, lab(S, '运行成本', 'Operation')};
@@ -114,7 +114,7 @@ for s = 1:3
     text(ax, cx + (Rr + 0.08) * cos(tm), cy + (Rr + 0.08) * sin(tm), seg{s, 3}, 'HorizontalAlignment', 'center', ...
         'FontSize', S.fs - 0.5, 'FontWeight', 'bold', 'Color', 0.8 * seg{s, 2});
 end
-% 改造情景星号与流向弧
+% Retrofit star and flow arcs
 ps = txy(star);
 rvMax = max([RV(isfinite(RV)); eps]);
 for a = 1:nr
@@ -160,7 +160,7 @@ end
 plot(ax, ps(1), ps(2), 'p', 'MarkerSize', 13, 'MarkerFaceColor', S.hero, 'MarkerEdgeColor', 'w');
 text(ax, ps(1), ps(2) - 0.07, lab(S, '改造情景', 'Retrofit'), 'HorizontalAlignment', 'center', 'FontSize', S.fs - 1, ...
     'FontWeight', 'bold', 'Color', S.hero);
-% 右侧：气泡比例尺与容量占比
+% Right: bubble scale and capacity shares
 al = axes(fig, 'Position', P([0.74, 0.50, 0.24, 0.36]), 'Visible', 'off');
 hold(al, 'on');
 xlim(al, [0, 1]);

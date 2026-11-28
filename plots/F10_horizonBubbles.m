@@ -1,12 +1,12 @@
 function F10_horizonBubbles(e4, S, outBase, target)
-%F10_HORIZONBUBBLES 图 4a：预测误差随有效时域的变化（分组箱线 + 抖动散点 + 顶部显著性字母；E4）。
-%   每种方法一组浅色底带，组内按有效时域 (1 − γ)^(−1) 排列箱体；箱体为四分位，须线为 5%—95% 分位，
-%   散点为逐状态/测试年/种子的 Wasserstein 误差（e4.raw，确定性抖动；无 raw 时以 table 的 W1、W1lo、W1hi 三点代表）；
-%   白色菱形为组均值，标记面积与相对价值误差 ValueErr 成正比（Tag 'PredictionDistance'）；
-%   顶部字母：中位数自助 95% 区间互不重叠的箱体字母不同（共享字母表示差异不显著）；
-%   组右上徽标为最长时域相对最短时域的中位误差倍数；超过闭环周转时间 T_loop 的时域箱体下方加浅色底
-%   （首条分隔线 Tag 'MaterialLoopTime'，UserData = T_loop）。纵轴为对数。
-%   函数名沿用旧版（气泡图），以保持 paperFigures 与 runExperiments 的调用不变。
+%F10_HORIZONBUBBLES Fig. 4a: prediction error versus effective horizon (grouped boxplots + jittered points + significance letters above; E4).
+%   Each method has a light background band, with boxes ordered by effective horizon (1 − γ)^(−1); boxes show quartiles, whiskers 5%—95% quantiles;
+%   points show Wasserstein errors by state/test year/seed (e4.raw, deterministic jitter; without raw, use table's W1, W1lo, W1hi as three representative points);
+%   white diamonds show group means, with marker area proportional to relative value error ValueErr (Tag 'PredictionDistance');
+%   letters above: boxes with nonoverlapping bootstrap 95% median intervals receive different letters (shared letters indicate nonsignificant differences);
+%   the upper-right group badge gives the median-error ratio of longest to shortest horizon; add a light background beneath boxes whose horizons exceed closed-loop turnover time T_loop
+%   (first separator Tag 'MaterialLoopTime', UserData = T_loop). Logarithmic y-axis.
+%   Retain the old function name (bubble chart) to preserve calls from paperFigures and runExperiments.
 if nargin < 4
     target = [];
 end
@@ -114,7 +114,7 @@ for b = 1:numel(box)
     end
 end
 scatter(ax, mx, my, ms, [1, 1, 1], 'd', 'MarkerEdgeColor', S.ink, 'LineWidth', 0.8, 'Tag', 'PredictionDistance');
-% 显著性字母：按中位数排序，自助区间重叠的连续箱体共享字母
+% Significance letters: sort by median; consecutive boxes with overlapping bootstrap intervals share letters.
 [~, o] = sort([box.med]);
 letters = repmat({''}, 1, numel(box));
 L = 'a';

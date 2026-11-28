@@ -1,8 +1,8 @@
 classdef TestInnerLP < matlab.unittest.TestCase
-    %TESTINNERLP 内层 24 小时线性规划（—(12)）：随机生成 100 组输入，检查
-    %   功率平衡残差 ≤ 1e−6；电厂日电量上限 Σ_t p_{i,t} − E^NH3_i ≤ η_i·h_Fe·b̄_i；掺氨上限 E^NH3_i ≤ β_i·p̄_i·24；
-    %   E^NH3_i ≤ Σ_t p_{i,t}（反算燃铁量非负）；还原日电量 Σ_t p^red_{j,t} ≤ E^ch_j；出力上下限；
-    %   由 反算的 b、ρ 满足 0 ≤ b ≤ b̄、0 ≤ ρ ≤ E^ch/e^red。
+    %TESTINNERLP Inner 24-hour LP (Eq. (12)): generate 100 random input sets and check
+    %   power-balance residual ≤ 1e−6; plant daily-energy limit Σ_t p_{i,t} − E^NH3_i ≤ η_i·h_Fe·b̄_i; ammonia co-firing limit E^NH3_i ≤ β_i·p̄_i·24;
+    %   E^NH3_i ≤ Σ_t p_{i,t} (nonnegative back-calculated iron combustion); reduction daily energy Σ_t p^red_{j,t} ≤ E^ch_j; output bounds;
+    %   back-calculated b, ρ satisfy 0 ≤ b ≤ b̄, 0 ≤ ρ ≤ E^ch/e^red.
 
     properties
         C

@@ -1,7 +1,7 @@
 function f = eventFloor(e2, method)
-%EVENTFLOOR 事件断供频率中与循环质量无关的部分 P_inf：c 位于 [M_crit, 2 M_crit] 时该方法事件断供频率的均值。
-%   超过临界质量后继续增加质量不再降低这一部分，它来自电厂侧（单厂储量与放能功率）而非系统循环质量。
-%   质量相关部分按 q = (P − P_inf)/(1 − P_inf) 计算，可与几何尾计算值直接比较；反之 P = P_inf + (1 − P_inf)·q_tail。
+%EVENTFLOOR Circulating-mass-independent component P_inf of event outage frequency: the method's mean event outage frequency for c in [M_crit, 2 M_crit].
+%   Adding mass beyond the critical mass no longer reduces this component; it arises from plant-side limits (individual-plant storage and discharge power), rather than system circulating mass.
+%   Compute the mass-dependent component as q = (P − P_inf)/(1 − P_inf) for direct comparison with geometric-tail calculations; conversely, P = P_inf + (1 − P_inf)·q_tail.
 if nargin < 2 || isempty(method)
     method = 'M1';
 end

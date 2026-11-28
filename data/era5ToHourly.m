@@ -1,22 +1,22 @@
 function out = era5ToHourly(T, site, kind, cfg)
-%ERA5TOHOURLY 单站单年 ERA5 逐时数据转为 24×365 的出力或温度矩阵。
+%ERA5TOHOURLY Convert hourly ERA5 data for one site-year into a 24×365 generation or temperature matrix.
 %   out = era5ToHourly(T, site, kind, cfg)
-%   T     fetchERA5OpenMeteo 返回的一年逐时 table（北京时间）。
-%   site  结构体：lat、lon（度）。
-%   kind  'wind'：输出 out.U，为空气密度修正后的 100 m 等效风速（m/s），出力由 windCF(α·U, cfg) 计算，
-%                 α 为偏差校正系数（见 prepareRealData）；
-%         'pv'  ：输出 out.CF，为固定倾角朝南光伏的逐时容量因子（未做偏差校正）；
-%         'temp'：输出 out.Tday，为 1×365 日平均 2 m 气温（°C），用于负荷的温度响应。
-%   cfg   p.weather.era5（字段见 params_default 的 haoji 算例）。
+%   T     One-year hourly table returned by fetchERA5OpenMeteo (Beijing time).
+%   site  Struct: lat, lon (degrees).
+%   kind  'wind': output out.U, air-density-corrected 100 m equivalent wind speed (m/s); calculate generation with windCF(α·U, cfg),
+%                 where α is the bias-correction coefficient (see prepareRealData);
+%         'pv': output out.CF, hourly capacity factors for fixed-tilt, south-facing PV (without bias correction);
+%         'temp': output out.Tday, 1×365 daily mean 2 m temperature (°C), used for load temperature response.
+%   cfg   p.weather.era5 (see the haoji case in params_default for fields).
 %
-%   日历：闰年删除 2 月 29 日，每年 365 天，与模型日序 doy = 1..365 一致。
-%   时间对齐：Open-Meteo 的辐射量为“前一小时平均”，时间戳 s 对应区间 [s − 1, s]；先整体前移一小时，使矩阵第 h 行
-%   对应北京时间区间 [h − 1, h]（与 hourlyProfiles 的 t = h − 0.5 一致）。风速、气温、气压为瞬时值，不移位
-%   （与区间中点相差 0.5 h，对日电量无影响）。
-%   风电：ρ = p_s/(R_d·T)，U = v_100·(ρ/1.225)^(1/3)（等功率密度折算到标准空气密度，功率曲线按标准空气密度给出）。
-%   光伏：太阳位置按 Cooper 赤纬与 Spencer 型均时差近似；倾斜面辐照按各向同性天空模型
-%         POA = B_h·R_b + D_h·(1 + cos β)/2 + G_h·ρ_g·(1 − cos β)/2，R_b = max(cos θ, 0)/cos Z（太阳高度 < 5° 时取 0）；
-%         电池温度 T_c = T_a + POA/800·(NOCT − 20)；CF = PR·POA/1000·(1 + γ·(T_c − 25))，截断到 [0, 1]。
+%   Calendar: remove February 29 in leap years; each year has 365 days, consistent with model day of year doy = 1..365.
+%   Time alignment: Open-Meteo radiation is averaged over the preceding hour, so timestamp s represents [s − 1, s]; first shift the entire series one hour earlier so matrix row h
+%   represents the Beijing-time interval [h − 1, h] (consistent with t = h − 0.5 in hourlyProfiles). Wind speed, temperature, and pressure are instantaneous and are not shifted
+%   (offset by 0.5 h from the interval midpoint, with no effect on daily energy).
+%   Wind: ρ = p_s/(R_d·T), U = v_100·(ρ/1.225)^(1/3) (equal-power-density conversion to standard air density, at which the power curve is defined).
+%   PV: approximate solar position using Cooper declination and a Spencer-type equation of time; use the isotropic-sky model for tilted-plane irradiance,
+%         POA = B_h·R_b + D_h·(1 + cos β)/2 + G_h·ρ_g·(1 − cos β)/2, R_b = max(cos θ, 0)/cos Z (set to 0 when solar elevation < 5°);
+%         cell temperature T_c = T_a + POA/800·(NOCT − 20); CF = PR·POA/1000·(1 + γ·(T_c − 25)), clipped to [0, 1].
 
 t = T.time;
 switch lower(kind)
@@ -30,12 +30,12 @@ switch lower(kind)
     case 'temp'
         x = T.temperature_2m;
     otherwise
-        error('era5ToHourly:kind', '未知类型 %s。', kind);
+        error('era5ToHourly:kind', 'Unknown type %s.', kind);
 end
 keep = ~(month(t) == 2 & day(t) == 29);
 x = x(keep, :);
 if size(x, 1) ~= 8760
-    error('era5ToHourly:length', '逐时数据长度 %d（删除 2 月 29 日后应为 8760），请检查下载的年份是否完整。', size(x, 1));
+    error('era5ToHourly:length', 'Hourly data length is %d (expected 8760 after removing February 29); check that the downloaded year is complete.', size(x, 1));
 end
 switch lower(kind)
     case 'wind'
@@ -59,8 +59,8 @@ end
 end
 
 function beta = pvTiltDeg(lat, cfg)
-% 固定倾角（°）：cfg.pvTilt 为数值时直接使用；为 NaN 时取 Jacobson & Jadhav (2018, Solar Energy 169:55–66) 北半球
-% 最佳倾角拟合式 β = 1.3793 + φ·(1.2011 + φ·(−0.014404 + φ·0.000080509))（[待核实] 系数请对照原文）
+% Fixed tilt (°): use cfg.pvTilt directly if numeric; if NaN, use the Northern Hemisphere optimal-tilt fit of Jacobson & Jadhav (2018, Solar Energy 169:55–66),
+% β = 1.3793 + φ·(1.2011 + φ·(−0.014404 + φ·0.000080509)) ([to verify] check coefficients against the original article)
 if isfinite(cfg.pvTilt)
     beta = cfg.pvTilt;
 else
@@ -69,19 +69,19 @@ end
 end
 
 function v = shiftRad(v)
-% 前一小时平均量前移一小时：v(k) 改为区间 [s_k, s_k + 1] 的平均（年末最后一小时为夜间，取原值）
+% Shift preceding-hour averages one hour earlier: v(k) becomes the mean over [s_k, s_k + 1] (the year's final hour is nighttime, so retain its original value)
 v = [v(2:end); v(end)];
 end
 
 function [cosZ, cosTh] = solarGeometry(lat, lon, beta)
-% 24×365 的太阳天顶角余弦与朝南倾斜面入射角余弦（北京时间区间中点 h − 0.5，东八区标准经线 120°E）
+% 24×365 cosines of solar zenith angle and incidence angle on a south-facing tilted plane (Beijing-time interval midpoint h − 0.5; UTC+8 standard meridian 120°E)
 h = (1:24)' - 0.5;
 n = 1:365;
-dec = 23.45 * sind(360 * (284 + n) / 365);                   % 赤纬（Cooper）
+dec = 23.45 * sind(360 * (284 + n) / 365);                   % Declination (Cooper)
 Bd = 360 * (n - 81) / 364;
-eot = 9.87 * sind(2 * Bd) - 7.53 * cosd(Bd) - 1.5 * sind(Bd);  % 均时差（min）
-ts = h + (lon - 120) / 15 + eot / 60;                        % 真太阳时（h），24×365
-w = 15 * (ts - 12);                                          % 时角（°）
+eot = 9.87 * sind(2 * Bd) - 7.53 * cosd(Bd) - 1.5 * sind(Bd);  % Equation of time (min)
+ts = h + (lon - 120) / 15 + eot / 60;                        % Apparent solar time (h), 24×365
+w = 15 * (ts - 12);                                          % Hour angle (°)
 cosZ = sind(lat) * sind(dec) + cosd(lat) * cosd(dec) .* cosd(w);
 cosTh = sind(lat - beta) * sind(dec) + cosd(lat - beta) * cosd(dec) .* cosd(w);
 end

@@ -1,12 +1,12 @@
 function rv = riskValueCRN(model, s, c, candEmb, ctx, rs, K, opts)
-%RISKVALUECRN 公共随机数下的候选价值与断供风险（与 riskValue 同一估计量）。
-%   全部候选共用同一组随机数，只改变策略条件 w，因此候选之间的价值差 Q̃_w − Q̃_w′ 中由抽样带来的噪声
-%   大部分相互抵消；单个候选的 Q̃ 仍为无偏蒙特卡洛估计。不改变模型与训练，只改变决策时的抽样方式。
-%   opts（可选）：
-%     mode       'ghm'（缺省，CTDF-WM、无守恒流与各要素对照模型）或 'stepwise'（M3 一步模型逐步展开）
-%     X0         D×K 源样本（模型坐标），给出时直接使用（同一日内多次评估共用，见 gpiSelectCRN 分布式模式）
-%     gammaEval、Tcap   'stepwise' 模式的折扣与截断步数
-%   输出字段与 riskValue 一致：Q、R、nodeFe、nodeOx、gamma、theta；另含 Qk（各公共样本的价值，K×C）。
+%RISKVALUECRN Candidate values and outage risks under common random numbers (same estimator as riskValue).
+%   All candidates share the same random numbers, changing only policy condition w, so most sampling noise in candidate value differences Q̃_w − Q̃_w′
+%   cancels; each candidate's Q̃ remains an unbiased Monte Carlo estimate. The model and training are unchanged; only decision-time sampling changes.
+%   opts (optional):
+%     mode       'ghm' (default, CTDF-WM, flow without conservation, and component ablations) or 'stepwise' (stepwise M3 one-step-model rollout)
+%     X0         D×K source samples (model coordinates); use directly if supplied (shared across multiple evaluations within one day; see distributed mode in gpiSelectCRN)
+%     gammaEval, Tcap   Discount and truncation steps in 'stepwise' mode
+%   Output fields match riskValue: Q, R, nodeFe, nodeOx, gamma, theta; additionally Qk (value of each common sample, K×C).
 
 if nargin < 8
     opts = struct();
@@ -18,16 +18,16 @@ switch lower(mode)
     case 'ghm'
         X0 = getf(opts, 'X0', []);
         if isempty(X0)
-            X0 = sampleSource(model.meta, model.norm.n, model.norm.matScale, K, cfg, rs);   % D×K（模型坐标）
+            X0 = sampleSource(model.meta, model.norm.n, model.norm.matScale, K, cfg, rs);   % D×K (model coordinates)
         end
-        X0in = repmat(double(gather(X0)), 1, C);                     % 第 (m−1)·K + k 列 = 第 k 个公共样本
+        X0in = repmat(double(gather(X0)), 1, C);                     % Column (m−1)·K + k = common sample k
         smp = sampleGHM(model, repmat(s, 1, C), c, candEmb, K, rs, [], X0in);   % D×K×C
         gamma = model.gammaFinal;
     case 'stepwise'
         gamma = getf(opts, 'gammaEval', 0.99);
         smp = stepwiseRolloutCRN(model, s, c, candEmb, K, gamma, getf(opts, 'Tcap', 200), rs);
     otherwise
-        error('riskValueCRN:mode', '未知模式 %s。', mode);
+        error('riskValueCRN:mode', 'Unknown mode %s.', mode);
 end
 D = size(smp, 1);
 Sflat = reshape(smp, D, K * C);
@@ -38,7 +38,7 @@ st = ctx.stats;
 th = cfg.varthetaDays * max(mean(st.deltaDbarP), 1e-6);
 thOx = cfg.varthetaDays * max(mean(st.deltaUbarR), 1e-6);
 sig = @(v) 1 ./ (1 + exp(-v));
-rv.Qk = reshape(r, K, C) / (1 - gamma);             % 各公共样本的价值（K×C），供配对比较的标准误
+rv.Qk = reshape(r, K, C) / (1 - gamma);             % Values of common samples (K×C), for the standard error of paired comparisons
 rv.Q = mean(rv.Qk, 1);
 rv.R = mean(reshape(sig(-min(muFe, [], 1) / th), K, C), 1);
 nP = size(muFe, 1);
@@ -50,14 +50,14 @@ rv.theta = th;
 end
 
 function smp = stepwiseRolloutCRN(model1, s, c, candEmb, K, gamma, Tcap, rs)
-% 逐步推演（公共随机数）：K 条推演的展开步数 T ~ Geometric(1 − γ)（T ≥ 1，截断于 Tcap）与每一步的源样本
-% 在全部候选之间共用，只改变策略条件；其余与 riskValue 的 stepwiseRollout 相同。
+% Stepwise rollout (common random numbers): share the K rollout lengths T ~ Geometric(1 − γ) (T ≥ 1, truncated at Tcap) and source samples at every step
+% across all candidates, changing only policy conditions; otherwise identical to riskValue's stepwiseRollout.
 C = size(candEmb, 2);
 D = numel(s);
 U = rand(rs, 1, K);
 T = 1 + floor(log(max(U, realmin)) / log(gamma));
 T = min(max(T, 1), Tcap);
-TT = repmat(T, 1, C);                         % 第 (m−1)·K + k 列 = 候选 m 的第 k 条推演
+TT = repmat(T, 1, C);                         % Column (m−1)·K + k = rollout k for candidate m
 cur = repmat(s, 1, K * C);
 wR = repelem(candEmb, 1, K);
 fin = zeros(D, K * C);

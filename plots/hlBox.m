@@ -1,5 +1,5 @@
 function h = hlBox(ax, x0, y0, w, hgt, S, lw)
-%HLBOX 红框高亮（模板 7：月份 × 时刻热力图中的最大值单元格）：在数据坐标 (x0, y0, w, hgt) 处画红色矩形框。
+%HLBOX Red-box highlight (template 7: maximum cell in the month × hour heatmap): draw a red rectangular outline at data coordinates (x0, y0, w, hgt).
 if nargin < 7 || isempty(lw)
     lw = 1.4;
 end

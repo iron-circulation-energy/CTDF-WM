@@ -1,8 +1,8 @@
 function F13_policyHexbin(e3, S, outBase, target)
-%F13_POLICYHEXBIN 图 3b：本文方法的发运决策与低风光预测（模板“六边形密度 + 中位数与 10/90 分位线 + 边缘分布”；E3 常规工况）。
-%   横轴：未来 1—7 日必需燃铁电量预测之和（GWh，共用预测器）；纵轴：当日还原站发出的铁粉量（kt/d）。
-%   颜色为天数（对数，青色顺序色图）；赭色实线为分段条件中位数，赭色虚线为 10%/90% 分位数（段内样本 ≥ 30）；
-%   顶部与右侧为边缘分布直方图；徽标为 Spearman 秩相关系数。
+%F13_POLICYHEXBIN Figure 3b: proposed method's dispatch decisions and low-wind/solar forecasts (template: hexbin density + median and 10/90 quantile lines + marginals; E3 normal conditions).
+%   X: summed forecast required iron-fired generation over days 1—7 (GWh, shared forecaster); Y: iron powder dispatched from reduction stations that day (kt/d).
+%   Color shows day counts (log scale, sequential cyan map); solid ochre line shows binned conditional medians; dashed ochre lines show 10%/90% quantiles (≥ 30 samples per bin);
+%   top and right show marginal histograms; badge shows Spearman rank correlation.
 if nargin < 4
     target = [];
 end
@@ -64,12 +64,12 @@ if isfinite(rho)
     badge(ax, 0.04, 0.92, sprintf('Spearman \\rho = %.2f', rho), S, S.hero, 'Units', 'normalized', ...
         'HorizontalAlignment', 'left');
 end
-% 边缘分布
+% Marginal distributions
 at = axes(fig, 'Position', P([0.15, 0.765, 0.60, 0.11]));
 marg(at, x, xl, S, 'x');
 ar = axes(fig, 'Position', P([0.765, 0.17, 0.08, 0.58]));
 marg(ar, y, yl, S, 'y');
-% 色标与图例
+% Color scale and legend
 tk = 0:ceil(cmax);
 drawColorbar(fig, P([0.885, 0.17, 0.022, 0.40]), S.seq, [0, cmax], tk, ...
     arrayfun(@(v) sprintf('10^{%d}', v), tk, 'UniformOutput', false), lab(S, '天数', 'Days'), S, 'vt');

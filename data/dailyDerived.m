@@ -1,12 +1,12 @@
 function dv = dailyDerived(RE, D, p)
-%DAILYDERIVED 由小时风光与负荷计算日尺度派生量（供预测、状态特征、策略与统计使用）。
-%   输入：RE、D 为 24×N（MW）。输出结构体字段均为 1×N：
-%     must     电厂必须承担的电量（备用之外的缺口，按电厂总容量截断），MWh   —— 承诺放能 b̂ 的能量口径
-%     may      电厂可承担的电量（完全替代备用），MWh
-%     absorb   还原站可吸收的富余电量（按还原总功率截断），MWh             —— ρ̂ 的能量口径
-%     peakMust 备用之外的最大小时缺口，MW（机组组合用）
-%     peakMay  最大小时缺口，MW
-%     capShed  容量不足导致的失负荷下界，MWh（校准检查用）
+%DAILYDERIVED Compute daily quantities from hourly wind/solar and load (for forecasts, state features, policies, and statistics).
+%   Inputs: RE and D are 24×N (MW). All output struct fields are 1×N:
+%     must     Energy plants must supply (deficit beyond backup, capped at total plant capacity), MWh — energy basis for committed discharge b̂
+%     may      Energy plants may supply (fully replacing backup), MWh
+%     absorb   Surplus energy stations can absorb (capped at total reduction power), MWh — energy basis for ρ̂
+%     peakMust Maximum hourly deficit beyond backup, MW (for unit commitment)
+%     peakMay  Maximum hourly deficit, MW
+%     capShed  Lower bound on unserved load due to inadequate capacity, MWh (for calibration checks)
 
 r = D - RE;
 Pp = sum(p.plant.pmax);

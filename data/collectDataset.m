@@ -1,18 +1,18 @@
 function ds = collectDataset(ctx, W, lib, years, cNominal, seed, partDir)
-%COLLECTDATASET 用行为策略在指定气象年中采集转移数据 {(s_k, w, s_{k+1})}。
-%   每个回合：随机抽取气象年与起始日，循环铁总质量 c ~ cNominal·U(cRange)（cNominal 为标量时），
-%   或 c ~ U(cNominal(1), cNominal(2))（cNominal 为 1×2 绝对区间时，使数据覆盖 E2 的 c 网格），
-%   初始荷电状态 ~ U(socRange)，
-%   物料随机初始化（initMaterial 'random'），按行为策略运行 episodeLen 天。
-%   存储方式：各回合状态轨迹拼接为 ds.S（D×M，single），转移由 (from, to) 下标给出，避免重复存储 s′。
-%   pert = true 的转移（行为扰动日）不满足 a = π_w(s)，训练时只作为状态来源。
-%   使用 parfor（p.data.useParfor 且可用时），每回合独立随机流（种子 seed·7 + 回合号），结果可复现。
-%   断点续跑：回合按块运行（每块 p.data.blockEpisodes 个，块内 parfor）。给定 partDir（可选）时，每块完成后把该块
-%   各回合的输出保存为 partDir/part_<块号>.mat；再次运行时读取已有分块并跳过这些块（键不一致或文件损坏时重算该块）。
-%   各回合的随机流只取决于回合号，分块与否、从哪一块继续都不改变输出。
+%COLLECTDATASET Collect transition data {(s_k, w, s_{k+1})} using behavior policies in specified weather years.
+%   Each episode: sample a weather year and starting day, total circulating iron mass c ~ cNominal·U(cRange) (when cNominal is scalar),
+%   or c ~ U(cNominal(1), cNominal(2)) (when cNominal is a 1×2 absolute interval, covering the E2 c grid),
+%   initial state of charge ~ U(socRange),
+%   random material initialization (initMaterial 'random'), then run the behavior policy for episodeLen days.
+%   Storage: concatenate episode state trajectories into ds.S (D×M, single), with transitions indexed by (from, to) to avoid duplicating s′.
+%   Transitions with pert = true (behavior-perturbation days) violate a = π_w(s) and are used only as state sources during training.
+%   Use parfor when p.data.useParfor is true and available, with independent episode streams (seed seed·7 + episode index) for reproducibility.
+%   Resume support: run episodes in blocks (p.data.blockEpisodes each, parfor within blocks). If optional partDir is supplied, save each completed block's
+%   episode outputs to partDir/part_<block index>.mat; reruns load and skip existing blocks (recompute blocks with mismatched keys or corrupt files).
+%   Each episode's random stream depends only on its index, so blocking and the resume block do not change outputs.
 %
-%   输出 ds：S、from、to、id（(nP+nR+1)×T）、c（1×M，状态对应的循环铁质量）、pert（1×T）、
-%            year、day（1×T）、ep（1×T）、cost（1×T，元/日）、info（采集设置）。
+%   Output ds: S, from, to, id ((nP+nR+1)×T), c (1×M, circulating iron mass for each state), pert (1×T),
+%            year, day (1×T), ep (1×T), cost (1×T, CNY/day), info (collection settings).
 
 if nargin < 7
     partDir = '';
@@ -45,7 +45,7 @@ for b = 1:ceil(nEp / blk)
     if usePart
         fPart = fullfile(partDir, sprintf('part_%04d.mat', b));
         P = loadPart(fPart, key);
-        if ~isempty(P)                   % 该块已完成：直接读取
+        if ~isempty(P)                   % Block already completed: load directly
             Scell(e1:e2) = P.S;
             idCell(e1:e2) = P.id;
             pertCell(e1:e2) = P.pert;
@@ -65,7 +65,7 @@ for b = 1:ceil(nEp / blk)
                 runOneEpisode(ep, ctx, W, lib, years, cNominal, seed, L, D, nA);
         end
     end
-    if usePart                           % 块级保存（在 parfor 循环体之外）
+    if usePart                           % Save at block level (outside the parfor body)
         savePart(fPart, struct('key', key, 'S', {Scell(e1:e2)}, 'id', {idCell(e1:e2)}, ...
             'pert', {pertCell(e1:e2)}, 'cost', {costCell(e1:e2)}, 'meta', {metaCell(e1:e2)}));
     end
@@ -139,7 +139,7 @@ meta = struct('c', c, 'year', y, 'd0', d0);
 end
 
 function P = loadPart(f, key)
-% 读取已完成的分块；文件不存在、无法读取或键（种子、回合范围、回合长度、年份、c 区间）不一致时返回空
+% Read a completed block; return empty if missing, unreadable, or its key mismatches (seed, episode range, episode length, years, c range)
 P = [];
 if ~isfile(f)
     return;
@@ -155,7 +155,7 @@ end
 end
 
 function savePart(f, P)
-% 原子保存分块：先写同目录临时文件，再改名覆盖
+% Atomic block save: write a temporary file in the same directory, then rename to replace the target
 [fd, nm] = fileparts(f);
 tmp = fullfile(fd, [nm, '.tmp.mat']);
 save(tmp, '-struct', 'P', '-v7.3');

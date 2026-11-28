@@ -1,9 +1,9 @@
 function [EW, ES, EL] = weatherEnergies(reg, eW, eS, eL, doy, p)
-%WEATHERENERGIES 由隐状态计算日电量。
+%WEATHERENERGIES Compute daily energy from latent states.
 %   EW = capW·24·min(cfWmax, cfW(doy)·mW(reg)·max(0, 1 + eW))
 %   ES = capS·24·min(cfSmax, cfS(doy)·mS(reg)·max(0, 1 + eS))
 %   EL = L̄·24·lf(doy)·(1 + eL)
-%   reg 取 1（常规）、2（低风光）、3（富余）；输入可为同尺寸数组。单位 MWh。
+%   reg is 1 (normal), 2 (low wind/solar), or 3 (surplus); inputs may be arrays of matching size. Units: MWh.
 
 w = p.weather;
 cfW = w.cfW0 + w.cfWamp * cos(2 * pi * (doy - w.cfWpeak) / 365);

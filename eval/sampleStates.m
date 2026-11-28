@@ -1,10 +1,10 @@
 function st = sampleStates(ctx, W, lib, years, nStates, w0, c, seed)
-%SAMPLESTATES 抽取后继测度真值与模型检验用的测试状态。
-%   第 m 个状态：在年份 years(1 + mod(m − 1, numel(years))) 中随机起始日 d0，按参考策略 π_{w0} 运行
-%   warmup + U{0..30} 天后取当前状态（物料按确定性方式初始化，循环铁总质量 c）。
-%   每个状态分配一个候选联合策略 ids(:, m) = lib.candidates(:, 1 + mod(m − 1, nCand))，用于检验以 w 为条件的模型。
-%   输出 st：S0（D×m）、c0（1×m）、ids、emb0（dimW×m）、snap（物料 x、品质 gInv/gLine、pLast、z）、
-%            hs（当日隐状态与实际日电量：reg、eW、eS、eL、doy、EW、ES、EL、carbon、h2）、year、day。
+%SAMPLESTATES Draw test states for successor-measure ground truth and model checks.
+%   For state m: choose random start day d0 in years(1 + mod(m − 1, numel(years))), run reference policy π_{w0} for
+%   warmup + U{0..30} days, then take the current state (deterministic material initialization, total circulating iron mass c).
+%   Assign each state a candidate joint policy ids(:, m) = lib.candidates(:, 1 + mod(m − 1, nCand)) to test the model conditioned on w.
+%   Output st: S0 (D×m), c0 (1×m), ids, emb0 (dimW×m), snap (material x, quality gInv/gLine, pLast, z),
+%            hs (current hidden state and realized daily energy: reg, eW, eS, eL, doy, EW, ES, EL, carbon, h2), year, day.
 
 p = ctx.p;
 rs = RandStream('twister', 'Seed', seed);

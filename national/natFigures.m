@@ -1,5 +1,5 @@
 function natFigures(R, N, n)
-%NATFIGURES 绘制全国评估图 N01—N09（N07 需要 R.sustain，N08 需要 R.mc，N09 需要 R.Tport）（保存到 n.figDir，格式同 saveFigure：.fig、.pdf、600 dpi .png）。
+%NATFIGURES Draw national-assessment figures N01—N09 (N07 requires R.sustain, N08 requires R.mc, N09 requires R.Tport); save to n.figDir in saveFigure formats: .fig, .pdf, 600 dpi .png.
 p = params_default('haoji');
 p.caseName = 'national';
 S = plotStyle(p);
@@ -19,5 +19,5 @@ end
 if isfield(R, 'Tport')
     N09_portfolioMix(R, S, fullfile(d, 'N09_portfolio_mix'));
 end
-fprintf('全国评估图已保存到 %s。\n', d);
+fprintf('National assessment figures saved to %s.\n', d);
 end

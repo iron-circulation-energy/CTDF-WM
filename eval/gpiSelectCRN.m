@@ -1,16 +1,16 @@
 function [id, out] = gpiSelectCRN(model, obs, ctx, lib, opts)
-%GPISELECTCRN 风险感知 GPI 的单日选择，候选价值用公共随机数估计（riskValueCRN）。
-%   opts 字段：
-%     mode       'central'：w* = argmax_w [Q̃_w(s) + b_w − λ·R_w(s)]，候选集为 lib.candidates；
-%                'distributed'：从当日集中式最优出发，按 电厂 → 还原站 → 物流 的顺序，各智能体固定其余智能体的选择，
-%                只在本地子库中选择，使用系统价值与本节点风险（电厂 R^Fe_i，还原站 R^Ox_j，物流 max_i R^Fe_i），
-%                迭代一轮最优响应（与 gpiSelect 相同）；同一日内的全部评估共用同一组源样本。
+%GPISELECTCRN Daily risk-aware GPI selection, estimating candidate values with common random numbers (riskValueCRN).
+%   opts fields:
+%     mode       'central': w* = argmax_w [Q̃_w(s) + b_w − λ·R_w(s)], with candidate set lib.candidates;
+%                'distributed': start from the current day's centralized optimum; in plant → reduction station → logistics order, each agent holds the other agents' choices fixed,
+%                selects only from its local sublibrary, using system value and its own node risk (plant R^Fe_i, station R^Ox_j, logistics max_i R^Fe_i),
+%                and performs one round of best responses (as in gpiSelect); all evaluations within a day share the same source samples.
 %     lambda、K、rs
-%     offset     1×nCand 价值校准偏移 b_w（只用于 'central'，缺省 0；见 CalibStore）
-%     riskMode   'ghm'（缺省）或 'stepwise'；gammaEval、Tcap 为 'stepwise' 的参数
-%     safeZ、baseId  安全改进（只用于 'central'）：baseId 为基准固定策略（M0）的候选编号列，最优候选相对基准的
-%                预测增益不超过 safeZ 个配对标准误时保持基准；safeZ = 0（缺省）不启用
-%   输出 out：selected（id、Q、R）、central（Q、R、score、best）、nEval。
+%     offset     1×nCand value-calibration offsets b_w (only for 'central', default 0; see CalibStore)
+%     riskMode   'ghm' (default) or 'stepwise'; gammaEval and Tcap are 'stepwise' parameters.
+%     safeZ, baseId  Safe improvement (only for 'central'): baseId is the candidate index column for the fixed baseline policy (M0); retain the baseline if the best candidate's
+%                predicted gain over it does not exceed safeZ paired standard errors; safeZ = 0 (default) disables this.
+%   Output out: selected (id, Q, R), central (Q, R, score, best), nEval.
 
 mode = lower(getf(opts, 'mode', 'central'));
 lambda = getf(opts, 'lambda', 0);
@@ -30,8 +30,8 @@ if isempty(offset) || ~strcmp(mode, 'central')
 end
 score = rv.Q + reshape(offset, 1, []) - lambda * rv.R;
 [~, b] = max(score);
-% 以验证选定的固定策略为基准的安全改进：只有当最优候选相对基准的预测增益超过 safeZ 个配对标准误时才偏离基准
-% （公共随机数下逐样本配对，标准误 = std(Q̃_b,k − Q̃_0,k)/√K）；safeZ = 0 时即为原规则。
+% Safe improvement anchored to the fixed policy selected on validation data: deviate from the baseline only if the best candidate's predicted gain exceeds safeZ paired standard errors.
+% (Pair samples under common random numbers; standard error = std(Q̃_b,k − Q̃_0,k)/√K.) safeZ = 0 recovers the original rule.
 safeZ = getf(opts, 'safeZ', 0);
 baseId = getf(opts, 'baseId', []);
 out.safe = struct('gated', false, 'gain', NaN, 'se', NaN);

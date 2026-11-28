@@ -1,20 +1,20 @@
 function files = paperFigures(res, p, outDir, nat)
-%PAPERFIGURES 正文图 2—6：把单图函数组合为 a—d 面板，宽 180 mm，面板字母为加粗小写（8 pt）。
-%   图 2 a F25 设计图、b F05、c F21、d F22；图 3 a F09、b F13、c F23、d F08；图 4 a F10、b F11、c F19；
-%   图 5 a F17、b F12、c F24、d F26；图 6 a N03、b N04、c N06、d N09。以下为原有面板的样式说明。
+%PAPERFIGURES Main Figures 2–6: combine single-figure functions into a–d panels, 180 mm wide, with bold lowercase panel letters (8 pt).
+%   Figure 2: a F25 design map, b F05, c F21, d F22; Figure 3: a F09, b F13, c F23, d F08; Figure 4: a F10, b F11, c F19;
+%   Figure 5: a F17, b F12, c F24, d F26; Figure 6: a N03, b N04, c N06, d N09. Legacy panel-style descriptions follow.
 %   files = paperFigures(res, p, outDir, nat)
-%   res   runExperiments 的输出（capacity、e1—e6 等字段）；p 为参数；outDir 为输出目录；
-%   nat   可选，struct('R', 全国评估结果, 'N', 全国输入)，缺省时图 6 的面板标为待生成。
-%   每个面板独立绘制：某一面板的数据缺失或绘制出错时，该面板显示提示文字，其余面板照常输出。
-%   面板与单图函数（模板对应）：
-%     图 2  a F05 双样本山脊图（逐月山脊：实心 vs 描边）；b F21 可靠性曲线 + 分区底色 + 倍数标注；
-%           c F22 事件平面（缓冲 × 持续天数）+ 右侧对数副轴的断供概率
-%     图 3  a F09 低风光事件行带（缓冲剩余底色 + 白衬库存曲线 + 红框 + 安全天数条形）；
-%           b F13 六边形密度 + 中位数/分位线 + 边缘分布；c F23 横向云雨图（半小提琴 + 圆角箱 + 回合散点）
-%     图 4  a F10 分组箱线 + 抖动散点 + 显著性字母；b F11 火山图（提升 × −log10 P）+ 各要素平均提升竖色带
-%     图 5  a F17 三元热图 + 光晕气泡（面积 ∝ 保留价值）+ 渐变流向弧 + 分项环带；b F12 三角网格发散色热图 + 盈亏边界
-%     图 6  a N03 路线地图 + 特高压流线（FeT 线路着色）+ 局部放大 + 比例尺与指北针；
-%           b N04 各省 LCOS × 自治天数散点 + 路线族密度等值线 + 边缘密度；c N06 情景 × 省份热力图 + 顶部折线 + 右侧条形
+%   res   Output of runExperiments (fields capacity, e1–e6, etc.); p is parameters; outDir is the output directory;
+%   nat   Optional, struct('R', national assessment results, 'N', national inputs); if omitted, Figure 6 panels are labeled pending generation.
+%   Draw panels independently: if a panel's data are missing or plotting fails, show a message in that panel and output the others normally.
+%   Panels and single-figure functions (template mapping):
+%     Figure 2  b F05 two-sample ridgelines (monthly ridges: filled vs outlined); c F21 reliability curves + region shading + multiplier labels;
+%           d F22 event plane (buffer × duration) + interruption probability on a right-hand logarithmic axis
+%     Figure 3  a F09 low-wind/solar event strips (remaining-buffer background + white-backed inventory curves + red outlines + safety-day bars);
+%           b F13 hexbin density + median/quantile lines + marginal distributions; c F23 horizontal rainclouds (half violin + rounded box + episode points)
+%     Figure 4  a F10 grouped boxplots + jittered points + significance letters; b F11 volcano plot (gain × −log10 P) + vertical bands of mean component gains
+%     Figure 5  a F17 ternary heatmap + glow bubbles (area ∝ retained value) + gradient flow arcs + component rings; b F12 triangular diverging heatmap + break-even boundary
+%     Figure 6  a N03 pathway map + UHV flow lines (FeT routes colored) + inset + scale bar and north arrow;
+%           b N04 provincial LCOS × autonomy-day scatter + pathway-family density contours + marginal densities; c N06 scenario × province heatmap + top lines + right-side bars
 if nargin < 4
     nat = [];
 end
@@ -51,7 +51,7 @@ panel(fig, S, 'c', [0.77, 0.00, 0.23, 1.00], @(t) F19_scaling(g('e7'), S, '', t)
 files{end + 1} = saveOut(fig, fullfile(outDir, 'Fig4'));
 
 fig = styledFigure(S, W, 6.2);
-% 图 5：a 年化成本差由基础核算到全面核算的分解；b 运价 × 往返效率下的保留价值（全面核算）；c 保留价值随循环质量的变化
+% Figure 5: a annualized cost-difference decomposition from baseline to comprehensive accounting; b retained value across freight rate × round-trip efficiency (comprehensive accounting); c retained value versus circulating mass
 panel(fig, S, 'a', [0.00, 0.00, 0.52, 1.00], @(t) F26_accountWaterfall(g('e1'), S, '', t));
 panel(fig, S, 'b', [0.55, 0.50, 0.45, 0.50], @(t) F12_sensSurface(g('e6'), S, '', t, acctOf(res)));
 panel(fig, S, 'c', [0.55, 0.00, 0.45, 0.47], @(t) F24_reliabilityValue(g('e1'), S, '', t));
@@ -69,7 +69,7 @@ files{end + 1} = saveOut(fig, fullfile(outDir, 'Fig6'));
 end
 
 function dp = designPoint()
-% 设计扫描结果（config/design_point.mat，designSelect 写入）：表格、纯成本最低点与选定设计点的行号
+% Design-scan results (config/design_point.mat, written by designSelect): table and row indices of the pure cost minimum and selected design point
 dp = struct('T', [], 'bMin', [], 'bSel', []);
 f = fullfile(fileparts(which('params_paper')), 'design_point.mat');
 if ~isfile(f)
@@ -105,20 +105,20 @@ v = res.(name);
 end
 
 function panel(fig, S, letter, pos, fn)
-% 在区域 pos 内绘制一个面板并标注字母；出错时显示提示文字
+% Draw and letter a panel within pos; display a message on error
 try
     fn(struct('fig', fig, 'pos', pos));
 catch err
     where = '';
     if ~isempty(err.stack)
-        where = sprintf(' (%s 第 %d 行)', err.stack(1).name, err.stack(1).line);
+        where = sprintf(' (%s, line %d)', err.stack(1).name, err.stack(1).line);
     end
     warning('paperFigures:panel', 'Panel %s: %s%s', letter, err.message, where);
     ax = axes(fig, 'Position', pos, 'Visible', 'off');
     text(ax, 0.5, 0.5, lab(S, '面板待生成', 'Panel pending'), 'HorizontalAlignment', 'center', ...
         'Color', S.tick, 'FontName', S.font, 'FontSize', S.fs);
 end
-% 面板字母：画在覆盖整幅图窗的不可见坐标轴上（跨版本一致）
+% Panel letters: draw on invisible axes spanning the full figure (consistent across versions)
 ov = axes(fig, 'Position', [0, 0, 1, 1], 'Visible', 'off', 'HitTest', 'off');
 xlim(ov, [0, 1]);
 ylim(ov, [0, 1]);

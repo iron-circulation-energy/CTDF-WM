@@ -1,26 +1,26 @@
 function results = runExperiments(p, opts)
-%RUNEXPERIMENTS 实验总控：容量检查、数据采集、模型训练、E1—E7、补充表与全部区域图。
-%   results = runExperiments(p) 运行全部实验；opts 字段：
-%     only       元胞数组，只运行其中列出的实验块，缺省全部：
-%                'train'（数据集、参照分布、全部学习模型、λ 与 MPC 调参）、'capacity'（守恒、临界循环质量与事件风险）、
-%                'E1'—'E7'、'checks'（守恒与模型性质检查）、'figW'（气象数据图 F02—F04）、
-%                'fig02'（状态向量示意 F20）、'fig03'（测试年 SOC 与节点裕度 F06）；
-%     skipTests  为真时跳过单元测试（缺省先运行 tests/ 并要求全部通过）；
-%     stamp      时间戳（缺省为当前时间），同一次运行的各实验目录共用；
-%     verbose    训练过程输出（缺省 true）；
-%     cache      'use'（缺省）、'refresh'、'off'：数据集、真值样本与模型的缓存方式（见“模型缓存”一节）。
-%                同一组影响模型的参数只需采集与训练一次，之后的运行自动读取缓存。
-%     resume     断点续跑（缺省 false）。true：继续 results/common/ 下最近一次运行（时间戳目录名 yyyyMMdd_HHmmss
-%                的字典序最大者）；也可直接给出时间戳字符串，继续指定的运行。要求当前参数与该次运行
-%                common/<时间戳>/config.mat 中的 p 完全一致（isequaln），否则报错：参数已改变，请开始新的运行
-%                （模型缓存仍自动复用）。续跑时沿用原时间戳目录：M0 选择、λ 调参与 MPC 设置读取 common/<时间戳>/ 下
-%                的 M0.mat、lambda.mat、mpc.mat（各模式下都会保存）；容量检查与各实验块若已有 results.mat 则直接读取
-%                结果并跳过（不重算、不重新作图）；E1/E2/E3/E5 读取实验目录 episodes/ 中已完成的评估回合，E6 读取
-%                variants/ 中已完成的变体。数据采集分块、真值回放逐状态结果与训练检查点保存在缓存目录中，cache 为
-%                'use' 时任何模式下都会自动从中断处继续（见 collectDataset、groundTruthSM、trainCTDF）。
-%   结果目录：p.exp.resultsRoot/<实验名>/<时间戳>/，各含 config.mat（完整参数、种子与依赖目录）、results.mat、
-%   log.txt、ver.txt 及对应图表。公共数据（气象年、数据集分块、模型、真值样本）保存在 common/<时间戳>/。
-%   防泄漏：统计量、标准化、行为数据、λ 与 MPC 调参只用训练/验证年份；测试年份只用于最终报告。
+%RUNEXPERIMENTS Experiment coordinator: capacity checks, data collection, model training, E1—E7, supplementary tables, and all regional figures.
+%   results = runExperiments(p) runs all experiments; opts fields:
+%     only       Cell array listing experiment blocks to run; default is all:
+%                'train' (dataset, reference distribution, all learned models, λ and MPC tuning), 'capacity' (conservation, critical circulating mass, and event risk),
+%                'E1'—'E7', 'checks' (conservation and model-property checks), 'figW' (weather-data figures F02—F04),
+%                'fig02' (state-vector schematic F20), 'fig03' (test-year SOC and node margins F06);
+%     skipTests  If true, skip unit tests (default: run tests/ first and require all to pass);
+%     stamp      Timestamp (default: current time), shared by all experiment directories in the same run;
+%     verbose    Training progress output (default true);
+%     cache      'use' (default), 'refresh', 'off': caching mode for datasets, ground-truth samples, and models (see "Model cache").
+%                A given set of model-affecting parameters requires collection and training only once; subsequent runs read the cache automatically.
+%     resume     Resume an interrupted run (default false). true: continue the most recent run under results/common/ (lexicographically greatest timestamp directory
+%                in yyyyMMdd_HHmmss format); alternatively, supply a timestamp string to continue that run. Current parameters must exactly match
+%                p in that run's common/<timestamp>/config.mat (isequaln), or an error requests a new run because parameters have changed
+%                (model caches are still reused automatically). Resuming retains the original timestamp directories: read M0 selection, λ tuning, and MPC settings from
+%                M0.mat, lambda.mat, mpc.mat in common/<timestamp>/ (saved in every mode); if capacity checks or experiment blocks already have results.mat, read
+%                and skip them (no recomputation or replotting); E1/E2/E3/E5 read completed evaluation episodes from their episodes/ directories, and E6 reads
+%                completed variants from variants/. Dataset chunks, per-state ground-truth replay results, and training checkpoints are stored in the cache directory; when cache is
+%                'use', all modes automatically resume from interruptions (see collectDataset, groundTruthSM, trainCTDF).
+%   Result directories: p.exp.resultsRoot/<experiment>/<timestamp>/, each containing config.mat (full parameters, seeds, and dependency directories), results.mat,
+%   log.txt, ver.txt, and corresponding figures/tables. Shared data (weather years, dataset chunks, models, ground-truth samples) are saved in common/<timestamp>/.
+%   Leakage prevention: statistics, normalization, behavior data, λ and MPC tuning use training/validation years only; test years are reserved for final reporting.
 
 if nargin < 2
     opts = struct();
@@ -41,7 +41,7 @@ runtimeInfo = configureRuntime(p);
 want = @(name) any(strcmpi(only, name));
 verbose = getf(opts, 'verbose', true);
 root = p.exp.resultsRoot;
-% 断点续跑：确定时间戳，并在 newRunDir 覆盖 config.mat 之前核对参数
+% Resuming: determine the timestamp and verify parameters before newRunDir overwrites config.mat.
 resume = getf(opts, 'resume', false);
 if isstring(resume)
     resume = char(resume);
@@ -64,7 +64,7 @@ if resume
     old=load(sf,'runSource');
     if ~isequaln(old.runSource,runSource)
         if trainingSourceMatches(old.runSource,runSource)
-            evalOnlyChange=true;   % 只有评估、核算或作图代码改变：训练相关代码与数据未变，允许续跑
+            evalOnlyChange=true;   % Only evaluation, accounting, or plotting code changed: training-related code and data are unchanged, so resuming is allowed.
         else
             error('runExperiments:sourceChanged','Training-relevant code or data changed; start a new run.');
         end
@@ -73,7 +73,7 @@ end
 if ~getf(opts, 'skipTests', false)
     tr = runtests(fullfile(fileparts(fileparts(mfilename('fullpath'))), 'tests'));
     if any([tr.Failed]) || any([tr.Incomplete])
-        error('runExperiments:tests', '单元测试未全部通过（失败 %d 项），停止运行。', nnz([tr.Failed]));
+        error('runExperiments:tests', 'Unit tests did not all pass (%d failures); stopping the run.', nnz([tr.Failed]));
     end
 end
 seeds = p.exp.seeds(:)';
@@ -83,14 +83,14 @@ yrTest = p.weather.test;
 S = plotStyle(p);
 results = struct('stamp', stamp,'requestedExperiments',{only},'runtime',runtimeInfo);
 
-% ================= 公共部分 =================
+% ================= Shared setup =================
 R0 = newRunDir(root, 'common', stamp, p, struct('seeds', seeds));
 save(fullfile(R0.dir,'source_fingerprint.mat'),'runSource');
 if resume
-    logMsg(R0.fid, '断点续跑：继续运行 %s（参数与原运行一致，已完成的部分直接读取）。', stamp);
+    logMsg(R0.fid, 'Resuming run %s (parameters match the original run; completed results are loaded directly).', stamp);
     if evalOnlyChange
-        logMsg(R0.fid, ['续跑说明：评估、核算或作图代码已更新，训练相关代码、数据与模型参数未变；', ...
-            '已训练的模型继续使用，尚未完成的实验块按更新后的代码计算。']);
+        logMsg(R0.fid, ['Resume note: evaluation, accounting or plotting code changed; training code, data and model parameters are unchanged. ', ...
+            'Previously trained models are reused; unfinished experiment blocks use the updated code.']);
     end
 end
 tAll = tic;
@@ -104,11 +104,11 @@ if ~isempty(protocol)
 end
 ctx = C.ctx;
 cm = C.cm;
-logMsg(R0.fid, '算例 %s：电厂 %d、还原站 %d、枢纽 %d、线路 %d；物料维数 n = %d，状态维数 D = %d。', p.caseName, ...
+logMsg(R0.fid, 'Case %s: %d plants, %d reduction stations, %d hubs, %d links; material dimension n = %d, state dimension D = %d.', p.caseName, ...
     C.topo.nP, C.topo.nR, C.topo.nH, C.topo.nE, C.idx.n, ctx.L.D);
 logMsg(R0.fid, 'T_loop = %.2f d（H = %d）；Φ̄ = %.1f t/d，δ^D = %.1f，δ^U = %.1f，D_max = %d，U_max = %d，q̂ = %.3f。', ...
     C.Tl.mean, C.Tl.H, C.stats.Phi, C.stats.deltaD, C.stats.deltaU, C.stats.Dmax, C.stats.Umax, C.stats.qhat);
-logMsg(R0.fid, 'M_LL = %.0f t，M_crit = %.0f t，M_0 = %.0f t，M_crit(ε=%.2f) = %.0f t，名义 c = %.0f t。', ...
+logMsg(R0.fid, 'M_LL = %.0f t, M_crit = %.0f t, M_0 = %.0f t, M_crit(epsilon=%.2f) = %.0f t, nominal c = %.0f t.', ...
     cm.M_LL, cm.M_crit, cm.M_0, cm.eps, cm.M_eps, C.cNominal);
 W = C.W; %#ok<NASGU>
 save(fullfile(R0.dir, 'case.mat'), 'W', 'cm', '-v7.3');
@@ -116,7 +116,7 @@ lib = policyLibrary(p, C.topo, C.stats, p.seed);
 results.case = struct('Tl', C.Tl, 'stats', rmfield(C.stats, 'bootRaw'), 'cm', rmfield(cm, {'PF', 'Meps'}), ...
     'cNominal', C.cNominal);
 
-% ================= 容量检查（质量守恒、临界循环质量、事件风险）=================
+% ================= Capacity checks (mass conservation, critical circulating mass, event risk) =================
 th = struct('massBalance', [], 'criticalMass', [], 'eventRisk', []);
 if want('capacity') || want('checks')
     [done, thDone] = loadDone(resume, root, 'capacity', stamp, 'th', R0.fid);
@@ -126,17 +126,17 @@ if want('capacity') || want('checks')
         Rt = newRunDir(root, 'capacity', stamp, p, struct('common', R0.dir));
         t0 = tic;
         th.massBalance = checkMassBalance(ctx, C.W, yrTrain, C.cNominal, p.exp.verifyDays, p.seed + 11);
-        logMsg(Rt.fid, '质量守恒：%d 天，max|1ᵀx − c|/c = %.2e，SOC 恒等式误差 = %.2e（补铁项量级 %.2e），满足 = %d。', ...
+        logMsg(Rt.fid, 'Mass conservation: %d days, max|1ᵀx − c|/c = %.2e, SOC identity error = %.2e (make-up iron term %.2e), passed = %d.', ...
             th.massBalance.nDays, th.massBalance.maxConsRel, th.massBalance.maxSocErr, th.massBalance.maxMakeupTerm, th.massBalance.pass);
         th.criticalMass = checkCriticalMass(ctx, C.stats, cm);
         th.exactOperator = checkExactOperator();
-        logMsg(Rt.fid, '临界循环质量：M_crit = %.0f t；(a) 满足 = %d；(b) 满足 = %d；最大守恒误差 %.2e t。', ...
+        logMsg(Rt.fid, 'Critical circulating mass: M_crit = %.0f t; (a) passed = %d; (b) passed = %d; maximum conservation error %.2e t.', ...
             th.criticalMass.Mcrit, th.criticalMass.summary.aPass, th.criticalMass.summary.bPass, th.criticalMass.summary.maxConsErr);
         th.eventRisk = checkEventRisk(ctx, C.stats, cm, p.exp.riskEvents, p.seed + 13);
-        logMsg(Rt.fid, '事件风险：拟合斜率 %.3e，几何尾斜率 %.3e，阈值一致比例 %.2f。', th.eventRisk.slopeFit, ...
+        logMsg(Rt.fid, 'Event risk: fitted slope %.3e, geometric-tail slope %.3e, fraction of matching thresholds %.2f.', th.eventRisk.slopeFit, ...
             th.eventRisk.slopeTheory, th.eventRisk.thresholdMatch);
         th.criticalMassNet = checkCriticalMassNetwork(ctx, C.W, yrVal, cm, lib);
-        logMsg(Rt.fid, '完整网络环境检查完成（%s）。用时 %.1f s。', th.criticalMassNet.note, toc(t0));
+        logMsg(Rt.fid, 'Full-network environment checks completed (%s). Elapsed %.1f s.', th.criticalMassNet.note, toc(t0));
         save(fullfile(Rt.dir, 'results.mat'), 'th');
         writetable(th.criticalMass.table, fullfile(Rt.dir, 'critical_mass.csv'), 'Encoding', 'UTF-8');
         writetable(th.criticalMass.recovery,fullfile(Rt.dir,'critical_mass_recovery.csv'),'Encoding','UTF-8');
@@ -148,7 +148,7 @@ if want('capacity') || want('checks')
     results.capacity = th;
 end
 
-% ================= 依赖判断 =================
+% ================= Dependency checks =================
 learned = {'M1','M3','M4'};
 requestedMethods = {};
 if want('E3'), requestedMethods=[requestedMethods,p.exp.e3Methods]; end
@@ -169,30 +169,30 @@ needData=needM1;
 needAbl=want('E5') || want('train');
 ablSeeds=intersect(seeds,getf(p.exp,'elementSeeds',seeds),'stable');
 
-% ================= M0 参考策略（验证年份）=================
-% 选择结果保存为 common/<时间戳>/M0.mat；续跑时直接读取
+% ================= M0 reference policy (validation years) =================
+% Save selection to common/<timestamp>/M0.mat; read directly when resuming.
 t0 = tic;
 fRef = fullfile(R0.dir, 'M0.mat');
 if resume && isfile(fRef)
     L = load(fRef, 'ref');
     ref = L.ref;
-    logMsg(R0.fid, 'M0 参考策略：%s（续跑，读取 M0.mat）。', ref.name);
+    logMsg(R0.fid, 'M0 reference policy: %s (resumed from M0.mat).', ref.name);
 else
     ref = referencePolicy(ctx, C.W, lib, yrVal, C.cNominal, seeds(1));
     saveAtomic(fRef, struct('ref', ref));
-    logMsg(R0.fid, 'M0 参考策略：%s（验证集平均成本最低），用时 %.1f s。', ref.name, toc(t0));
+    logMsg(R0.fid, 'M0 reference policy: %s (lowest mean validation cost), elapsed %.1f s.', ref.name, toc(t0));
 end
 w0 = ref.w;
 writetable(ref.table, fullfile(R0.dir, 'M0_selection.csv'), 'Encoding', 'UTF-8');
 results.M0 = ref;
 
-% ================= 模型缓存 =================
-% 数据集、后继测度真值与训练好的模型只取决于“影响模型的参数”（物理、成本、气象、预测、统计、策略库、数据与训练
-% 设置、种子与真值设置，见 modelFingerprint）。缓存目录 results/cache/<时间戳>/ 内保存 fingerprint.mat；再次运行时
-% 若找到指纹完全相同的缓存则直接读取，任一相关参数改变都会自动新建缓存并重新采集与训练。
-% opts.cache：'use'（缺省，读写缓存）、'refresh'（忽略已有内容，重新计算并覆盖）、'off'（不使用缓存目录）。
-% 断点续训/续跑的中间文件（数据分块 data/parts_*、真值逐状态结果 gt_parts_*、训练检查点 ckpt/）也在缓存目录中，
-% 只在 'use' 模式下读取；'refresh'/'off' 模式先删除旧的中间文件再重新计算。完成后分块与逐状态文件即被删除。
+% ================= Model cache =================
+% Datasets, successor-measure ground truth, and trained models depend only on "model-affecting parameters" (physical, cost, weather, forecast, statistics, policy library, data and training
+% settings, seeds, and ground-truth settings; see modelFingerprint). Save fingerprint.mat in results/cache/<timestamp>/; on later runs,
+% read a cache with an exactly matching fingerprint directly; changing any relevant parameter automatically creates a new cache and repeats collection and training.
+% opts.cache: 'use' (default, read/write cache), 'refresh' (ignore existing contents, recompute and overwrite), 'off' (do not use a cache directory).
+% Intermediate files for resuming training/runs (data chunks data/parts_*, per-state ground truth gt_parts_*, training checkpoints ckpt/) also reside in the cache directory,
+% and are read only in 'use' mode; 'refresh'/'off' first delete old intermediate files, then recompute. Chunk and per-state files are deleted after completion.
 cacheMode = lower(getf(opts, 'cache', 'use'));
 canRead = strcmp(cacheMode, 'use');
 if strcmp(cacheMode, 'off')
@@ -200,15 +200,15 @@ if strcmp(cacheMode, 'off')
 else
     [store, hit] = locateCache(fullfile(root, 'cache'), modelFingerprint(p), stamp);
     if hit
-        msg = '找到指纹相同的缓存';
+        msg = 'found a cache with a matching fingerprint';
     else
-        msg = '新建缓存';
+        msg = 'created a new cache';
     end
-    logMsg(R0.fid, '模型缓存目录：%s（%s，模式 %s）。', store, msg, cacheMode);
+    logMsg(R0.fid, 'Model-cache directory: %s (%s, mode %s).', store, msg, cacheMode);
 end
 results.cacheDir = store;
 
-% ================= 数据采集 =================
+% ================= Data collection =================
 ds = [];
 nrm = [];
 if needData
@@ -217,16 +217,16 @@ if needData
     if canRead && isfile(fullfile(dataDir, 'train_index.mat')) && isfile(fullfile(dataDir, 'val_index.mat'))
         ds = loadChunked(dataDir, 'train');
         dsVal = loadChunked(dataDir, 'val');
-        src = '读取缓存';
+        src = 'loaded from cache';
     else
         cRangeAbs = [p.data.cCover(1) * 0.5 * cm.M_LL, p.data.cCover(2) * 2 * cm.M_crit];
         if isfield(p.data, 'cRangeAbs') && numel(p.data.cRangeAbs) == 2
-            cRangeAbs = p.data.cRangeAbs;               % 设计点下明确给定的质量采样区间，覆盖 E2 网格与质量扫描
+            cRangeAbs = p.data.cRangeAbs;               % Explicit mass-sampling interval at the design point, covering the E2 grid and mass scan
         end
-        partTrain = fullfile(dataDir, 'parts_train');      % 断点续跑：逐块保存的回合输出，写入数据缓存后删除
+        partTrain = fullfile(dataDir, 'parts_train');      % Resuming: save episode outputs by chunk, then delete after writing the data cache.
         partVal = fullfile(dataDir, 'parts_val');
         if ~canRead
-            removeDir(partTrain);                          % 'refresh'/'off'：不使用旧的分块文件
+            removeDir(partTrain);                          % 'refresh'/'off': do not use old chunk files.
             removeDir(partVal);
         end
         ds = collectDataset(ctx, C.W, lib, yrTrain, cRangeAbs, p.seed + 1, partTrain);
@@ -239,19 +239,19 @@ if needData
         saveChunked(dsVal, dataDir, 'val', p.data.chunkCols);
         removeDir(partTrain);
         removeDir(partVal);
-        src = '新采集';
+        src = 'newly collected';
     end
     ctx.Cref = mean(ds.cost(~ds.pert));
     C.ctx = ctx;
     nrm = buildNormalizer(ds, ctx);
     cr = ds.info.cNominal;
-    logMsg(R0.fid, '数据集（%s）：训练 %d 条转移（未扰动 %d），验证 %d 条；c 采样区间 %s t；C_ref = %.4g 元/日；用时 %.1f s。', ...
+    logMsg(R0.fid, 'Dataset (%s): %d training transitions (%d unperturbed), %d validation transitions; c sampling range %s t; C_ref = %.4g CNY/day; elapsed %.1f s.', ...
         src, numel(ds.from), ds.info.nUnperturbed, numel(dsVal.from), mat2str(round(cr)), ctx.Cref, toc(t0));
     covT = array2table(ds.info.policyCoverage, 'VariableNames', lib.names);
     writetable(covT, fullfile(R0.dir, 'policy_coverage.csv'), 'Encoding', 'UTF-8');
 end
 
-% ================= 测试状态与后继测度真值 =================
+% ================= Test states and successor-measure ground truth =================
 gtTest = [];
 gtVal = [];
 if needGT
@@ -261,13 +261,13 @@ if needGT
         L = load(gtFile, 'gtTest', 'gtVal');
         gtTest = L.gtTest;
         gtVal = L.gtVal;
-        src = '读取缓存';
+        src = 'loaded from cache';
     else
         gam = p.ctdf.gammaStages;
-        gtPartTest = fullfile(store, 'gt_parts_test');     % 断点续跑：逐状态保存的真值样本，groundTruth.mat 保存后删除
+        gtPartTest = fullfile(store, 'gt_parts_test');     % Resuming: save ground-truth samples per state, then delete after saving groundTruth.mat.
         gtPartVal = fullfile(store, 'gt_parts_val');
         if ~canRead
-            removeDir(gtPartTest);                         % 'refresh'/'off'：不使用旧的逐状态文件
+            removeDir(gtPartTest);                         % 'refresh'/'off': do not use old per-state files.
             removeDir(gtPartVal);
         end
         stTest = sampleStates(ctx, C.W, lib, yrTest, p.exp.gtStates, w0, C.cNominal, p.seed + 3);
@@ -279,9 +279,9 @@ if needGT
         saveAtomic(gtFile, struct('gtTest', gtTest, 'gtVal', gtVal), '-v7.3');
         removeDir(gtPartTest);
         removeDir(gtPartVal);
-        src = '新生成';
+        src = 'newly generated';
     end
-    logMsg(R0.fid, '后继测度真值（%s）：测试状态 %d、验证状态 %d，每状态 %d 条回放 × %d 天；截断概率 %s；初始状态重建误差 %.2e；用时 %.1f s。', ...
+    logMsg(R0.fid, 'Successor-measure ground truth (%s): %d test states, %d validation states, %d rollouts × %d days per state; truncation probability %s; initial-state reconstruction error %.2e; elapsed %.1f s.', ...
         src, size(gtTest.S0, 2), size(gtVal.S0, 2), p.exp.gtR, p.exp.gtTcap, mat2str(gtTest.truncMass, 3), ...
         max([gtTest.initErr, gtVal.initErr]), toc(t0));
     results.reference=struct('type',gtTest.referenceType,'kernelScope',gtTest.kernelScope, ...
@@ -291,9 +291,9 @@ if needGT
         'pathRiskMean',{gtTest.pathRiskMean},'pathRiskInfiniteHorizonCI',{gtTest.pathRiskInfiniteHorizonCI});
 end
 
-% ================= 模型训练（各种子；已缓存的模型直接读取）=================
-% 断点续训：每个模型训练完立即写入 models_seed<种子>.mat；训练中的模型检查点为 ckpt/<模型名>_seed<种子>.mat
-% （见 trainCTDF），中断后再次运行时从检查点继续，训练完成后检查点自动删除。
+% ================= Model training (all seeds; read cached models directly) =================
+% Resume training: save each completed model immediately to models_seed<seed>.mat; checkpoints for models in training are ckpt/<model_name>_seed<seed>.mat
+% (see trainCTDF). After interruption, reruns continue from checkpoints; checkpoints are automatically deleted after training completes.
 models = struct();
 for nm={'M1','M3','M4','noNull','gauss','noCurr'}, models.(nm{1})=cell(1,numel(seeds)); end
 trainTime = struct('M1', nan(1, numel(seeds)), 'M3', nan(1, numel(seeds)), 'M4', nan(1, numel(seeds)));
@@ -320,17 +320,17 @@ if needM1
                 t0 = tic;
                 ckFile = fullfile(ckDir, sprintf('%s_seed%d.mat', nm, s));
                 if ~canRead && isfile(ckFile)
-                    delete(ckFile);                        % 'refresh'/'off'：不使用旧检查点
+                    delete(ckFile);                        % 'refresh'/'off': do not use old checkpoints.
                 end
                 mdl.(nm) = trainNamed(nm, ds, nrm, ctx, lib, p.ctdf, s, gtVal, verbose, ckFile);
                 if isfield(trainTime, nm)
                     trainTime.(nm)(si) = toc(t0);
                 end
-                saveAtomic(fM, struct('mdl', mdl), '-v7.3');   % 每训练完一个模型立即保存（原子写入）
+                saveAtomic(fM, struct('mdl', mdl), '-v7.3');   % Save immediately after training each model (atomic write).
             end
             models.(nm){si} = refreshDecisionCfg(mdl.(nm), p.ctdf);
         end
-        logMsg(R0.fid, '种子 %d：读取缓存模型 [%s]；新训练 [%s]；新训练用时 M1 %.1f s、M3 %.1f s、M4 %.1f s。', s, ...
+        logMsg(R0.fid, 'Seed %d: cached models [%s]; newly trained [%s]; training time: M1 %.1f s, M3 %.1f s, M4 %.1f s.', s, ...
             strjoin(loaded, ' '), strjoin(setdiff(need, loaded, 'stable'), ' '), trainTime.M1(si), trainTime.M3(si), ...
             trainTime.M4(si));
     end
@@ -338,14 +338,14 @@ if needM1
 end
 sIdx = @(s) find(seeds == s, 1);
 
-% ================= 决策规则选定与 λ 调参（验证年份，M1 种子 1）=================
-% 预先约定的规则（p.protocol.decisionBoundary）：候选价值一律以公共随机数估计；
-%   1) 在验证年 × {常规, 干旱} 上，以 λ = 0 评估 决策方式 {分布式, 集中式, 集中式 + 训练年价值校准} × 保持天数 p.ctdf.holdGrid
-%      （0 表示 H = ⌈T_loop⌉）；
-%   2) 若分布式的最低验证成本不高于全部配置最低成本的 (1 + p.ctdf.distTol) 倍，取分布式（与多主体分属的现实一致），
-%      否则取验证成本最低的配置；
-%   3) 在选定配置上按 p.ctdf.lambdaGrid 调 λ。结果保存为 common/<时间戳>/decision.mat，续跑时直接读取；
-%      之后不再根据测试年结果改动。价值校准只用训练年（TruthStore 的固定策略回合缓存于 common/<时间戳>/calib_truth）。
+% ================= Decision-rule selection and λ tuning (validation years, M1 seed 1) =================
+% Prespecified rule (p.protocol.decisionBoundary): estimate all candidate values with common random numbers;
+%   1) On validation years × {normal, drought}, evaluate decision modes {distributed, centralized, centralized + training-year value calibration} × holding periods p.ctdf.holdGrid at λ = 0
+%      (0 means H = ⌈T_loop⌉);
+%   2) If the minimum distributed validation cost does not exceed (1 + p.ctdf.distTol) times the minimum across all configurations, select distributed (consistent with distinct real-world agents);
+%      otherwise select the configuration with minimum validation cost;
+%   3) Tune λ using p.ctdf.lambdaGrid for the selected configuration. Save results to common/<timestamp>/decision.mat and read directly on resumption;
+%      do not subsequently change them based on test-year results. Value calibration uses training years only (TruthStore fixed-policy episodes are cached in common/<timestamp>/calib_truth).
 lam = p.ctdf.lambda;
 dec = struct('mode', p.ctdf.gpiMode, 'hold', 1, 'lambda', lam, 'truth', [], 'w0', w0, ...
     'reg', containers.Map('KeyType', 'char', 'ValueType', 'any'), 'safeZ', 0, 'baseId', ref.id);
@@ -362,16 +362,16 @@ if needM1
         lamTable = L.decSaved.lamTable;
         if isfield(L.decSaved, 'safeZ'), dec.safeZ = L.decSaved.safeZ; end
         if isfield(L.decSaved, 'zTable') && strncmpi(dec.mode, 'central', 7)
-            % 以已保存的 z 网格验证结果按保守选取规则确定 z（不重新评估验证回合）
+            % Select z conservatively from saved z-grid validation results (without reevaluating validation episodes).
             zT = L.decSaved.zTable;
             zNew = pickSafeZ(zT.safeZ, zT.score, getf(p.ctdf, 'safeZTol', 0.005));
             if zNew ~= dec.safeZ
-                logMsg(R0.fid, '安全改进阈值按保守规则重选（验证准则在最优值 %.1f%% 以内取最大 z）：准则值 %s，z 由 %g 改为 %g。', ...
+                logMsg(R0.fid, 'Safe-improvement threshold reselected conservatively (largest z within %.1f%% of the best validation criterion): criterion %s, z changed from %g to %g.', ...
                     100 * getf(p.ctdf, 'safeZTol', 0.005), mat2str(zT.score', 4), dec.safeZ, zNew);
                 dec.safeZ = zNew;
             end
         end
-        logMsg(R0.fid, '决策规则（续跑，读取 decision.mat）：%s，保持 %d 天，λ = %.3g，安全改进阈值 z = %g。', dec.mode, ...
+        logMsg(R0.fid, 'Decision rule (resumed from decision.mat): %s, hold %d days, lambda = %.3g, safe-improvement threshold z = %g.', dec.mode, ...
             dec.hold, dec.lambda, dec.safeZ);
     else
         specsV = makeEvalSpecs(p, yrVal, seeds(1), {'normal', 'drought'}, C.cNominal);
@@ -380,14 +380,14 @@ if needM1
         holds = getf(p.ctdf, 'holdGrid', 1);
         holds(holds <= 0) = C.Tl.H;
         holds = unique(holds, 'stable');
-        % 选择准则 p.ctdf.selectCriterion：'mean'（验证回合平均成本）或 'worstRegime'（各工况平均成本相对 M0 的比值取最大，
-        % 即在常规与干旱两类工况中表现较差的一类上不劣于、并尽量优于固定策略；稳健选择，测试前确定）
+        % Selection criterion p.ctdf.selectCriterion: 'mean' (mean validation-episode cost) or 'worstRegime' (maximum scenario-mean cost ratio relative to M0,
+        % i.e., match or improve upon the fixed policy in the worse of normal and drought conditions; robust selection, fixed before testing).
         crit = getf(p.ctdf, 'selectCriterion', 'mean');
         [~, T0v] = evalEpisodes(ctx, C.W, specsV, makeController('fixed', 'M0', w0), [], epDec);
         regs = unique(T0v.scenario, 'stable');
         base0 = cellfun(@(r) mean(T0v.cost(strcmp(T0v.scenario, r))), regs);
         scoreOf = @(T) decisionScore(T, regs, base0, crit);
-        logMsg(R0.fid, '决策规则选择准则 %s；M0 验证成本 %s 元（%s）。', crit, mat2str(base0', 4), strjoin(regs', '、'));
+        logMsg(R0.fid, 'Decision-rule selection criterion %s; M0 validation cost %s CNY (%s).', crit, mat2str(base0', 4), strjoin(regs', '、'));
         rowsD = {};
         for mi = 1:numel(modes)
             for hd = holds(:)'
@@ -400,7 +400,7 @@ if needM1
                 [~, T] = evalEpisodes(ctx, C.W, specsV, ctrl, [], epDec);
                 rowsD(end + 1, :) = {modes{mi}, hd, mean(T.cost), mean(T.shedMWh), mean(T.eventF, 'omitnan'), ...
                     mean(T.decTime), scoreOf(T)}; %#ok<AGROW>
-                logMsg(R0.fid, '决策规则候选：%s，保持 %d 天，λ = 0：验证成本 %.4g 元，失负荷 %.4g MWh，事件断供 %.3f，决策 %.2f s/日，准则值 %.4f。', ...
+                logMsg(R0.fid, 'Decision-rule candidate: %s, hold %d days, lambda = 0: validation cost %.4g CNY, unserved energy %.4g MWh, event starvation %.3f, decision time %.2f s/day, criterion %.4f.', ...
                     modes{mi}, hd, rowsD{end, 3}, rowsD{end, 4}, rowsD{end, 5}, rowsD{end, 6}, rowsD{end, 7});
             end
         end
@@ -437,7 +437,7 @@ if needM1
         [~, bl] = min(vs);
         dec.lambda = grid(bl);
         lamTable = table(grid(:), vc(:), vs(:), 'VariableNames', {'lambda', 'cost', 'score'});
-        % 安全改进阈值 z（以 M0 为锚，只在集中式下生效）：z = 0 即上面已评估的配置，其余取值在同一验证回合上比较
+        % Safe-improvement threshold z (anchored to M0, centralized mode only): z = 0 is the configuration evaluated above; compare other values on the same validation episodes.
         zGrid = getf(p.ctdf, 'safeZGrid', 0);
         zc = nan(size(zGrid));
         zs = nan(size(zGrid));
@@ -455,16 +455,16 @@ if needM1
             zc(g) = mean(T.cost);
             zs(g) = scoreOf(T);
         end
-        % 保守选取：验证准则不劣于最优值 (1 + safeZTol) 倍的取值中取最大 z（与设计点的一倍标准误规则同一思路，偏向固定策略锚）
+        % Conservative selection: choose the largest z whose validation criterion is within (1 + safeZTol) of the optimum (same idea as the design-point one-standard-error rule, favoring the fixed-policy anchor).
         dec.safeZ = pickSafeZ(zGrid, zs, getf(p.ctdf, 'safeZTol', 0.005));
         zTable = table(zGrid(:), zc(:), zs(:), 'VariableNames', {'safeZ', 'cost', 'score'});
-        logMsg(R0.fid, '安全改进阈值：z 网格 %s，验证成本 %s，准则值 %s，选取 z = %g。', mat2str(zGrid), mat2str(zc, 4), ...
+        logMsg(R0.fid, 'Safe-improvement threshold: z grid %s, validation costs %s, criteria %s, selected z = %g.', mat2str(zGrid), mat2str(zc, 4), ...
             mat2str(zs, 4), dec.safeZ);
         decSaved = struct('mode', dec.mode, 'hold', dec.hold, 'lambda', dec.lambda, 'table', decTable, 'lamTable', lamTable, ...
             'safeZ', dec.safeZ, 'zTable', zTable);
         saveAtomic(fDec, struct('decSaved', decSaved));
         writetable(decTable, fullfile(R0.dir, 'decision_selection.csv'), 'Encoding', 'UTF-8');
-        logMsg(R0.fid, '决策规则选定：%s，保持 %d 天；λ 网格 %s，验证成本 %s，准则值 %s，选取 λ = %.3g；用时 %.1f s。', ...
+        logMsg(R0.fid, 'Selected decision rule: %s, hold %d days; lambda grid %s, validation costs %s, criteria %s, selected lambda = %.3g; elapsed %.1f s.', ...
             dec.mode, dec.hold, mat2str(grid), mat2str(vc, 4), mat2str(vs, 4), dec.lambda, toc(t0));
     end
     lam = dec.lambda;
@@ -474,15 +474,15 @@ if needM1
 end
 C.decision = dec;
 
-% ================= M2 随机 MPC（验证集调参）=================
-% MPC 设置（含调参结果）保存为 common/<时间戳>/mpc.mat；续跑时直接读取（MPC 调参不使用逐回合缓存）
+% ================= M2 stochastic MPC (validation tuning) =================
+% Save MPC settings (including tuning results) to common/<timestamp>/mpc.mat; read directly on resumption (MPC tuning does not use per-episode caches).
 mpc = [];
 if needMPC
     fMpc = fullfile(R0.dir, 'mpc.mat');
     if resume && isfile(fMpc)
         L = load(fMpc, 'mpc');
         mpc = L.mpc;
-        logMsg(R0.fid, 'M2 随机 MPC 设置（续跑，读取 mpc.mat）：S = %d，H_MPC = %d d。', mpc.S, mpc.Hm);
+        logMsg(R0.fid, 'M2 stochastic MPC settings (resumed from mpc.mat): S = %d, H_MPC = %d d.', mpc.S, mpc.Hm);
     else
         mpc = mpcSetup(ctx, C.W, yrTrain);
         if p.mpc.tune
@@ -498,8 +498,8 @@ if needMPC
                             mc = mpcSetup(ctx, C.W, yrTrain, struct('S', sS, 'horizonFactor', hf, 'ironValueMult', iv, ...
                                 'terminalNet', tn));
                             [~, T] = evalEpisodes(ctx, C.W, specs, makeController('mpc', 'M2', mc));
-                            logMsg(R0.fid, ['M2 验证集调参候选：S = %d，H_MPC = %d d，储量价值倍数 %g，终端扣除物流成本 %d：', ...
-                                '平均成本 %.4g 元，失负荷 %.4g MWh，弃电率 %.3f。'], sS, mc.Hm, iv, tn, mean(T.cost), ...
+                            logMsg(R0.fid, ['M2 validation-tuning candidate: S = %d, H_MPC = %d d, inventory-value multiplier %g, terminal logistics-cost deduction %d: ', ...
+                                'mean cost %.4g CNY, unserved energy %.4g MWh, curtailment rate %.3f.'], sS, mc.Hm, iv, tn, mean(T.cost), ...
                                 mean(T.shedMWh), mean(T.curRate));
                             if mean(T.cost) < best
                                 best = mean(T.cost);
@@ -509,7 +509,7 @@ if needMPC
                     end
                 end
             end
-            logMsg(R0.fid, 'M2 验证集调参：S = %d，H_MPC = %d d，储量价值倍数 %g，终端扣除物流成本 %d，用时 %.1f s。', mpc.S, ...
+            logMsg(R0.fid, 'M2 validation tuning: S = %d, H_MPC = %d d, inventory-value multiplier %g, terminal logistics-cost deduction %d, elapsed %.1f s.', mpc.S, ...
                 mpc.Hm, getf(mpc, 'ironValueMult', 1), getf(mpc, 'terminalNet', false), toc(t0));
         end
         saveAtomic(fMpc, struct('mpc', mpc));
@@ -517,11 +517,11 @@ if needMPC
     results.mpc = struct('S', mpc.S, 'Hm', mpc.Hm);
 end
 
-% ================= 方法工厂 =================
+% ================= Method factories =================
 fac.M0 = @(s) makeController('fixed', 'M0', w0);
 if needM1
     gF = models.M1{1}.gammaFinal;
-    % 学习类方法统一使用验证集选定的决策规则（公共随机数；见“决策规则选定”块与 makeDecisionController）
+    % All learning methods use the validation-selected decision rule (common random numbers; see "Decision-rule selection" and makeDecisionController).
     fac.M1 = @(s) makeDecisionController(dec, 'M1', models.M1{sIdx(s)}, lib, struct('K', p.ctdf.K, ...
         'key', sprintf('M1_s%d', s)));
     fac.M3 = @(s) makeDecisionController(dec, 'M3', models.M3{sIdx(s)}, lib, struct('K', p.exp.stepwiseK, ...
@@ -533,8 +533,8 @@ ctxByMethod = struct();
 if ~isempty(mpc)
     fac.M2 = @(s) makeController('mpc', 'M2', mpc);
     if any(strcmp(requestedMethods, 'M2o'))
-        % 完全预见 MPC（上界对照，只用于说明信息价值与 MPC 模型本身的上限）：同一 LP，单场景，
-        % 预测器改为完全预见（p.forecast.mode = 'oracle'，只作用于该方法的回合），前 Hf 天全部为真实日电量
+        % Perfect-foresight MPC (upper-bound comparator, used only to illustrate information value and the MPC model's own ceiling): same LP, one scenario,
+        % with perfect-foresight forecasts (p.forecast.mode = 'oracle', affecting only this method's episodes); the first Hf days all use actual daily energy.
         mpcO = mpc;
         mpcO.S = 1;
         mpcO.Hf = max(1, min(mpc.Hm - 1, p.forecast.Hmax - 1));
@@ -545,7 +545,7 @@ if ~isempty(mpc)
     end
 end
 
-% ================= 决策层诊断（只用验证年份；opts.only = {'diagGPI'}）=================
+% ================= Decision-layer diagnostics (validation years only; opts.only = {'diagGPI'}) =================
 if want('diagGPI')
     R = newRunDir(root, 'diagGPI', stamp, p, struct('common', R0.dir, 'lambda', lam));
     t0 = tic;
@@ -556,12 +556,12 @@ if want('diagGPI')
     writetable(dg.probe, fullfile(R.dir, 'diag_probe.csv'), 'Encoding', 'UTF-8');
     for v = 1:height(dg.closedSummary)
         r = dg.closedSummary(v, :);
-        logMsg(R.fid, '诊断 A %s：成本 %.4g 元，失负荷 %.4g MWh，事件断供 %.3f，pF %.3f，弃电率 %.3f，决策 %.2f s/日。', ...
+        logMsg(R.fid, 'Diagnostic A %s: cost %.4g CNY, unserved energy %.4g MWh, event starvation %.3f, pF %.3f, curtailment rate %.3f, decision time %.2f s/day.', ...
             r.variant{1}, r.cost, r.shedMWh, r.eventF, r.pF, r.curRate, r.decTime);
     end
     ps = dg.probeSummary;
-    logMsg(R.fid, ['诊断 B（%d 个状态，%d 个候选，M0 为第 %g 个）：Q 排序 Spearman 中位数 %.2f，候选间离散度/抽样标准误 %.2f，', ...
-        'M0 价值第一的比例 %.2f、名次中位数 %g；R 候选间极差中位数 %.3f，R 最小值中位数 %.3f。用时 %.1f s。'], ...
+    logMsg(R.fid, ['Diagnostic B (%d states, %d candidates, M0 index %g): median Spearman correlation of Q rankings %.2f, between-candidate dispersion / sampling standard error %.2f, ', ...
+        'fraction with M0 ranked first by value %.2f, median rank %g; median R range across candidates %.3f, median minimum R %.3f. Elapsed %.1f s.'], ...
         ps.nStates, ps.nCand, ps.iM0, ps.medianSpearman, ps.medianSNR, ps.fracM0Top1, ps.medianRankM0, ...
         ps.medianRrange, ps.medianRmin, toc(t0));
     fclose(R.fid);
@@ -577,12 +577,12 @@ if want('diagGPI2')
     writetable(dg2.meanQ, fullfile(R.dir, 'diag2_meanQ.csv'), 'Encoding', 'UTF-8');
     for v = 1:height(dg2.closedSummary)
         r = dg2.closedSummary(v, :);
-        logMsg(R.fid, '诊断 A2 %s：成本 %.4g 元，失负荷 %.4g MWh，事件断供 %.3f，pF %.3f，弃电率 %.3f，决策 %.2f s/日。', ...
+        logMsg(R.fid, 'Diagnostic A2 %s: cost %.4g CNY, unserved energy %.4g MWh, event starvation %.3f, pF %.3f, curtailment rate %.3f, decision time %.2f s/day.', ...
             r.variant{1}, r.cost, r.shedMWh, r.eventF, r.pF, r.curRate, r.decTime);
     end
     ps = dg2.probeSummary;
-    logMsg(R.fid, ['诊断 B2（%d 个状态，%d 个候选）：CRN 下 Q 排序 Spearman 中位数 %.2f，离散度/标准误 %.2f，M0 名次中位数 %g；', ...
-        '平均 Q 与验证年实际成本排序的 Spearman %.2f，M0 按平均 Q 排第 %g。用时 %.1f s。'], ps.nStates, ps.nCand, ...
+    logMsg(R.fid, ['Diagnostic B2 (%d states, %d candidates): median Spearman correlation of Q rankings under CRN %.2f, dispersion / standard error %.2f, median M0 rank %g; ', ...
+        'Spearman correlation between mean Q and realized validation-year cost rankings %.2f, M0 rank by mean Q %g. Elapsed %.1f s.'], ps.nStates, ps.nCand, ...
         ps.medianSpearmanCRN, ps.medianSNRCRN, ps.medianRankM0, ps.spearmanMeanQvsTrue, ps.rankM0byMeanQ, toc(t0));
     fclose(R.fid);
     results.diagGPI2 = dg2;
@@ -596,12 +596,12 @@ if want('diagGPI3')
     writetable(dg3.calib, fullfile(R.dir, 'diag3_calib.csv'), 'Encoding', 'UTF-8');
     for v = 1:height(dg3.closedSummary)
         r = dg3.closedSummary(v, :);
-        logMsg(R.fid, '诊断 3 %s：成本 %.4g 元，失负荷 %.4g MWh，事件断供 %.3f，pF %.3f，弃电率 %.3f，决策 %.2f s/日。', ...
+        logMsg(R.fid, 'Diagnostic 3 %s: cost %.4g CNY, unserved energy %.4g MWh, event starvation %.3f, pF %.3f, curtailment rate %.3f, decision time %.2f s/day.', ...
             r.variant{1}, r.cost, r.shedMWh, r.eventF, r.pF, r.curRate, r.decTime);
     end
     cs = dg3.calibSummary;
-    logMsg(R.fid, ['诊断 3 校准（%d 个训练年状态）：训练年与验证年实测排序 Spearman %.2f；校准前模型平均价值与训练年实测排序 ', ...
-        'Spearman %.2f；M0 在训练年实测中排第 %g；价值离散度 实测 %.3g、模型 %.3g。用时 %.1f s。'], cs.nStates, ...
+    logMsg(R.fid, ['Diagnostic 3 calibration (%d training-year states): Spearman correlation between empirical training- and validation-year rankings %.2f; pre-calibration mean model values vs empirical training-year rankings: ', ...
+        'Spearman %.2f; M0 empirical training-year rank %g; value dispersion: empirical %.3g, model %.3g. Elapsed %.1f s.'], cs.nStates, ...
         cs.spearmanTrainVsVal, cs.spearmanQmodVsTrain, cs.rankM0Train, cs.scaleQtrue, cs.scaleQmod, toc(t0));
     fclose(R.fid);
     results.diagGPI3 = dg3;
@@ -616,13 +616,13 @@ if want('diagGPI4')
     writetable(dg4.model, fullfile(R.dir, 'diag4_model.csv'), 'Encoding', 'UTF-8');
     for k = 1:height(dg4.components)
         r = dg4.components(k, :);
-        logMsg(R.fid, '诊断 4 %s：Spearman %.2f，离散度比（模型/实测）%.2f，水平比 %.2f，占实测成本离散度 %.2f，实测日均 %.4g。', ...
+        logMsg(R.fid, 'Diagnostic 4 %s: Spearman %.2f, dispersion ratio (model/empirical) %.2f, level ratio %.2f, fraction of empirical cost dispersion %.2f, empirical daily mean %.4g.', ...
             r.component{1}, r.spearman, r.spreadRatio, r.levelRatio, r.shareOfTrueSpread, r.trueDailyMean);
     end
     hr = dg4.headroom;
-    logMsg(R.fid, '诊断 4 改进余地：按年事后最优候选相对 M0 节省 %.2f%%（M0 年均 %.4g 元，事后最优 %.4g 元），M0 恰为当年最优的年份占 %.2f（%d 年）。', ...
+    logMsg(R.fid, 'Diagnostic 4 improvement potential: yearly hindsight-optimal candidate saves %.2f%% relative to M0 (M0 annual mean %.4g CNY, hindsight optimum %.4g CNY); fraction of years when M0 is optimal %.2f (%d years).', ...
         hr.savingPct, hr.M0mean, hr.oracleYearMean, hr.fracYearsM0Best, hr.nYears);
-    logMsg(R.fid, '诊断 4 完成（%d 个训练年状态），用时 %.1f s。', dg4.nStates, toc(t0));
+    logMsg(R.fid, 'Diagnostic 4 completed (%d training-year states), elapsed %.1f s.', dg4.nStates, toc(t0));
     fclose(R.fid);
     results.diagGPI4 = dg4;
 end
@@ -633,20 +633,20 @@ if want('diagShed')
     save(fullfile(R.dir, 'results.mat'), 'ds5');
     writetable(ds5.byYear, fullfile(R.dir, 'diagShed_byYear.csv'), 'Encoding', 'UTF-8');
     q5 = ds5.summary;
-    logMsg(R.fid, ['失负荷来源（%d 年）：改造电厂总出力 %.0f MW，备用电源 %.0f MW；年均负荷 %.2f TWh，M0 年均失负荷 %.3f TWh', ...
-        '（占负荷 %.2f%%）；容量下界占实际失负荷 %.1f%%；峰值缺口 均值 %.0f MW、最大 %.0f MW；电厂必需电量 %.2f TWh，富余绿电 %.2f TWh；用时 %.1f s。'], ...
+    logMsg(R.fid, ['Unserved-energy sources (%d years): total retrofitted plant output %.0f MW, backup supply %.0f MW; mean annual load %.2f TWh, M0 mean annual unserved energy %.3f TWh ', ...
+        '(%.2f%% of load); capacity lower bound accounts for %.1f%% of actual unserved energy; peak shortfall: mean %.0f MW, maximum %.0f MW; required plant energy %.2f TWh, surplus renewable energy %.2f TWh; elapsed %.1f s.'], ...
         q5.years, q5.plantPmaxMW, q5.backupPmaxMW, q5.meanLoadTWh, q5.meanShedM0TWh, q5.shedShareOfLoadPct, ...
         q5.capShedShareOfShedPct, q5.meanPeakDeficitMW, q5.maxPeakDeficitMW, q5.mustTWh, q5.surplusTWh, toc(t0));
     s5 = ds5.split;
-    logMsg(R.fid, ['失负荷拆分：发生在电厂缺铁日的份额 %.1f%%，可归因于缺铁的电量 %.1f%%；年均失负荷日 %.1f 天，其中无缺铁的 %.1f 天；', ...
-        '失负荷日的失负荷占当日电厂必需电量 %.1f%%；必需电量为零之日的失负荷份额 %.1f%%。'], s5.shedOnIronShortDaysPct, ...
+    logMsg(R.fid, ['Unserved-energy decomposition: share occurring on plant iron-shortage days %.1f%%, energy attributable to iron shortage %.1f%%; mean annual unserved-load days %.1f, including %.1f without iron shortage; ', ...
+        'unserved energy as a share of required plant energy on unserved-load days %.1f%%; share of unserved energy on days with zero required plant energy %.1f%%.'], s5.shedOnIronShortDaysPct, ...
         s5.ironAttributablePct, s5.shedDaysPerYear, s5.shedDaysWithoutIronShortPerYear, s5.shedToMustOnShedDaysPct, ...
         s5.shedOnZeroMustDaysPct);
     fclose(R.fid);
     results.diagShed = ds5;
 end
 if want('diagMPC')
-    % 改进空间检查：随机 MPC（不受策略库限制）与 M0 在验证年 × 常规工况 × 名义质量上的对比
+    % Improvement-potential check: compare stochastic MPC (unrestricted by the policy library) with M0 on validation years × normal conditions × nominal mass.
     R = newRunDir(root, 'diagMPC', stamp, p, struct('common', R0.dir));
     t0 = tic;
     specsV = makeEvalSpecs(p, yrVal, seeds(1), {'normal'}, C.cNominal);
@@ -656,10 +656,10 @@ if want('diagMPC')
     vm = {'cost', 'shedMWh', 'eventF', 'pF', 'curRate'};
     for v = {'M0', 'M2'}
         if strcmp(v{1}, 'M0'), Tm = T0; else, Tm = T2; end
-        logMsg(R.fid, '改进空间检查 %s：成本 %.4g 元，失负荷 %.4g MWh，事件断供 %.3f，pF %.3f，弃电率 %.3f。', v{1}, ...
+        logMsg(R.fid, 'Improvement-potential check %s: cost %.4g CNY, unserved energy %.4g MWh, event starvation %.3f, pF %.3f, curtailment rate %.3f.', v{1}, ...
             mean(Tm.(vm{1})), mean(Tm.(vm{2})), mean(Tm.(vm{3}), 'omitnan'), mean(Tm.(vm{4})), mean(Tm.(vm{5})));
     end
-    logMsg(R.fid, '改进空间检查完成（MPC：S = %d，H = %d d），用时 %.1f min。', mpc.S, mpc.Hm, toc(t0) / 60);
+    logMsg(R.fid, 'Improvement-potential checks completed (MPC: S = %d, H = %d d), elapsed %.1f min.', mpc.S, mpc.Hm, toc(t0) / 60);
     T0.variant = repmat({'M0'}, height(T0), 1);
     T2.variant = repmat({'M2'}, height(T2), 1);
     writetable([T0; T2], fullfile(R.dir, 'diagMPC_episodes.csv'), 'Encoding', 'UTF-8');
@@ -673,14 +673,14 @@ if want('diagMass')
     save(fullfile(R.dir, 'results.mat'), 'dm');
     writetable(dm.share, fullfile(R.dir, 'diagMass_share.csv'), 'Encoding', 'UTF-8', 'WriteRowNames', true);
     sm = dm.summary;
-    logMsg(R.fid, ['质量分布（%d 年，失负荷日 %d）：总质量 %.0f kt；还原能力 %.0f t/d，实际还原 均值 %.0f t/d、失负荷日 %.0f t/d；', ...
-        '平均通量 %.0f t/d，δ^D %.0f t/d；料仓容量 电厂 %.0f kt、枢纽 %.0f kt、还原站 %.0f kt；用时 %.1f s。'], sm.years, sm.shedDays, ...
+    logMsg(R.fid, ['Mass distribution (%d years, %d unserved-load days): total mass %.0f kt; reduction capacity %.0f t/d, actual reduction: mean %.0f t/d, unserved-load days %.0f t/d; ', ...
+        'mean flux %.0f t/d, delta^D %.0f t/d; silo capacity: plants %.0f kt, hubs %.0f kt, reduction stations %.0f kt; elapsed %.1f s.'], sm.years, sm.shedDays, ...
         sm.totalKt, sm.rhoMaxSumTpd, sm.rhoActualMeanTpd, sm.rhoActualOnShedDaysTpd, sm.PhiTpd, sm.deltaDTpd, ...
         sm.plantCapFeKt, sm.hubCapFeKt, sm.stationCapFeKt, toc(t0));
-    logMsg(R.fid, '  参考策略：%s；功率倍数 %s，循环质量 %s t。', dm.refName, mat2str(getf(opts, 'massPMult', 1)), mat2str(getf(opts, 'massC', C.cNominal)));
+    logMsg(R.fid, '  Reference policy: %s; power multiplier %s, circulating mass %s t.', dm.refName, mat2str(getf(opts, 'massPMult', 1)), mat2str(getf(opts, 'massC', C.cNominal)));
     nmR = dm.share.Properties.RowNames;
     for k = 1:numel(nmR)
-        logMsg(R.fid, '  %s：全部日 %.1f%%，失负荷日 %.1f%%，失负荷前 3 日 %.1f%%，平均 %.0f kt。', nmR{k}, ...
+        logMsg(R.fid, '  %s: all days %.1f%%, unserved-load days %.1f%%, 3 days before unserved load %.1f%%, mean %.0f kt.', nmR{k}, ...
             100 * dm.share.allDays(k), 100 * dm.share.shedDays(k), 100 * dm.share.pre3Days(k), dm.share.meanKt(k));
     end
     fclose(R.fid);
@@ -695,23 +695,23 @@ if want('diagSizing')
     writetable(dz.table, fullfile(R.dir, 'diagSizing.csv'), 'Encoding', 'UTF-8');
     for k = 1:height(dz.table)
         r = dz.table(k, :);
-        logMsg(R.fid, ['还原功率 ×%g（%.0f MW，%.0f t/d）、循环质量 %.0f kt：最优候选成本 %.4g 元，失负荷 %.4g MWh，事件断供 %.3f，pF %.3f，', ...
-            '弃电率 %.3f，锈阻塞 %.4g MWh；全部候选平均成本 %.4g 元、失负荷 %.4g MWh。'], r.mult, r.pRedMW, r.rhoMaxTpd, r.cKt, ...
+        logMsg(R.fid, ['Reduction power ×%g (%.0f MW, %.0f t/d), circulating mass %.0f kt: best-candidate cost %.4g CNY, unserved energy %.4g MWh, event starvation %.3f, pF %.3f, ', ...
+            'curtailment rate %.3f, rust blockage %.4g MWh; all-candidate mean cost %.4g CNY, unserved energy %.4g MWh.'], r.mult, r.pRedMW, r.rhoMaxTpd, r.cKt, ...
             r.bestCost, r.bestShedMWh, r.bestEventF, r.bestPF, r.bestCurRate, r.bestRustBlockMWh, r.meanCost, r.meanShedMWh);
     end
-    logMsg(R.fid, '还原功率规模扫描完成，用时 %.1f min。', toc(t0) / 60);
+    logMsg(R.fid, 'Reduction-power scale scan completed, elapsed %.1f min.', toc(t0) / 60);
     fclose(R.fid);
     results.diagSizing = dz;
 end
 if all(ismember(lower(only), {'diaggpi', 'diaggpi2', 'diaggpi3', 'diaggpi4', 'diagshed', 'diagmpc', 'diagmass', 'diagsizing'}))
     fclose(R0.fid);
-    return;                                      % 只做诊断时不改写 results_all.mat 与表格导出
+    return;                                      % Diagnostics-only runs do not overwrite results_all.mat or table exports.
 end
 mk = @(names) struct('name', names, 'factory', cellfun(@(n) fac.(n), names, 'UniformOutput', false));
 
-% ================= E2 临界循环质量扫描 =================
-% 续跑模式下，已有 results.mat 的实验块直接读取结果（loadDone），不重算、不重新作图；E1/E2/E3/E5 的已完成评估回合
-% 缓存在实验目录 episodes/，E6 的已完成变体缓存在 variants/（runCacheDir；非续跑时先清空同名旧目录）。
+% ================= E2 critical circulating-mass scan =================
+% When resuming, read results directly (loadDone) for experiment blocks with results.mat; do not recompute or replot. Completed E1/E2/E3/E5 evaluation episodes
+% are cached in the experiment's episodes/ directory; completed E6 variants in variants/ (runCacheDir; clear same-name old directories first for non-resumed runs).
 if want('E2')
     [done, e2] = loadDone(resume, root, 'E2', stamp, 'e2', R0.fid);
     if ~done
@@ -730,13 +730,13 @@ if want('E2')
         e2 = runE2CriticalMass(C, mk(names2), yrTest, seeds, runCacheDir(R.dir, 'episodes', resume), ex2);
         for m = 1:height(e2.designOpt)
             d2 = e2.designOpt(m, :);
-            logMsg(R.fid, 'E2 %s 最优配置（运行成本 + 循环铁资金成本）：质量 %.0f kt，年化 %.4g 元（运行 %.4g，铁资金 %.4g）。', ...
+            logMsg(R.fid, 'E2 %s optimal configuration (operating cost + circulating-iron financing cost): mass %.0f kt, annualized %.4g CNY (operating %.4g, iron financing %.4g).', ...
                 d2.method{1}, d2.cOpt / 1e3, d2.totalAnnual, d2.opAnnual, d2.ironCapitalAnnual);
         end
         if ~isempty(e2.extra.paired)
             for m = 1:height(e2.extra.paired)
                 q2 = e2.extra.paired(m, :);
-                logMsg(R.fid, 'E2 %s 对 %s（质量 %.0f kt，%d 对）：成本 %.4g 对 %.4g 元，差 %+.2f%%，配对 t 检验 p = %.3g。', ...
+                logMsg(R.fid, 'E2 %s vs %s (mass %.0f kt, %d pairs): cost %.4g vs %.4g CNY, difference %+.2f%%, paired t-test p = %.3g.', ...
                     q2.method{1}, q2.ref{1}, q2.c / 1e3, q2.n, q2.cost, q2.refCost, 100 * q2.dRel, q2.pValue);
             end
             writetable(e2.extra.paired, fullfile(R.dir, 'E2_extra_paired.csv'), 'Encoding', 'UTF-8');
@@ -744,24 +744,24 @@ if want('E2')
         writetable(e2.designOpt, fullfile(R.dir, 'E2_designOpt.csv'), 'Encoding', 'UTF-8');
         for m = 1:numel(e2.knee)
             k = e2.knee(m);
-            logMsg(R.fid, 'E2 %s：拐点（两段线性）%.0f t [%.0f, %.0f]，（最大曲率）%.0f t [%.0f, %.0f]；与几何尾计算值的偏差 %.1f%% / %.1f%%。', ...
+            logMsg(R.fid, 'E2 %s: breakpoint (two-segment linear) %.0f t [%.0f, %.0f], (maximum curvature) %.0f t [%.0f, %.0f]; deviations from the geometric-tail estimate %.1f%% / %.1f%%.', ...
                 k.method, k.twoSeg, k.twoSegCI(1), k.twoSegCI(2), k.curv, k.curvCI(1), k.curvCI(2), 100 * k.devTwoSeg, ...
                 100 * k.devCurv);
         end
         for m = 1:numel(e2.local)
-            logMsg(R.fid, 'E2 %s：c ≥ M_crit 时局部断供 %d 次、局部锈裕度为负 %d 次、局部锈阻塞 %d 次（%d 个回合）。', ...
+            logMsg(R.fid, 'E2 %s: at c >= M_crit, %d local starvation events, %d negative local rust margins, %d local rust blockages (%d episodes).', ...
                 e2.local(m).method, e2.local(m).localFe, e2.local(m).localOx, e2.local(m).localRB, e2.local(m).episodes);
         end
         save(fullfile(R.dir, 'results.mat'), 'e2');
         writetable(e2.summary, fullfile(R.dir, 'E2_summary.csv'), 'Encoding', 'UTF-8');
         F05_criticalRidges(e2, S, fullfile(R.dir, 'F05_criticalMass'));
-        logMsg(R.fid, 'E2 完成，用时 %.1f s。', toc(t0));
+        logMsg(R.fid, 'E2 completed, elapsed %.1f s.', toc(t0));
         fclose(R.fid);
     end
     results.e2 = e2;
 end
 
-% ================= E3 常规与极端工况对比 =================
+% ================= E3 normal and extreme-condition comparisons =================
 if want('E3')
     [done, e3] = loadDone(resume, root, 'E3', stamp, 'e3', R0.fid);
     if ~done
@@ -790,13 +790,13 @@ if want('E3')
         F13_policyHexbin(e3, S, fullfile(R.dir, 'F13_policyResponse'));
         F16_corrMatrix(e3, S, fullfile(R.dir, 'F16_corrMatrix'));
         F01_corridorMap(flowsByYear(e3, yrTest), p, S, fullfile(R.dir, 'F01_corridorMap'));
-        logMsg(R.fid, 'E3 完成（方法 %s），用时 %.1f s。', strjoin(names, '、'), toc(t0));
+        logMsg(R.fid, 'E3 completed (methods %s), elapsed %.1f s.', strjoin(names, '、'), toc(t0));
         fclose(R.fid);
     end
     results.e3 = e3;
 end
 
-% ================= E4 长时域预测精度 =================
+% ================= E4 long-horizon prediction accuracy =================
 if want('E4')
     [done, e4] = loadDone(resume, root, 'E4', stamp, 'e4', R0.fid);
     if ~done
@@ -826,16 +826,16 @@ if want('E4')
             t4 = e4.table(q, :);
             rk = NaN;
             if ismember('RiskErr', t4.Properties.VariableNames), rk = t4.RiskErr; end
-            logMsg(R.fid, 'E4 %s γ = %.2f：分布距离 %.3f [%.3f, %.3f]，价值误差 %.3f，守恒误差 %.2e，含负库存样本 %.1f%%，断供概率误差 %.3f。', ...
+            logMsg(R.fid, 'E4 %s gamma = %.2f: distribution distance %.3f [%.3f, %.3f], value error %.3f, conservation error %.2e, samples with negative inventory %.1f%%, starvation-probability error %.3f.', ...
                 t4.Method{1}, t4.gamma, t4.W1, t4.W1lo, t4.W1hi, t4.ValueErr, t4.ConsErr, 100 * t4.NegFrac, rk);
         end
-        logMsg(R.fid, 'E4 完成，用时 %.1f s（图 F10 先在天气年内汇总状态和种子，再按年份计算区间）。', toc(t0));
+        logMsg(R.fid, 'E4 completed, elapsed %.1f s (Fig. F10 aggregates states and seeds within weather years, then computes intervals across years).', toc(t0));
         fclose(R.fid);
     end
     results.e4 = e4;
 end
 
-% ================= E5 各要素贡献 =================
+% ================= E5 component contributions =================
 if want('E5')
     [done, e5] = loadDone(resume, root, 'E5', stamp, 'e5', R0.fid);
     if ~done
@@ -852,13 +852,13 @@ if want('E5')
         writetable(e5.raw, fullfile(R.dir, 'E5_raw.csv'), 'Encoding', 'UTF-8');
         writetable(e5.predictionRaw,fullfile(R.dir,'E5_prediction_per_state.csv'),'Encoding','UTF-8');
         F11_elementGain(e5, S, fullfile(R.dir, 'F11_elements'));
-        logMsg(R.fid, 'E5 完成，用时 %.1f s。', toc(t0));
+        logMsg(R.fid, 'E5 completed, elapsed %.1f s.', toc(t0));
         fclose(R.fid);
     end
     results.e5 = e5;
 end
 
-% ================= 守恒与模型性质检查（补充表 4）=================
+% ================= Conservation and model-property checks (Supplementary Table 4) =================
 if want('checks')
     [done, vp] = loadDone(resume, root, 'checks', stamp, 'vp', R0.fid);
     if ~done
@@ -874,38 +874,38 @@ if want('checks')
             nFail = nnz(ps == 0);
             nUnknown = nnz(isnan(ps));
         end
-        logMsg(R.fid, '补充表 4 检查完成，用时 %.1f s；未满足项 %d，未计算项 %d。', toc(t0), nFail, nUnknown);
+        logMsg(R.fid, 'Supplementary Table 4 checks completed, elapsed %.1f s; failed items %d, unevaluated items %d.', toc(t0), nFail, nUnknown);
         fclose(R.fid);
     end
     results.vp = vp;
 end
 
-% ================= E1 改造与退役 =================
+% ================= E1 retrofit versus retirement =================
 if want('E1')
     [done, e1] = loadDone(resume, root, 'E1', stamp, 'e1', R0.fid);
     if ~done
         R = newRunDir(root, 'E1', stamp, p, struct('common', R0.dir, 'seeds', seeds, 'method', p.exp.e1Method));
         t0 = tic;
         if ~isfield(fac, p.exp.e1Method)
-            error('runExperiments:e1Method', 'E1 指定的方法 %s 不可用。', p.exp.e1Method);
+            error('runExperiments:e1Method', 'The method %s specified for E1 is unavailable.', p.exp.e1Method);
         end
         o1 = struct('epDir', runCacheDir(R.dir, 'episodes', resume), 'altType', true);
         if isfield(results, 'e2') && ~isempty(results.e2)
-            o1.e2 = results.e2;                      % 可靠性—保留价值曲线（E2 各质量点）
+            o1.e2 = results.e2;                      % Reliability—retained-value curves (E2 mass points)
         end
         e1 = runE1Retirement(C, fac.(p.exp.e1Method), yrTest, seeds, o1);
         save(fullfile(R.dir, 'results.mat'), 'e1');
         writetable(e1.res.costs, fullfile(R.dir, 'E1_costs.csv'), 'Encoding', 'UTF-8');
         F17_retireHeatmap(e1, S, fullfile(R.dir, 'F17_retirement'));
-        logMsg(R.fid, 'E1（%s）：替代功率 %.0f MW，保留资产价值 %.3f 亿元（容量 %.3f，电量 %.3f），弃电率 %.2f%% → %.2f%%，匹配 = %d；用时 %.1f s。', ...
+        logMsg(R.fid, 'E1 (%s): replacement power %.0f MW, retained asset value %.3f × 10^8 CNY (capacity %.3f, energy %.3f), curtailment rate %.2f%% → %.2f%%, matched = %d; elapsed %.1f s.', ...
             p.exp.e1Method, e1.res.P, e1.res.RV / 1e8, e1.res.capValue / 1e8, e1.res.enValue / 1e8, ...
             100 * e1.res.curRateRet, 100 * e1.res.curRateRetro, e1.res.matched, toc(t0));
-        logMsg(R.fid, 'E1 会计期：共同会计期 %.0f 年 %.3f 亿元；按电厂剩余寿命 %.3f 亿元。', ...
+        logMsg(R.fid, 'E1 accounting horizons: common horizon %.0f years, %.3f × 10^8 CNY; plant remaining-life horizon %.3f × 10^8 CNY.', ...
             e1.res.detail.Nrem, e1.res.RV / 1e8, e1.res.RVplant / 1e8);
         if isfield(e1, 'resAlts')
             for k = 1:numel(e1.resAlts)
                 ra = e1.resAlts{k};
-                logMsg(R.fid, 'E1 替代方案 %s：替代功率 %.0f MW，保留资产价值 %.3f 亿元，匹配 = %d。', ...
+                logMsg(R.fid, 'E1 replacement option %s: replacement power %.0f MW, retained asset value %.3f × 10^8 CNY, matched = %d.', ...
                     ra.type, ra.P, ra.RV / 1e8, ra.matched);
             end
         end
@@ -914,11 +914,11 @@ if want('E1')
         end
         if isfield(e1, 'resForesight')
             rf = e1.resForesight;
-            logMsg(R.fid, ['E1 替代方案有限预见（滚动 %g 天，储能量价值 %.2f × 备用燃料与碳成本，评估期内选取）：替代功率 %.0f MW', ...
-                '（完全预见 %.0f MW），保留资产价值 %.3f 亿元（完全预见 %.3f 亿元），匹配 = %d。'], rf.foresight.days, ...
+            logMsg(R.fid, ['E1 replacement with limited foresight (rolling %g days, stored-energy value %.2f × backup fuel and carbon cost, selected within the evaluation period): replacement power %.0f MW ', ...
+                '(perfect foresight %.0f MW), retained asset value %.3f × 10^8 CNY (perfect foresight %.3f × 10^8 CNY), matched = %d.'], rf.foresight.days, ...
                 rf.foresight.vMult, rf.P, e1.res.P, rf.RV / 1e8, e1.res.RV / 1e8, rf.matched);
             if isfield(e1, 'acctForesight')
-                logMsg(R.fid, 'E1 有限预见下的全面核算如下（口径与上文相同）。');
+                logMsg(R.fid, 'E1 comprehensive accounting under limited foresight follows (same accounting conventions as above).');
                 logE1Comprehensive(R.fid, e1.acctForesight, []);
             end
         end
@@ -926,8 +926,8 @@ if want('E1')
             writetable(e1.curve, fullfile(R.dir, 'E1_reliability_curve.csv'), 'Encoding', 'UTF-8');
             for q = 1:height(e1.curve)
                 cq = e1.curve(q, :);
-                logMsg(R.fid, ['E1 可靠性曲线：质量 %.0f kt，改造失负荷 %.3f%%，替代功率 %.0f MW，保留资产价值 %.2f 亿元', ...
-                    '（核心 %.2f，核心 + 设计 2030 %.2f，全部 2030 %.2f），匹配 = %d。'], cq.c / 1e3, 100 * cq.eueShare, ...
+                logMsg(R.fid, ['E1 reliability curve: mass %.0f kt, retrofit unserved load %.3f%%, replacement power %.0f MW, retained asset value %.2f × 10^8 CNY ', ...
+                    '(core %.2f, core + design 2030 %.2f, all 2030 %.2f), matched = %d.'], cq.c / 1e3, 100 * cq.eueShare, ...
                     cq.Prep, cq.RV / 1e8, cq.RVcore / 1e8, cq.RVdesign2030 / 1e8, cq.RVall2030 / 1e8, cq.matched);
             end
             F24_reliabilityValue(e1, S, fullfile(R.dir, 'F24_reliabilityValue'));
@@ -937,7 +937,7 @@ if want('E1')
     results.e1 = e1;
 end
 
-% ================= E6 敏感性 =================
+% ================= E6 sensitivity =================
 if want('E6')
     [done, e6] = loadDone(resume, root, 'E6', stamp, 'e6', R0.fid);
     if ~done
@@ -949,12 +949,12 @@ if want('E6')
         F12_sensSurface(e6, S, fullfile(R.dir, 'F12_sensSurface'));
         F14_breakeven(e6, p, S, fullfile(R.dir, 'F14_breakeven'));
         F18_tornadoHeatmap(e6, S, fullfile(R.dir, 'F18_tornado'));
-        logMsg(R.fid, 'E6 完成：盈亏平衡运距 铁路 %.0f km、水运 %.0f km；用时 %.1f s。', e6.breakeven.dRail, ...
+        logMsg(R.fid, 'E6 completed: break-even distance: rail %.0f km, waterway %.0f km; elapsed %.1f s.', e6.breakeven.dRail, ...
             e6.breakeven.dWater, toc(t0));
         if isfield(e6.breakeven, 'firm')
             bf = e6.breakeven.firm;
-            logMsg(R.fid, ['E6 季节性可靠供电口径（特高压按利用 %g h 回收投资，等效 %.3f 元/kWh；铁锈回程运价 × %.2f）：', ...
-                '盈亏平衡运距 铁路 %.0f km、水运 %.0f km；线路利用 %s h 时铁路 %s km、水运 %s km。'], bf.uhvHours, bf.uhv, ...
+            logMsg(R.fid, ['E6 seasonal firm-supply accounting (UHV investment recovery based on %g annual utilization hours, equivalent %.3f CNY/kWh; rust-return tariff multiplier %.2f): ', ...
+                'break-even distance: rail %.0f km, waterway %.0f km; at %s annual line-utilization hours: rail %s km, waterway %s km.'], bf.uhvHours, bf.uhv, ...
                 bf.backhaulFrac, bf.dRail, bf.dWater, mat2str(bf.hours), mat2str(round(bf.dRailH)), mat2str(round(bf.dWaterH)));
         end
         fclose(R.fid);
@@ -962,14 +962,14 @@ if want('E6')
     results.e6 = e6;
 end
 
-% ================= E7 规模扩展与学习诊断 =================
+% ================= E7 scaling and learning diagnostics =================
 if want('E7')
     [done, e7] = loadDone(resume, root, 'E7', stamp, 'e7', R0.fid);
     if ~done
         R = newRunDir(root, 'E7', stamp, p, struct('common', R0.dir));
         t0 = tic;
         pE7 = p;
-        pE7.ctdf.chosenMode = dec.mode;          % 计时采用验证集选定的决策方式
+        pE7.ctdf.chosenMode = dec.mode;          % Use the validation-selected decision mode for timing.
         e7 = runE7Scaling(pE7, p.seed + 7);
         save(fullfile(R.dir, 'results.mat'), 'e7');
         writetable(e7.table, fullfile(R.dir, 'E7_scaling.csv'), 'Encoding', 'UTF-8');
@@ -978,13 +978,13 @@ if want('E7')
         if needM1
             F15_gradVarSurface(models.M1{1}, S, fullfile(R.dir, 'F15_learningDiag'));
         end
-        logMsg(R.fid, 'E7 完成，用时 %.1f s。', toc(t0));
+        logMsg(R.fid, 'E7 completed, elapsed %.1f s.', toc(t0));
         fclose(R.fid);
     end
     results.e7 = e7;
 end
 
-% ================= 气象数据图 F02—F04 =================
+% ================= Weather-data figures F02—F04 =================
 if want('figW')
     R = newRunDir(root, 'figW', stamp, p, struct('common', R0.dir));
     mh = [];
@@ -1000,11 +1000,11 @@ if want('figW')
     F02_resourceSurface(mh, C.W, p, S, fullfile(R.dir, 'F02_windSurface'));
     F03_yearRidges(C.W, p, S, fullfile(R.dir, 'F03_yearRidges'));
     F04_reLoadJoint(C.W, p, S, fullfile(R.dir, 'F04_reLoadJoint'));
-    logMsg(R.fid, '气象数据图 F02—F04 完成。');
+    logMsg(R.fid, 'Weather-data figures F02–F04 completed.');
     fclose(R.fid);
 end
 
-% ================= 图 F20（状态向量示意）、F06（测试年 SOC 与节点裕度） =================
+% ================= F20 (state-vector schematic), F06 (test-year SOC and node margins) =================
 if want('fig02') || want('fig03')
     R = newRunDir(root, 'figs', stamp, p, struct('common', R0.dir));
     if want('fig02')
@@ -1031,12 +1031,12 @@ if want('fig02') || want('fig03')
     fclose(R.fid);
 end
 
-% ================= 表格导出 =================
+% ================= Table export =================
 Rt = newRunDir(root, 'tables', stamp, p, struct('common', R0.dir));
 files = exportTables(results, p, Rt.dir);
-logMsg(Rt.fid, '已导出 %d 个表格文件。', numel(files));
+logMsg(Rt.fid, 'Exported %d table files.', numel(files));
 fclose(Rt.fid);
-logMsg(R0.fid, '全部实验完成，总用时 %.1f min。', toc(tAll) / 60);
+logMsg(R0.fid, 'All experiments completed, total elapsed %.1f min.', toc(tAll) / 60);
 fclose(R0.fid);
 save(fullfile(R0.dir, 'results_all.mat'), 'results', '-v7.3');
 end
@@ -1046,7 +1046,7 @@ m.cfg.lambda = lam;
 end
 
 function fl = flowsByYear(e3, years)
-% 图 F01 的线路年物流量：本文方法（无 M1 时取第一个方法）常规工况，各测试年对种子取平均，日均发运量 × 365（t/年）
+% Annual route freight for F01: proposed method (first method if M1 absent), normal conditions, averaged over seeds for each test year; mean daily dispatch × 365 (t/year).
 fl = [];
 if ~isfield(e3, 'daily') || isempty(e3.daily)
     return;
@@ -1069,7 +1069,7 @@ fl = struct('F', F, 'years', years, 'method', main);
 end
 
 function m = trainNamed(nm, ds, nrm, ctx, lib, cfg, s, gtVal, verbose, ckptFile)
-% 按名称训练学习类模型（M1、M3、M4 与 E5 单要素对照模型），训练设置见补充说明 5；ckptFile 为断点续训检查点文件
+% Train learning models by name (M1, M3, M4, and E5 single-component ablations); settings in Supplementary Note 5; ckptFile is the checkpoint file for resuming training.
 switch nm
     case 'M1'
         m = trainCTDF(ds, nrm, ctx, lib, cfg, struct('seed', s, 'tag', 'M1', 'gtVal', gtVal, 'verbose', verbose, ...
@@ -1095,12 +1095,12 @@ switch nm
         m = trainCTDF(ds, nrm, ctx, lib, cfg, struct('seed', s, 'tag', 'E5-noCurr', 'verbose', verbose, ...
             'ckptFile', ckptFile));
     otherwise
-        error('runExperiments:model', '未知模型 %s。', nm);
+        error('runExperiments:model', 'Unknown model %s.', nm);
 end
 end
 
 function m = refreshDecisionCfg(m, c)
-% 决策时设置（λ、K、GPI 模式、ϑ、GPU）不影响训练，读取缓存模型后以当前参数为准
+% Decision-time settings (λ, K, GPI mode, ϑ, GPU) do not affect training; apply current parameters after loading cached models.
 f = {'lambda', 'lambdaGrid', 'K', 'gpiMode', 'varthetaDays', 'useGPU'};
 for k = 1:numel(f)
     if isfield(c, f{k})
@@ -1110,8 +1110,8 @@ end
 end
 
 function fp = modelFingerprint(p)
-% 影响数据集、真值样本与训练结果的全部参数（去掉只影响评估、作图与经济核算的字段；断点续训/续跑的
-% ckptEvery、blockEpisodes 不影响结果，也去掉，已有缓存的指纹不变）
+% All parameters affecting datasets, ground-truth samples, and training results (remove fields affecting only evaluation, plotting, and economic accounting; checkpoint/resume settings
+% ckptEvery and blockEpisodes do not affect results and are also removed, leaving existing cache fingerprints unchanged).
 fp = rmfield(p, intersect(fieldnames(p), {'exp', 'plot', 'mpc', 'retire', 'caseName'}));
 fp.ctdf = rmfield(fp.ctdf, intersect(fieldnames(fp.ctdf), {'lambda', 'lambdaGrid', 'K', 'gpiMode', 'varthetaDays', ...
     'useGPU', 'ckptEvery'}));
@@ -1128,7 +1128,7 @@ fp.expGT = [p.exp.gtStates, p.exp.gtValStates, p.exp.gtR, p.exp.gtSamples, p.exp
 end
 
 function [dirOut, hit] = locateCache(cacheRoot, fp, stamp)
-% 在 cacheRoot 下查找指纹相同的缓存目录（最新优先）；没有则新建并保存指纹
+% Find a matching-fingerprint cache directory under cacheRoot (newest first); if none exists, create one and save the fingerprint.
 if ~exist(cacheRoot, 'dir')
     mkdir(cacheRoot);
 end
@@ -1154,7 +1154,7 @@ for k = ord(:)'
                 isequaln(rmfield(L.fp, 'source'), rmfield(fp, 'source')) && trainingSourceMatches(L.fp.source, fp.source)
             dirOut = fullfile(cacheRoot, d(k).name);
             hit = true;
-            fprintf('模型缓存：评估或作图代码已更新，训练相关代码与参数未变，沿用 %s。\n', dirOut);
+            fprintf('Model cache: evaluation or plotting code changed, while training code and parameters are unchanged; reusing %s.\n', dirOut);
             return;
         end
     end
@@ -1170,7 +1170,7 @@ hit = false;
 end
 
 function stamp = latestStamp(d)
-% 续跑：d（results/common）下最近一次运行的时间戳；目录名为 yyyyMMdd_HHmmss，取字典序最大者
+% Resuming: timestamp of the latest run under d (results/common); directory names use yyyyMMdd_HHmmss, so select the lexicographically greatest.
 names = {};
 s = dir(d);
 if ~isempty(s)
@@ -1178,33 +1178,33 @@ if ~isempty(s)
     names = names(~cellfun('isempty', regexp(names, '^\d{8}_\d{6}$', 'once')));
 end
 if isempty(names)
-    error('runExperiments:resume', '续跑失败：%s 下没有可继续的运行（时间戳目录）。请设置 resume = false 开始新的运行。', d);
+    error('runExperiments:resume', 'Cannot resume: no resumable run (timestamp directory) exists under %s. Set resume = false to start a new run.', d);
 end
 names = sort(names);
 stamp = names{end};
 end
 
 function checkResume(fc, p, stamp)
-% 续跑前核对参数：common/<时间戳>/config.mat 中保存的 p 须与当前 p 完全一致
+% Verify parameters before resuming: p saved in common/<timestamp>/config.mat must exactly match current p.
 if ~isfile(fc)
-    error('runExperiments:resume', '续跑失败：未找到运行 %s 的参数文件 %s。请设置 resume = false 开始新的运行。', stamp, fc);
+    error('runExperiments:resume', 'Cannot resume run %s: parameter file %s was not found. Set resume = false to start a new run.', stamp, fc);
 end
 L = load(fc, 'p');
 if isfield(L, 'p') && ~isequaln(L.p, p) && isequaln(modelParamKey(L.p), modelParamKey(p))
-    warning('runExperiments:resumeEvalParams', ['续跑：只有评估或核算参数改变（实验设置、作图、MPC、退役对照、' ...
-        '投资与寿命等），模型相关参数未变，继续运行；已完成的实验块保持原结果，未完成的按新参数计算。']);
+    warning('runExperiments:resumeEvalParams', ['Resuming: only evaluation or accounting parameters changed (experiment settings, plotting, MPC, retirement comparisons, ' ...
+        'investment, lifetime, etc.); model parameters are unchanged. Completed experiment blocks retain their original results; unfinished blocks use the new parameters.']);
     return;
 end
 if ~isfield(L, 'p') || ~isequaln(L.p, p)
-    error('runExperiments:resume', ['续跑失败：当前参数与运行 %s 保存的参数（%s）不一致——参数已改变，不能续跑。' ...
-        '请设置 resume = false 开始新的运行（模型缓存仍会自动复用：影响模型的参数未改变时不会重新采集与训练）。'], ...
+    error('runExperiments:resume', ['Cannot resume run %s: current parameters differ from those saved in %s. Parameters have changed, so this run cannot be resumed. ' ...
+        'Set resume = false to start a new run (model caches are still reused automatically when model-relevant parameters are unchanged).'], ...
         stamp, fc);
 end
 end
 
 function [tf, v] = loadDone(resume, root, expName, stamp, vname, fid)
-% 续跑模式下读取已完成实验块的结果：<root>/<实验名>/<时间戳>/results.mat 存在且可读取时返回 true
-% （调用方据此跳过该实验块，不重算、不重新作图）；文件无法读取时警告并返回 false（重新运行该实验块）
+% Read completed experiment-block results in resume mode: return true if <root>/<experiment>/<timestamp>/results.mat exists and is readable
+% (the caller then skips the block without recomputing or replotting); warn and return false if unreadable (rerun the block).
 tf = false;
 v = [];
 f = fullfile(root, expName, stamp, 'results.mat');
@@ -1215,14 +1215,14 @@ try
     L = load(f, vname);
     v = L.(vname);
     tf = true;
-    logMsg(fid, '续跑：%s 已完成，读取 %s（不重算、不重新作图）。', expName, f);
+    logMsg(fid, 'Resume: %s is complete; loading %s (no recomputation or replotting).', expName, f);
 catch
-    warning('runExperiments:resume', '续跑：读取 %s 失败（文件损坏或缺少结果变量），重新运行 %s。', f, expName);
+    warning('runExperiments:resume', 'Resume: could not read %s (corrupt file or missing result variable); rerunning %s.', f, expName);
 end
 end
 
 function d = runCacheDir(base, name, resume)
-% 实验目录下的逐回合 / 逐变体结果目录（断点续跑用）；非续跑模式先清空同名旧目录，避免误用其他运行的结果
+% Per-episode/per-variant result directories inside experiment directories (for resuming); clear same-name old directories in non-resume mode to avoid reusing another run's results.
 d = fullfile(base, name);
 if ~resume
     removeDir(d);
@@ -1230,7 +1230,7 @@ end
 end
 
 function saveAtomic(f, S, varargin)
-% 原子保存：S 的各字段保存为同名变量，先写同目录临时文件再改名覆盖（中断时不会留下损坏的目标文件）
+% Atomic save: save each field of S as a same-name variable, first writing a temporary file in the same directory, then renaming to replace the destination (interruptions cannot leave a corrupt destination file).
 [fd, nm] = fileparts(f);
 tmp = fullfile(fd, [nm, '.tmp.mat']);
 save(tmp, '-struct', 'S', varargin{:});
@@ -1238,7 +1238,7 @@ movefile(tmp, f, 'f');
 end
 
 function removeDir(d)
-% 删除中间结果目录（不存在时忽略）
+% Delete intermediate-result directories (ignore if absent).
 if exist(d, 'dir')
     rmdir(d, 's');
 end
@@ -1253,8 +1253,8 @@ end
 end
 
 function tf = trainingSourceMatches(a, b)
-% 只比较决定数据集、环境动力学、行为策略、模型与训练的源代码（baselines、capacity、ctdf、data、env、policies、
-% topo、utils）及外部气象文件；评估、核算、配置文件与作图代码的改动不影响已训练模型。
+% Compare only source code determining datasets, environment dynamics, behavior policies, models, and training (baselines, capacity, ctdf, data, env, policies,
+% topo, utils) and external weather files; changes to evaluation, accounting, configuration files, and plotting code do not affect trained models.
 tf = false;
 if ~isstruct(a) || ~isstruct(b) || ~isfield(a, 'sourceFiles') || ~isfield(b, 'sourceFiles')
     return;
@@ -1286,7 +1286,7 @@ end
 end
 
 function k = modelParamKey(p)
-% 与 modelFingerprint 相同的参数部分（不含源代码指纹），用于判断续跑时参数改变是否影响模型
+% Same parameter subset as modelFingerprint (excluding source-code fingerprints), used to determine whether parameter changes affect models when resuming.
 k = rmfield(p, intersect(fieldnames(p), {'exp', 'plot', 'mpc', 'retire', 'caseName'}));
 k.ctdf = rmfield(k.ctdf, intersect(fieldnames(k.ctdf), {'lambda', 'lambdaGrid', 'K', 'gpiMode', 'varthetaDays', ...
     'useGPU', 'ckptEvery'}));
@@ -1300,7 +1300,7 @@ k.expGT = [p.exp.gtStates, p.exp.gtValStates, p.exp.gtR, p.exp.gtSamples, p.exp.
 end
 
 function z = pickSafeZ(zGrid, zs, tol)
-% 安全改进阈值的保守选取：验证准则 zs 不超过最小值 (1 + tol) 倍的候选中取最大的 z
+% Conservative safe-improvement threshold selection: choose the largest z among candidates whose validation criterion zs is within (1 + tol) of the minimum.
 zGrid = zGrid(:);
 zs = zs(:);
 ok = isfinite(zs) & zs <= (1 + tol) * min(zs);
@@ -1308,7 +1308,7 @@ z = max(zGrid(ok));
 end
 
 function v = decisionScore(T, regs, base0, crit)
-% 决策规则的选择准则：'mean' 为全部验证回合平均成本；'worstRegime' 为各工况平均成本 / M0 同工况平均成本的最大值
+% Decision-rule criterion: 'mean' is mean cost over all validation episodes; 'worstRegime' is the maximum ratio of scenario-mean cost to M0 mean cost in that scenario.
 if strcmpi(crit, 'worstRegime')
     rr = zeros(numel(regs), 1);
     for k = 1:numel(regs)

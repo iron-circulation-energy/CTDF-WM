@@ -1,27 +1,27 @@
 function [a, info] = stochasticMPC(obs, ctx, mpc, rs)
-%STOCHASTICMPC M2 随机模型预测控制：同一线性物料模型—(7) 上的两阶段场景型滚动优化。
-%   时域 H_MPC = mpc.Hm 天（默认 2·T_loop），电力侧按每日 T4 个时段聚合（时段平均功率，Δ = 24/T4 h）。
-%   场景：第 1 天为当日实际（与其他方法相同），第 2 至 Hf+1 天取共用预测器的日电量预测（信息公平），
-%   其后取训练年份中“气象状态相同、日序相差不超过 doyWindow”的起始日之后的实际日电量（S 个场景，按 rs 抽样）。
-%   非预期约束：第 1 天的全部决策在各场景间共用同一组变量（等价于首阶段非预期约束）。
-%   每个日块的约束：
-%     物料动态 x_{d+1} = M_x·x_d + M_b·b_d + M_ρ·ρ_d + M_f·f_d，x ≥ 0（隐含燃铁、还原、发运的库存可行性）；
-%     能量耦合：η_i·h_Fe·b_i + E^NH3_i = Δ·Σ_τ p_{i,τ}，e^red_j·ρ_j = Δ·Σ_τ p^red_{j,τ}；
-%     功率平衡（时段平均）：Σ_i p_{i,τ} − Σ_j p^red_{j,τ} + p^bk_τ − P^cur_τ + P^shed_τ − P^ovg_τ = D_τ − P^RE_τ；
-%     上下限：p ≤ p̄、p^red ≤ p̄^red·可用率、ρ ≤ ρ̄·可用率、f ≤ F̄（第 1 天用当日容量，其后取额定值）、
-%             E^NH3 ≤ β̄·Δ·Σp、p^bk ≤ 备用容量、P^cur ≤ P^RE；库存+全部入站在途预留≤仓容，
-%             转换后及按固定线路顺序每次发运后都须满足，与执行环境一致。
-%   目标： 的期望（第 1 天权重 1，场景日权重 γ^(d−1)/S）：运行、掺氨、备用、弃电与失负荷惩罚、物流、补铁、
-%         （仓储成本 c^hd·1ᵀx = c^hd·c 为常数，不进入优化）；时域末端的物料按两种方式之一计价：
-%         mpc.terminalMode = 'shortfall'：终端铁量低于 terminalFrac × 初始铁量的部分按 v_Fe 计罚；
-%         mpc.terminalMode = 'value'（储量价值，与水电的水价值同理）：各场景末日的全部铁按 m·v_Fe、全部锈按
-%         oxValueFrac·m·v_Fe 计入收益（折扣 γ^(H−1)），m = ironValueMult 在验证年上调参；
-%         v_Fe = mean(η)·h_Fe·(备用燃料价 + 碳价·排放因子)。只按备用燃料计价时，末端铁的价值不足以抵偿锈的回运费用，
-%         优化会放弃回运与还原，循环逐渐枯竭；储量价值使回运与还原在时域内即有收益。
-%         mpc.terminalNet 为真时，各分量的终端价值扣除其送达使用点（铁至电厂、锈至还原站）的最低物流成本（mpcSetup）。
-%   线性松弛：日开机状态与最小出力、小时爬坡不进入 MPC（整数约束），首日计划按 commitFrac 规则取整后交由
-%   环境内层调度执行。求解器：p.mpc.solver（Gurobi 直接接口、YALMIP + Gurobi 或 linprog），LP 的最优间隙记为 0。
-%   输出 a（o、bcap、beta、rho、f）与 info（time、buildTime、status、obj、nVar、nEq、nIneq、gap、Hm、S）。
+%STOCHASTICMPC M2 stochastic model predictive control: two-stage scenario-based rolling optimization over the same linear material model (Eq. (7)).
+%   Horizon H_MPC = mpc.Hm days (default 2·T_loop); power is aggregated into T4 periods per day (period-average power, Δ = 24/T4 h).
+%   Scenarios: day 1 uses actual conditions (as for other methods); days 2 through Hf+1 use daily energy forecasts from the shared forecaster (equal information access);
+%   later days use actual daily energy after starting days in the training years with the same weather state and day-of-year difference no greater than doyWindow (S scenarios, sampled with rs).
+%   Nonanticipativity: all day-1 decisions share one variable set across scenarios (equivalent to first-stage nonanticipativity constraints).
+%   Constraints in each daily block:
+%     Material dynamics x_{d+1} = M_x·x_d + M_b·b_d + M_ρ·ρ_d + M_f·f_d, x ≥ 0 (implying inventory feasibility for iron combustion, reduction, and dispatch);
+%     Energy coupling: η_i·h_Fe·b_i + E^NH3_i = Δ·Σ_τ p_{i,τ}, e^red_j·ρ_j = Δ·Σ_τ p^red_{j,τ};
+%     Power balance (period averages): Σ_i p_{i,τ} − Σ_j p^red_{j,τ} + p^bk_τ − P^cur_τ + P^shed_τ − P^ovg_τ = D_τ − P^RE_τ;
+%     Bounds: p ≤ p̄, p^red ≤ p̄^red·availability, ρ ≤ ρ̄·availability, f ≤ F̄ (actual capacity on day 1, rated capacity thereafter),
+%             E^NH3 ≤ β̄·Δ·Σp, p^bk ≤ backup capacity, P^cur ≤ P^RE; inventory + reservations for all inbound material in transit ≤ storage capacity,
+%             enforced after conversion and after each shipment in fixed route order, consistent with the execution environment.
+%   Objective: expected cost (day-1 weight 1, scenario-day weight γ^(d−1)/S): operation, ammonia co-firing, backup, curtailment and load-shedding penalties, logistics, and iron replenishment;
+%         (storage cost c^hd·1ᵀx = c^hd·c is constant and excluded from optimization); terminal material is valued in either of two ways:
+%         mpc.terminalMode = 'shortfall': terminal iron below terminalFrac × initial iron is penalized at v_Fe;
+%         mpc.terminalMode = 'value' (inventory value, analogous to hydropower water value): all iron on each scenario's final day earns m·v_Fe, and all oxide earns
+%         oxValueFrac·m·v_Fe (discount γ^(H−1)), with m = ironValueMult tuned on the validation year;
+%         v_Fe = mean(η)·h_Fe·(backup fuel price + carbon price·emission factor). Valuing only backup fuel makes terminal iron insufficient to cover oxide return freight,
+%         so optimization abandons return transport and reduction, gradually depleting the cycle; inventory value rewards these activities within the horizon.
+%         If mpc.terminalNet is true, each component's terminal value deducts the minimum transport cost to its point of use (iron to a power plant, oxide to a reduction station; mpcSetup).
+%   Linear relaxation: daily commitment, minimum output, and hourly ramping are excluded from MPC (integer constraints); the first-day plan is rounded by commitFrac and passed to
+%   the environment's inner dispatch for execution. Solver: p.mpc.solver (direct Gurobi interface, YALMIP + Gurobi, or linprog); the LP optimality gap is recorded as 0.
+%   Outputs a (o, bcap, beta, rho, f) and info (time, buildTime, status, obj, nVar, nEq, nIneq, gap, Hm, S).
 
 t0 = tic;
 p = ctx.p;
@@ -40,7 +40,7 @@ lay = mpc.lay;
 nb = lay.nb;
 M = mpc.M;
 
-% ---------------- 场景气象 ----------------
+% ---------------- Scenario weather ----------------
 EW = zeros(S, Hm);
 ES = zeros(S, Hm);
 EL = zeros(S, Hm);
@@ -73,7 +73,7 @@ Dp = squeeze(mean(reshape(Dh, Dt, T4, S * Hm), 1));
 REp = reshape(REp, T4, S, Hm);
 Dp = reshape(Dp, T4, S, Hm);
 
-% ---------------- 日块列表 ----------------
+% ---------------- Daily block list ----------------
 NB = 1 + S * (Hm - 1);
 blkS = zeros(NB, 1);
 blkD = ones(NB, 1);
@@ -96,7 +96,7 @@ lastBlk = 1 + (1:S)' * (Hm - 1);
 nv = NB * nb + S;
 off = (0:NB - 1)' * nb;
 
-% ---------------- 单块模式（相对索引）----------------
+% ---------------- Single-block pattern (relative indices) ----------------
 eta = obs.etaEff(:);
 eRed = obs.eRedEff(:);
 hFe = p.iron.hFe;
@@ -104,7 +104,7 @@ hFe = p.iron.hFe;
 [rr, cr, vr] = find(M.Mr);
 [rf, cf, vf] = find(M.Mf);
 [rx, cx, vx] = find(M.Mx);
-% 自身部分
+% Own-block terms
 Ir = [(1:n)'; rb; rr; rf];
 Jc = [lay.iX; lay.iB(cb); lay.iR(cr); lay.iF(cf)];
 Vv = [ones(n, 1); -vb; -vr; -vf];
@@ -125,10 +125,10 @@ for tau = 1:T4
     Vv = [Vv; ones(nP, 1); -ones(nR, 1); 1; -1; 1; -1]; %#ok<AGROW>
 end
 nSelf = numel(Ir);
-% 前驱耦合部分（−M_x·x_pred）
+% Predecessor coupling terms (−M_x·x_pred)
 nPred = numel(rx);
 
-% ---------------- 组装等式约束 ----------------
+% ---------------- Assemble equality constraints ----------------
 nEqB = lay.nEqB;
 hasPred = pred > 0;
 nTrip = NB * nSelf + nnz(hasPred) * nPred;
@@ -158,7 +158,7 @@ for b = 1:NB
 end
 Aeq = sparse(I, J, V, NB * nEqB, nv);
 
-% ---------------- 不等式：逐阶段硬仓容预留与终端铁量 ----------------
+% ---------------- Inequalities: hard storage reservations at each stage and terminal iron ----------------
 iron0 = sum(x0(ctx.ironMask));
 ironCols = lay.iX(ctx.ironMask);
 nIr = numel(ironCols);
@@ -196,7 +196,7 @@ end
 Aineq = [Aineq; sparse(nh3Rows,nh3Cols,nh3Vals,NB*nP,nv)];
 bineq = [bineq; zeros(NB*nP,1)];
 
-% ---------------- 目标与上下限 ----------------
+% ---------------- Objective and bounds ----------------
 cBk = p.backup.fuelCost + obs.hidden.carbon * p.backup.ef;
 cNH3 = p.cost.nh3Base + p.cost.nh3PerH2 * obs.hidden.h2;
 vFe = mean(eta) * hFe * cBk;
@@ -236,7 +236,7 @@ for b = 1:NB
 end
 f(NB * nb + (1:S)) = vFe / S;
 if strcmpi(getfOr(mpc, 'terminalMode', 'shortfall'), 'value')
-    f(NB * nb + (1:S)) = 0;                                   % 不再使用终端缺口罚项
+    f(NB * nb + (1:S)) = 0;                                   % No longer use a terminal-shortfall penalty
     vT = getfOr(mpc, 'ironValueMult', 1) * vFe;
     wT = mpc.gamma ^ (Hm - 1) / S;
     oxMask = (idx.matOf == 2);
@@ -256,15 +256,15 @@ if strcmpi(getfOr(mpc, 'terminalMode', 'shortfall'), 'value')
 end
 buildTime = toc(t0);
 
-% ---------------- 求解 ----------------
+% ---------------- Solve ----------------
 prob = struct('f', f, 'Aineq', Aineq, 'bineq', bineq, 'Aeq', Aeq, 'beq', beq, 'lb', lb, 'ub', ub);
 [xs, fval, ef, sinfo] = solveLP(prob, mpc.solver);
 if ef ~= 1
-    error('stochasticMPC:solve', '随机 MPC 求解失败（%s）。', string(sinfo.status));
+    error('stochasticMPC:solve', 'Stochastic MPC solve failed (%s).', string(sinfo.status));
 end
 xs = min(max(xs, lb), ub);
 
-% ---------------- 首日计划 → 环境动作 ----------------
+% ---------------- First-day plan → environment action ----------------
 b1 = xs(lay.iB);
 r1 = xs(lay.iR);
 f1 = xs(lay.iF);
@@ -304,7 +304,7 @@ info.capacityExcess = max([0;capacityA*xs-repmat(capacityBound,NB,1)]);
 end
 
 function starts = pickAnalogs(bank, reg, doy, win, S, rs)
-% 按“气象状态相同 + 日序窗口”条件抽取场景起始日（场景只来自训练年份）
+% Sample scenario starting days conditional on matching weather state + day-of-year window (training years only)
 dd = abs(bank.doy - doy);
 dd = min(dd, 365 - dd);
 cand = find(bank.reg == reg & dd <= win);

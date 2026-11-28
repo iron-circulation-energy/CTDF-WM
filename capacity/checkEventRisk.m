@@ -1,12 +1,12 @@
 function out = checkEventRisk(ctx, stats, cm, nEvents, seed)
-%CHECKEVENTRISK 固定工序预留下的孤立事件风险检查（使用 cm.bufferSpec）。
-%   在简化准备缓冲模型（preparedBufferSim，split = 'rustFirst'，即先满足锈目标、其余全部作为自由铁）中，对每个循环铁
-%   质量 c 求断供阈值 D*(c)：持续 D 天的低风光事件导致缺铁断供的最小 D（事件开始时系统处于目标状态）；
-%   再按几何分布 P(D > d) = q^d 抽取 nEvents 次低风光事件，统计经验断供概率并给出 Wilson 95% 置信区间，
-%   与 P_F(c) = min{1, q^⌊(c − M_0)/δ^D⌋} 比较；对 log P_F 与 c 做线性回归，比较拟合斜率与
-%   理论斜率 ln q / δ^D。
-%   输出 out：table（c、(c − M_0)/δ^D、D* 缓冲、D* 理论、经验概率及区间、理论概率）、slopeFit、slopeTheory。
-%   事件持续时间按几何分布抽样，用于检查事件风险公式的实现。
+%CHECKEVENTRISK Isolated-event risk checks with fixed process reserves (using cm.bufferSpec).
+%   In the simplified prepared-buffer model (preparedBufferSim, split = 'rustFirst': meet the rust target first, then allocate everything else to free iron), for each circulating-iron
+%   mass c, find the supply-interruption threshold D*(c): the shortest low-wind/solar event duration D (days) that causes an iron-shortage outage (starting from the target state);
+%   then sample nEvents low-wind/solar events from the geometric distribution P(D > d) = q^d, estimate the empirical outage probability and its Wilson 95% confidence interval,
+%   and compare with P_F(c) = min{1, q^⌊(c − M_0)/δ^D⌋}; regress log P_F on c and compare the fitted slope with
+%   the theoretical slope ln q / δ^D.
+%   Output out: table (c, (c − M_0)/δ^D, buffered D*, theoretical D*, empirical probability and interval, theoretical probability), slopeFit, slopeTheory.
+%   Event durations are sampled from a geometric distribution to check the implementation of the event-risk formula.
 
 q = stats.qhat;
 dD = stats.deltaD;
@@ -48,8 +48,8 @@ Pemp = zeros(nc, 1);
 ciLo = zeros(nc, 1);
 ciHi = zeros(nc, 1);
 Pth = min(1, q .^ floor(max(cGrid - M0, 0) / dD));
-% 'rustFirst' 先满足锈目标 δ^U·U_max（已计入 M_0），其余 c − M_0 全部为电厂自由铁，
-% 故理论断供阈值 D* = ⌊(c − M_0)/δ^D⌋ + 1，单次事件断供概率 P(D ≥ D*) = q^(D*−1)。
+% 'rustFirst' first meets the rust target δ^U·U_max (already included in M_0); the remaining c − M_0 is entirely free iron at plants,
+% so the theoretical outage threshold is D* = ⌊(c − M_0)/δ^D⌋ + 1, and the single-event outage probability is P(D ≥ D*) = q^(D*−1).
 for m = 1:nc
     r = preparedBufferSim(cGrid(m), spec, repmat('D',1,Dlim), struct('split','rustFirst'));
     if r.violFe>0

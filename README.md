@@ -78,7 +78,7 @@ The paper workflow runs `download → import → tests → train → proposed �
 
 ## Cite and contribute
 
-Use [CITATION.cff](CITATION.cff) for software attribution: [software v1.0.0](https://doi.org/10.5281/zenodo.24053372) and [dataset v1.0.0](https://doi.org/10.5281/zenodo.24053519) are archived on Zenodo. These are version-specific DOIs. The live GitHub repository contains later documentation and examples; also record the exact commit used (`git rev-parse HEAD`). No article DOI is claimed. The [artifact README](artifacts/paper/README.md) explains attribution for the included saved results.
+Use [CITATION.cff](CITATION.cff) for software attribution: [software v1.0.0](https://doi.org/10.5281/zenodo.24053372) and [dataset v1.0.0](https://doi.org/10.5281/zenodo.24053519) are archived on Zenodo. These are version-specific DOIs. The live GitHub repository contains later documentation, examples and English annotation/message edits; also record the exact commit used (`git rev-parse HEAD`). No article DOI is claimed. The [artifact README](artifacts/paper/README.md) explains attribution for the included saved results.
 
 Archives are maintained manually through **New version** on the existing Zenodo records. See [archive versions and maintenance](docs/ARCHIVING.md) for the all-version concept DOIs, reciprocal links and the release checklist.
 

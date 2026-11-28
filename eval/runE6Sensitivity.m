@@ -1,17 +1,17 @@
 function e6 = runE6Sensitivity(p, W, refId, years, seeds, varDir)
-%RUNE6SENSITIVITY E6 敏感性分析与空间解耦适用条件。
-%   单因素敏感性：p.exp.sens 中各因素取低、高两个水平（往返效率、还原氢耗、运输方式、运输距离、改造成本、
-%   碳价、氢价），每个变体重新构造算例与统计量，循环铁总质量按同一设计规则取名义值（M_crit(ε) 或 M_crit），
-%   以 M0 参考策略（同一联合策略编号 refId，参数以统计量为单位，随变体自适应）运行改造情景，
-%   再做退役反事实，报告保留资产价值与断供概率。
-%   二维热图：实际往返效率倍数 × 运价倍数（p.exp.heatN × p.exp.heatN；往返效率倍数的定义见 applyVariant 'roundtrip'）。
-%   运输经济性：铁路、水运单位千瓦时运费 c^tr·d·(1 + m_Ox)/(η^st·h_Fe·1000)（元/kWh，含铁锈回运，
-%   m_Ox 为锈与铁当量的质量比）随运距 d 的变化，与特高压单位输电成本 u_0 + u_1·d/1000 比较并求盈亏平衡运距。
-%   说明：E6 统一使用 M0 运行改造情景（学习模型只对基准物理参数训练，变体下不重新训练）；碳价、氢价也会通过内层调度改变运行结果，须重新仿真。
-%   varDir（可选，断点续跑）：每个变体的结果（rv、pf 与退役情景缓存）保存为 varDir 下的 base.mat、
-%   sens_<因素名>_<水平序号>.mat（往返效率另加 _rte）、heatRTE_<a>_<b>.mat（热图单元下标），已存在的变体直接读取，不重新构造算例与运行。
-%   各变体的控制器同名（M0），故 E6 不使用逐回合缓存（evalEpisodes 的 epDir）。
-%   输出 e6：base、tornado（表）、heat（网格与矩阵）、breakeven。
+%RUNE6SENSITIVITY E6 sensitivity analysis and conditions for spatial decoupling.
+%   One-factor sensitivity: low/high levels for each factor in p.exp.sens (round-trip efficiency, reduction hydrogen demand, transport mode, distance, retrofit cost,
+%   carbon price, hydrogen price); rebuild each case and statistics, selecting nominal circulating iron mass by the same design rule (M_crit(ε) or M_crit),
+%   run the retrofit case with the M0 reference policy (same joint-policy index refId; parameters expressed in statistical units adapt to each variant),
+%   then compute the retirement counterfactual and report retained asset value and supply-interruption probability.
+%   2D heatmap: actual round-trip-efficiency multiplier × freight-rate multiplier (p.exp.heatN × p.exp.heatN; see applyVariant 'roundtrip' for the efficiency-multiplier definition).
+%   Transport economics: rail/water freight cost per kWh c^tr·d·(1 + m_Ox)/(η^st·h_Fe·1000) (CNY/kWh, including oxide return freight,
+%   where m_Ox is the oxide-to-iron-equivalent mass ratio) versus distance d, compared with UHV transmission cost u_0 + u_1·d/1000 to find break-even distance.
+%   Note: E6 consistently uses M0 for retrofit cases (learned models are trained only on baseline physical parameters and not retrained for variants); carbon and hydrogen prices also affect inner dispatch, requiring resimulation.
+%   Optional varDir for resuming: save each variant's results (rv, pf, and retirement cache) under varDir as base.mat,
+%   sens_<factor name>_<level index>.mat (with _rte for round-trip efficiency), heatRTE_<a>_<b>.mat (heatmap cell indices); load existing variants without rebuilding or rerunning.
+%   All variant controllers share the name M0, so E6 does not use per-episode caching (evalEpisodes epDir).
+%   Output e6: base, tornado (table), heat (grid and matrices), breakeven.
 
 if nargin < 6
     varDir = '';
@@ -31,18 +31,18 @@ for k = 1:numel(p.exp.sens)
         [pv, over] = applyVariant(p, f.name, f.kind, lv{h});
         cache = struct();
         if any(strcmpi(f.name, {'roundtrip', 'kappa', 'mode', 'distance', 'retrofit', 'h2'}))
-            cache = cacheB;                         % 退役情景只依赖气象、负荷、备用成本与替代容量参数
+            cache = cacheB;                         % Retirement case depends only on weather, load, backup cost, and alternative-capacity parameters
         end
         tag = sprintf('sens_%s_%d', regexprep(f.name, '[^A-Za-z0-9]', '_'), h);
         if strcmpi(f.name, 'roundtrip')
-            tag = [tag, '_rte'];                    % 往返效率按实际倍率定义（旧版两端同乘的缓存不再沿用）
+            tag = [tag, '_rte'];                    % Round-trip efficiency uses the actual multiplier (do not reuse old caches that multiplied both ends)
         end
         [rv(h), pf(h)] = cachedVariant(varDir, tag, pv, W, over, refId, years, seeds, cache);
     end
     rows(end + 1, :) = {f.name, f.label, num2str(f.lo), num2str(f.hi), rv(1), rv(2), pf(1), pf(2)}; %#ok<AGROW>
 end
 e6.tornado = cell2table(rows, 'VariableNames', {'Factor', 'Label', 'Low', 'High', 'RVlow', 'RVhigh', 'pFlow', 'pFhigh'});
-% 热图
+% Heatmap
 nH = p.exp.heatN;
 gR = linspace(p.exp.heatRoundtrip(1), p.exp.heatRoundtrip(2), nH);
 gT = linspace(p.exp.heatTransport(1), p.exp.heatTransport(2), nH);
@@ -57,7 +57,7 @@ for a = 1:nH
     end
 end
 e6.heat = struct('roundtrip', gR, 'transport', gT, 'RV', RV, 'pF', PF);
-% 运输经济性与盈亏平衡运距
+% Transport economics and break-even distance
 d = linspace(0, p.exp.breakevenMaxKm, 200);
 eta = mean(p.plant.etaSt);
 mOx = p.iron.oxMassRatio;
@@ -67,8 +67,8 @@ be = @(cost) breakevenKm(p.transport.uhvCostPerKwh, cost * (1 + mOx) / (eta * p.
     p.transport.uhvCostPer1000km / 1000);
 e6.breakeven = struct('d', d, 'rail', perKwh(p.transport.railCost), 'water', perKwh(p.transport.waterCost), ...
     'uhv', uhv, 'dRail', be(p.transport.railCost), 'dWater', be(p.transport.waterCost), 'eta', eta, 'mOx', mOx);
-% 季节性可靠供电口径：特高压线路只在亏缺时段输电，线路投资按实际利用小时回收（输电价 × 设计利用小时 / 实际利用小时）；
-% 铁锈回程利用回空车辆（运价 × backhaulFrac）。另给出盈亏平衡运距随线路利用小时的变化。
+% Seasonal firm-supply accounting: UHV transmits only during deficits; recover line investment at actual utilization hours (transmission tariff × design utilization hours / actual utilization hours);
+% oxide returns use empty backhaul vehicles (freight rate × backhaulFrac). Also report break-even distance versus line utilization hours.
 e6c = struct('uhvRefHours', 5000, 'uhvHours', 2000, 'backhaulFrac', 1);
 if isfield(p, 'retire') && isfield(p.retire, 'e6')
     fn = fieldnames(p.retire.e6);
@@ -76,7 +76,7 @@ if isfield(p, 'retire') && isfield(p.retire, 'e6')
         e6c.(fn{k}) = p.retire.e6.(fn{k});
     end
 end
-slope = @(cost, back) cost * (1 + back * mOx) / (eta * p.iron.hFe * 1000);   % 元/kWh/km
+slope = @(cost, back) cost * (1 + back * mOx) / (eta * p.iron.hFe * 1000);   % CNY/kWh/km
 uFirm = @(h) p.transport.uhvCostPerKwh * e6c.uhvRefHours / h;
 hGrid = [1000 1500 2000 3000 4000 5000];
 e6.breakeven.firm = struct('uhvRefHours', e6c.uhvRefHours, 'uhvHours', e6c.uhvHours, 'backhaulFrac', e6c.backhaulFrac, ...
@@ -89,8 +89,8 @@ e6.breakeven.firm = struct('uhvRefHours', e6c.uhvRefHours, 'uhvHours', e6c.uhvHo
 end
 
 function [rv, pf, cache] = cachedVariant(varDir, tag, pv, W, over, refId, years, seeds, cache)
-% 单个变体（断点续跑）：varDir 非空且 <tag>.mat 已存在时直接读取 rv、pf 与退役情景缓存；否则构造算例、
-% 运行改造与退役情景并保存（先写临时文件再改名，中断时不会留下损坏的结果文件）
+% Single variant (resumable): if varDir is nonempty and <tag>.mat exists, load rv, pf, and retirement cache; otherwise construct the case,
+% run retrofit and retirement cases, and save (temporary file then rename prevents corrupt result files after interruption)
 f = '';
 if ~isempty(varDir)
     f = fullfile(varDir, [tag, '.mat']);
@@ -102,7 +102,7 @@ if ~isempty(varDir)
             cache = L.cache;
             return;
         catch
-            % 文件损坏：重新运行并覆盖
+            % Corrupt file: rerun and overwrite
         end
     end
 end
@@ -120,7 +120,7 @@ lib = policyLibrary(C.p, C.topo, C.stats, C.p.seed);
 w0 = jointPolicy(lib, refId);
 fac = @(s) makeController('fixed', 'M0', w0);
 opts = over;
-opts.foresightDays = Inf;                    % 敏感性只用完全预见口径（与 E6 原设定一致，避免逐变体重算滚动调度）
+opts.foresightDays = Inf;                    % Sensitivity uses perfect foresight only (consistent with the original E6 setup, avoiding repeated rolling-dispatch calculations for each variant)
 if ~isempty(fieldnames(cache))
     opts.cache = cache;
 end
@@ -131,8 +131,8 @@ cache = e1.res.cache;
 end
 
 function d = breakevenKm(u0, aIron, u1)
-% 铁运输单位电量运费 aIron·d 与特高压 u0 + u1·d 的盈亏平衡运距 d* = u0/(aIron − u1)。
-% 斜率差不为正时两条直线在正运距上不相交（铁运输始终更便宜，或特高压固定成本为零时处处不劣），返回 Inf。
+% Break-even distance between iron freight per unit energy aIron·d and UHV u0 + u1·d: d* = u0/(aIron − u1).
+% If the slope difference is nonpositive, the lines do not intersect at a positive distance (iron transport is always cheaper, or never worse if UHV fixed cost is zero); return Inf.
 ds = aIron - u1;
 if ds > 0 && u0 >= 0
     d = u0 / ds;

@@ -1,7 +1,7 @@
 function F16_corrMatrix(e3, S, outBase)
-%F16_CORRMATRIX 图 F16：本文方法运行中关键日变量的相关结构（相关矩阵 + 平均连接聚类树；模板 9 左；E3）。
-%   上三角：Pearson r（常规与连续低风光工况的全部日）；对角：两类工况的核密度；下三角：散点（每类至多 800 点）；
-%   变量顺序与顶部聚类树由距离 1 − |r| 的平均连接层次聚类给出；标准差为 0 的变量不参与。
+%F16_CORRMATRIX Figure F16: correlation structure of key daily operating variables under the proposed method (correlation matrix + average-linkage dendrogram; template 9, left; E3).
+%   Upper triangle: Pearson r (all days in normal and prolonged low-wind/solar conditions); diagonal: KDEs for both conditions; lower triangle: scatterplots (up to 800 points per condition);
+%   variable order and top dendrogram use average-linkage hierarchical clustering with distance 1 − |r|; exclude variables with zero standard deviation.
 
 D = e3.daily;
 meths = unique({D.method}, 'stable');
@@ -119,7 +119,7 @@ saveFigure(fig, outBase);
 end
 
 function [order, links] = avgLinkage(Dm)
-% 平均连接层次聚类（n 较小，直接实现）：links 每行 [簇 a, 簇 b, 合并高度]，新簇编号 n + 行号；order 为叶序
+% Average-linkage hierarchical clustering (direct implementation for small n): each links row is [cluster a, cluster b, merge height]; new cluster index is n + row index; order is leaf order
 n = size(Dm, 1);
 members = num2cell(1:n);
 active = 1:n;

@@ -1,7 +1,7 @@
 function ok = refreshFigure(base, baseFs)
-%REFRESHFIGURE 打开已保存的 base.fig，按统一规范（Times New Roman 加粗、18 磅、全英文）重新导出 .pdf/.png/.fig。
-%   用于补充图：其数据与版面不变，只需更新字体、字号与残留中文，无需重新计算。
-%   已按新规范导出的图（appdata CTDF_scaled）直接跳过。baseFs 为原图绘制字号（缺省 9 磅）。
+%REFRESHFIGURE Open saved base.fig and re-export .pdf/.png/.fig using the unified specification (bold Times New Roman, 18 points, all English).
+%   For supplementary figures: retain data and layout, updating only fonts, sizes, and remaining Chinese text; no recomputation required.
+%   Skip figures already exported to the new specification (appdata CTDF_scaled). baseFs is the original drawing font size (default 9 points).
 if nargin < 2 || isempty(baseFs)
     baseFs = 9;
 end

@@ -1,12 +1,12 @@
 function [id, out] = gpiSelect(model, obs, ctx, lib, opts)
-%GPISELECT 风险感知广义策略改进：w* = argmax_w [Q̃_w(s) − λ·R_w(s)]。
-%   集中式（opts.mode = 'central'）：在 lib.candidates 上评估并取最大者。
-%   分布式（'distributed'）：从当日集中式最优出发，按 电厂 → 还原站 → 物流 的顺序，
-%   各智能体固定其余智能体的选择，只在本地子库中选择，使用系统价值（共享奖励信号）与本节点风险：
-%     电厂 i：Q̃ − λ·R^Fe_i；还原站 j：Q̃ − λ·R^Ox_j；物流主体：Q̃ − λ·max_i R^Fe_i（共享节点风险）；
-%   迭代一轮最优响应。世界模型为集中训练的共享模型（CTDE）。
-%   物理数量支持固定转移核下的奖励重估；若价格改变内层调度，则改变转移核，必须重新验证。
-%   opts 字段：mode、lambda、K、rs、riskMode（'ghm' 或 'stepwise'）、gammaEval、Tcap、prevId。
+%GPISELECT Risk-aware generalized policy improvement: w* = argmax_w [Q̃_w(s) − λ·R_w(s)].
+%   Centralized (opts.mode = 'central'): evaluate lib.candidates and select the maximum.
+%   Distributed ('distributed'): start from today's centralized optimum; in order, plants → reduction stations → logistics,
+%   each agent holds others' choices fixed and selects within its local sublibrary, using system value (shared reward) and its node risk:
+%     plant i: Q̃ − λ·R^Fe_i; reduction station j: Q̃ − λ·R^Ox_j; logistics agent: Q̃ − λ·max_i R^Fe_i (shared node risk);
+%   perform one round of best responses. The world model is shared and centrally trained (CTDE).
+%   Physical quantities support reward revaluation under a fixed transition kernel; if prices change inner dispatch, the kernel changes and must be revalidated.
+%   opts fields: mode, lambda, K, rs, riskMode ('ghm' or 'stepwise'), gammaEval, Tcap, prevId.
 
 if nargin < 5
     opts = struct();

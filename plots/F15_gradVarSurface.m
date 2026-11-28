@@ -1,7 +1,7 @@
 function F15_gradVarSurface(model, S, outBase)
-%F15_GRADVARSURFACE 图 F15：γ 课程各阶段内微批梯度方差 Tr Cov 随训练步的变化（三维曲面；模板 7；学习诊断）。
-%   纵深为 γ 阶段，横轴为阶段内训练步，高度与颜色为 log10 Tr Cov；图下方注明各阶段末目标网络与后继测度真值（验证状态）
-%   的 W1 距离。阶段内记录步不齐时以 NaN 留空。
+%F15_GRADVARSURFACE Figure F15: microbatch-gradient variance Tr Cov versus training steps within each γ-curriculum stage (3D surface; template 7; learning diagnostics).
+%   Depth is γ stage, x-axis is within-stage training step, height and color are log10 Tr Cov; below the plot, list each stage-end target network's W1 distance from ground-truth successor measures
+%   on validation states. Fill unmatched within-stage recording steps with NaN.
 
 dg = model.diag;
 G = dg.gradVar;

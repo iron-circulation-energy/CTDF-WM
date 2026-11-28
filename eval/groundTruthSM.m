@@ -1,15 +1,15 @@
 function gt = groundTruthSM(ctx, lib, st, gammas, opts)
-%GROUNDTRUTHSM 后继测度真值样本。
-%   对每个测试状态 s_m（sampleStates 输出）与其联合策略 w_m：
-%     1) 由当日隐状态出发，用气象过程生成 R 条相互独立的气象延续（simulateWeather，分支回放），
-%        对每条延续重建片段与共用预测器输出（'conditional' 预测只依赖当日隐状态，故重建后的初始状态与 s_m 一致）；
-%     2) 自 s_m 的物料、品质、上一日出力与成本分量出发，按 π_{w_m} 在完整环境中运行 Tcap 天；
-%     3) 对每个 γ 抽取 nSamples 个停止时刻 T ~ Geometric(1 − γ)（P(T = k+1) = (1−γ)γ^k，T ≥ 1，截断于 Tcap）
-%        与回放编号 r ~ U{1..R}，取第 r 条回放的 S_T 作为真值样本。
-%   截断概率 γ^Tcap 记入 gt.truncMass；γ=0.99、Tcap=400 时仍约为1.8%，不可称为未截断真值。
-%   opts 字段：R、Tcap、nSamples、seed、useParfor、partDir（可选，断点续跑）。
-%   断点续跑：给定 opts.partDir 时，每个状态的结果保存为 partDir/state_<q>.mat，再次运行时读取已完成的状态
-%   （键不一致或文件损坏时重算）；各状态使用独立随机流（种子 seed·1000 + q），跳过与否不改变结果。
+%GROUNDTRUTHSM Ground-truth samples of the successor measure.
+%   For each test state s_m (sampleStates output) and its joint policy w_m:
+%     1) Starting from the current latent state, generate R independent weather continuations using the weather process (simulateWeather, branching replay),
+%        rebuilding each segment and shared forecaster outputs ('conditional' forecasts depend only on the current latent state, so the rebuilt initial state matches s_m);
+%     2) Starting from s_m's material, quality, previous-day output, and cost components, run π_{w_m} in the full environment for Tcap days;
+%     3) For each γ, sample nSamples stopping times T ~ Geometric(1 − γ) (P(T = k+1) = (1−γ)γ^k, T ≥ 1, truncated at Tcap)
+%        and replay indices r ~ U{1..R}; take S_T from replay r as a ground-truth sample.
+%   Record truncation probability γ^Tcap in gt.truncMass; it remains approximately 1.8% for γ=0.99 and Tcap=400, so this must not be called untruncated ground truth.
+%   opts fields: R, Tcap, nSamples, seed, useParfor, partDir (optional, for resuming).
+%   Resuming: when opts.partDir is given, save each state's results as partDir/state_<q>.mat and read completed states on reruns
+%   (recompute on key mismatch or file corruption); each state uses an independent random stream (seed seed·1000 + q), so skipping states does not alter results.
 %   All R continuations run to Tcap. Additional outputs retain branchId and
 %   stopTime, source year/day, and pathRisk{g} (R-by-state) with an R-based
 %   Hoeffding interval. Samples reusing a path are not independent paths.
@@ -122,8 +122,8 @@ gt.schemaVersion=3;
 end
 
 function [out, initErr,extra] = oneStateCached(ctx, lib, st, q, gammas, R, Tcap, nS, seed, partDir,riskSpec,alpha,codeKey)
-% 带逐状态结果文件的 oneState（断点续跑）。文件读写放在局部函数中，满足 parfor 透明性要求
-% （parfor 循环体内不能直接调用 save/load）；先写临时文件再改名，中断时不会留下损坏的结果文件。
+% oneState with per-state result files (for resuming). Put file I/O in a local function to satisfy parfor transparency requirements
+% (save/load cannot be called directly in a parfor body); write to a temporary file before renaming, so interruptions do not leave corrupt result files.
 if isempty(partDir)
     [out, initErr,extra] = oneState(ctx, lib, st, q, gammas, R, Tcap, nS, seed,riskSpec,alpha);
     return;
@@ -143,7 +143,7 @@ if isfile(f)
             return;
         end
     catch
-        % 文件损坏：重新计算并覆盖
+        % Corrupt file: recompute and overwrite.
     end
 end
 [out, initErr,extra] = oneState(ctx, lib, st, q, gammas, R, Tcap, nS, seed,riskSpec,alpha);
@@ -161,7 +161,7 @@ sn = st.snap{q};
 w = jointPolicy(lib, st.ids(:, q));
 nG = numel(gammas);
 D = ctx.L.D;
-% 预先抽取停止时刻与回放编号
+% Presample stopping times and replay indices.
 Tg = zeros(nS, nG);
 Rg = zeros(nS, nG);
 for g = 1:nG

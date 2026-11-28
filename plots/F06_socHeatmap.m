@@ -1,8 +1,8 @@
 function F06_socHeatmap(tr, p, S, outBase, yrLabel)
-%F06_SOCHEATMAP 补充图 5：测试年全网荷电状态与各节点库存裕度（模板“热力图 + 顶部曲线 + 红框”）。
-%   热力图：行为电厂（铁裕度 μ^Fe_i / 满发日燃铁量）与还原站（锈裕度 μ^Ox_j / 日还原能力），单位为“日数”，
-%   列为评估期各周（周均值）；0 为中间色，负值（赭色）表示预测裕度不足；红框标出全表最小值所在单元格。
-%   顶部：周均荷电状态（面积 + 折线）与预测铁裕度不足周（▼）。tr：runEpisode 的 trace；yrLabel：横轴说明中的年份文字。
+%F06_SOCHEATMAP Supplementary Figure 5: test-year network state of charge and node inventory margins (template: heatmap + top curve + red box).
+%   Heatmap: rows are plants (iron margin μ^Fe_i / full-output daily iron consumption) and reduction stations (oxide margin μ^Ox_j / daily reduction capacity), in days;
+%   columns are evaluation weeks (weekly means); 0 is the center color, negative values (ochre) indicate forecast margin shortfalls; a red box marks the global minimum cell.
+%   Top: weekly mean state of charge (area + line) and weeks with predicted iron-margin shortfalls (▼). tr: runEpisode trace; yrLabel: year text in the x-axis description.
 
 if nargin < 5
     yrLabel = lab(S, '测试年', 'Test year');
@@ -47,7 +47,7 @@ set(ax, 'YTick', 1:nr, 'YTickLabel', rowNames, 'TickLength', [0, 0], 'YColor', S
 tv = unique([ceil(vmin), 0, floor(vmax / 2), floor(vmax)]);
 drawColorbar(fig, [0.905, 0.14, 0.018, 0.48], mapColors(cm, twoSlope(linspace(vmin, vmax, 256), vmin, vmax)), ...
     [vmin, vmax], tv, arrayfun(@num2str, tv, 'UniformOutput', false), lab(S, '裕度/日', 'Margin (d)'), S, 'vt');
-% 顶部：荷电状态
+% Top: state of charge
 at = axes(fig, 'Position', [0.19, 0.76, 0.69, 0.17]);
 hold(at, 'on');
 yTop = min(100, max(socW) + 18);

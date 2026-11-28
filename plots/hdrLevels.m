@@ -1,6 +1,6 @@
 function lv = hdrLevels(Z, mass)
-%HDRLEVELS 最高密度区域的等值线水平：返回密度阈值，使阈值以上区域包含的概率质量依次为 mass（升序输入）。
-%   输出按升序排列的阈值（与 contour 的 levels 要求一致）。
+%HDRLEVELS Highest-density-region contour levels: return density thresholds such that regions above them contain the probability masses in mass (input ascending).
+%   Return thresholds in ascending order (as required by contour levels).
 
 z = sort(Z(:), 'descend');
 c = cumsum(z) / max(sum(z), eps);

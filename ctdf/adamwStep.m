@@ -1,6 +1,6 @@
 function [net, avgG, avgSq, gnorm] = adamwStep(net, grads, avgG, avgSq, iter, lr, cfg, meta)
-%ADAMWSTEP AdamW 更新：先对权重矩阵执行解耦权重衰减 θ ← θ − η·λ_wd·θ，再调用 adamupdate。
-%   梯度先按全局 2-范数裁剪到 cfg.gradClip。偏置不做权重衰减。
+%ADAMWSTEP AdamW update: first apply decoupled weight decay θ ← θ − η·λ_wd·θ to weight matrices, then call adamupdate.
+%   First clip gradients by global 2-norm to cfg.gradClip. Do not decay biases.
 
 fn = fieldnames(grads);
 sq = 0;

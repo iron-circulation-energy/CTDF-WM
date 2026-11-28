@@ -2,11 +2,21 @@
 
 Latest validation: **2026-11-28**. These checks cover the existing test manifest and the included saved-result path. They do not establish full independent reproduction of the manuscript.
 
+## 2026-11-28: English annotations and independent messages
+
+The cleanup preserves algorithms, parameters, numeric inputs and test assertions while translating 2,506 MATLAB comment tokens, six Python comments, one Python module docstring and 282 standalone message literals. Chinese data labels, persisted status values and bilingual mappings remain unchanged. Equation references are retained, and stale figure numbers in comments are aligned with the actual drivers.
+
+All 291 MATLAB files parse and match the pre-cleanup executable source after restoring only approved message text. A separate lexer comparison checks every other non-comment token and each message's format specifiers. The Python AST is unchanged apart from its module docstring and one print message. All 16 pre-existing tracked MAT/CSV files are byte-identical to commit `6116677`.
+
+The existing manifest passed **177/177 tests** in **63.14 seconds**, with **144/144 static protocol checks**. E2/E3 saved summaries and all 430 Fig. 2c curve points passed the existing checks; PNG, PDF and FIG exports were produced. The environment is the same MATLAB R2023b Update 1 setup documented below. See [the cleanup evidence and checked-file manifest](docs/validation/2026-11-28-english/README.md).
+
+This check covers an annotation/message change, not a full experiment rerun. Historical fingerprints and cache checks remain intact. The current cleanup is synchronized to GitHub only; the existing Zenodo software and dataset archives remain unchanged pending external review.
+
 ## 2026-11-28: repository upgrade
 
 Environment: macOS ARM64, MATLAB R2023b Update 1 (`23.2.0.2380103`, MACA64), Deep Learning Toolbox and Optimization Toolbox. Gurobi was unavailable; the existing solver fallback was `linprog`.
 
-The scientific source baseline was commit [`14fc9df4c9f9f7af45693d13f71ecb4cdbf188f3`](https://github.com/iron-circulation-energy/CTDF-WM/commit/14fc9df4c9f9f7af45693d13f71ecb4cdbf188f3). The upgrade preserves all existing MATLAB source, numerical inputs and test assertions. New MATLAB code is limited to the saved-result example and its publication checks. The example and the five data files first appear in commit [`ad4f222`](https://github.com/iron-circulation-energy/CTDF-WM/commit/ad4f222).
+The scientific source baseline was commit [`14fc9df4c9f9f7af45693d13f71ecb4cdbf188f3`](https://github.com/iron-circulation-energy/CTDF-WM/commit/14fc9df4c9f9f7af45693d13f71ecb4cdbf188f3). That repository upgrade preserved all existing MATLAB source, numerical inputs and test assertions. New MATLAB code is limited to the saved-result example and its publication checks. The example and the five data files first appear in commit [`ad4f222`](https://github.com/iron-circulation-energy/CTDF-WM/commit/ad4f222).
 
 | Check | Observed result |
 | --- | --- |
@@ -31,7 +41,7 @@ The largest absolute differences were `1.02996826171875e-4` for E2 and `6.103515
 
 ### Saved-figure check
 
-The original `F21_reliabilityCurve` and `eventFloor` functions are unchanged from the scientific baseline. For this E2 artifact, `Mcrit = 1.5919983068897114e6` tonnes and `Pinf = 0.5921121216997138`. The check reads the exported FIG's line objects and compares their x coordinates to `c/Mcrit`, their method y coordinates to `max((eventF_mean - Pinf)/(1 - Pinf), 1e-4)`, and the dashed tail to the stored capacity curve. It also rejects `Panel pending` text. The README image is copied from this verified export.
+At this earlier repository-upgrade check, the original `F21_reliabilityCurve` and `eventFloor` functions were unchanged from the scientific baseline. For this E2 artifact, `Mcrit = 1.5919983068897114e6` tonnes and `Pinf = 0.5921121216997138`. The check reads the exported FIG's line objects and compares their x coordinates to `c/Mcrit`, their method y coordinates to `max((eventF_mean - Pinf)/(1 - Pinf), 1e-4)`, and the dashed tail to the stored capacity curve. It also rejects `Panel pending` text. The README image is copied from this verified export.
 
 To repeat the saved-data and coordinate checks from the repository root:
 

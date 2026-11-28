@@ -1,5 +1,5 @@
 function fc = freeCapacity(x, g, mat, ctx, committed)
-%FREECAPACITY 仓容减当前库存、全部在途与本次决策已承诺的入库发运（t）。
+%FREECAPACITY Storage capacity minus current inventory, all in-transit material, and inbound shipments committed in this decision (t).
 
 idx = ctx.idx;
 comp = idx.nodeInv(g, mat);

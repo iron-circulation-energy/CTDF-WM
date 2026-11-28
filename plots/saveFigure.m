@@ -1,17 +1,17 @@
 function saveFigure(fig, outBase)
-%SAVEFIGURE 保存图为 .fig、.pdf（矢量）与 .png（600 dpi）。
-%   运行时图以不可见方式生成，保存后关闭（长时间运行不堆积图窗、不抢占焦点）；重新打开 .fig 时可见，
-%   可用 showFigures 一次打开全部结果图。setappdata(groot, 'CTDF_keepFigures', true) 后，保存的图保持打开并显示。
+%SAVEFIGURE Save figures as .fig, .pdf (vector), and .png (600 dpi).
+%   Generate figures invisibly during execution and close after saving (avoid accumulating windows or stealing focus during long runs); reopening .fig makes them visible,
+%   and showFigures can open all result figures at once. After setappdata(groot, 'CTDF_keepFigures', true), saved figures remain open and visible.
 
 [d, ~] = fileparts(outBase);
 if ~isempty(d) && ~exist(d, 'dir')
     mkdir(d);
 end
-scaleForExport(fig);                                        % Times New Roman 加粗，目标字号（默认 18 磅）
-set(fig, 'CreateFcn', 'set(gcbo, ''Visible'', ''on'')');   % 以不可见方式生成，重新打开 .fig 时可见
+scaleForExport(fig);                                        % Bold Times New Roman at the target size (default 18 points)
+set(fig, 'CreateFcn', 'set(gcbo, ''Visible'', ''on'')');   % Generate invisibly; visible when reopening .fig.
 savefig(fig, [outBase, '.fig']);
 if isappdata(fig, 'CTDF_scaled')
-    % 按纸张尺寸输出（见 scaleForExport）：矢量 PDF 与 300 dpi PNG（纸张已放大，折合成图尺寸约 700 dpi 以上）
+    % Export at paper size (see scaleForExport): vector PDF and 300 dpi PNG (enlarged paper gives approximately 700 dpi or higher at final figure size).
     try
         print(fig, [outBase, '.pdf'], '-dpdf', '-vector');
     catch

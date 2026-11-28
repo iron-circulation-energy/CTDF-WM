@@ -1,9 +1,9 @@
 function T = paramSources(p)
-%PARAMSOURCES 参数来源与状态表（导出为补充表 6）。
-%   T = paramSources(p) 返回 table，列为 符号、名称、取值、单位、来源、状态。
-%   状态：'文献'（已给出出处）、'再分析转换'（由再分析气象换算）、'情景重建'（非计量观测）、'待核实'、
-%   '情景'（研究设定的情景参数，论文中须作为假设说明）、'PLACEHOLDER'（仅用于冒烟测试）。
-%   PLACEHOLDER 参数用于冒烟算例。
+%PARAMSOURCES Parameter sources and status table (exported as Supplementary Table 6).
+%   T = paramSources(p) returns a table with columns: symbol, name, value, unit, source, status.
+%   Status: 'literature' (citation provided), 'reanalysis conversion' (converted from reanalysis weather), 'scenario reconstruction' (not metered observations), 'to be verified',
+%   'scenario' (study-defined scenario parameters, to be stated as assumptions in the paper), 'PLACEHOLDER' (smoke tests only).
+%   PLACEHOLDER parameters are for smoke-test cases.
 
 fmt = @(v) strjoin(arrayfun(@(a) sprintf('%.4g', a), unique(v(:))', 'UniformOutput', false), '/');
 rows = {
@@ -37,7 +37,7 @@ rows = {
     'g',           '载体老化参数',           fmt([p.aging.decayPerCycle, p.aging.aEta, p.aging.aKappa]), '—', '无定量实验数据，论文算例关闭', 'PLACEHOLDER'
     };
 if strcmp(p.caseName, 'haoji')
-    % 浩吉算例：以下各行覆盖上表同名参数的来源与状态（来源全文见 README“区域算例数据”）
+    % Haoji case: the following rows override the sources and status of same-name parameters above (full sources: README, "Regional case-study data").
     hz = {
         'c^tr(rail)',  '铁路运价',               fmt(p.transport.railCost),  '元/(t·km)',      '浩吉铁路分段运价 0.174~0.2024（产业信息网 2019-10）', '文献'
         'c^tr(water)', '水运运价',               fmt(p.transport.waterCost), '元/(t·km)',      '长江航运运价指数（交通运输部 2023-04）', '文献'

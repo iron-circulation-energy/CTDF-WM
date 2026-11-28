@@ -1,9 +1,9 @@
 function F21_reliabilityCurve(e2, S, outBase, target)
-%F21_RELIABILITYCURVE 图 2b：事件断供概率随循环质量的变化（E2）。
-%   各方法的均值与 95% 区间带（本文方法赭色、固定策略灰色），深蓝虚线为几何尾计算值；
-%   底色：c < M_crit 为缓冲不足区（浅赭），c ≥ M_crit^ε 为风险校准区（浅青）；浅灰竖带为本文方法转折位置的自助 95% 区间；
-%   点线依次为平均周转参照 M_LL、临界循环质量 M_crit 与风险校准质量 M_crit^ε。
-%   亮点：在 c ≈ M_crit 处以双箭头标出两种方法断供概率之比（“×k 更低”）。
+%F21_RELIABILITYCURVE Figure 2c: event supply-interruption probability versus circulating mass (E2).
+%   Method means and 95% interval bands (proposed method ochre, fixed policy gray), with dark-blue dashed geometric-tail estimates;
+%   background: c < M_crit is the insufficient-buffer region (light ochre), c ≥ M_crit^ε is the risk-calibrated region (light cyan); the light-gray vertical band is the proposed method's bootstrap 95% transition-location interval;
+%   dotted lines mark mean-turnover reference M_LL, critical circulating mass M_crit, and risk-calibrated mass M_crit^ε.
+%   Highlight: a double arrow at c ≈ M_crit marks the ratio of the methods' interruption probabilities (k-fold lower).
 if nargin < 4
     target = [];
 end
@@ -23,7 +23,7 @@ main = 'M1';
 if ~any(strcmp(meths, main))
     main = meths{1};
 end
-% 质量相关部分 q = (P − P_inf)/(1 − P_inf)，与几何尾直接比较（P_inf 见 eventFloor）
+% Mass-dependent component q = (P − P_inf)/(1 − P_inf), directly comparable with the geometric tail (see eventFloor for P_inf)
 Pinf = eventFloor(e2, main);
 toQ = @(v) (v - Pinf) / (1 - Pinf);
 mu = toQ(mu);
@@ -37,13 +37,13 @@ yl = [floorP, 3];
 ax = axes(fig, 'Position', P([0.15, 0.18, 0.82, 0.60]));
 hold(ax, 'on');
 set(ax, 'YScale', 'log');
-% 底色分区
+% Background regions
 patch(ax, [xl(1), 1, 1, xl(1)], yl([1, 1, 2, 2]), 0.07 * S.hero + 0.93, 'EdgeColor', 'none');
 if isfinite(th.M_eps)
     xe = th.M_eps / Mc;
     patch(ax, [xe, xl(2), xl(2), xe], yl([1, 1, 2, 2]), 0.08 * S.teal + 0.92, 'EdgeColor', 'none');
 end
-% 转折位置的自助区间
+% Bootstrap interval for transition location
 kn = [];
 if isfield(e2, 'knee') && ~isempty(e2.knee)
     kn = e2.knee(strcmp({e2.knee.method}, main));
@@ -52,7 +52,7 @@ if ~isempty(kn) && all(isfinite(kn(1).twoSegCI)) && diff(kn(1).twoSegCI) / Mc < 
     xb = kn(1).twoSegCI / Mc;
     patch(ax, [xb(1), xb(2), xb(2), xb(1)], yl([1, 1, 2, 2]), [0.84, 0.84, 0.84], 'EdgeColor', 'none', 'FaceAlpha', 0.55);
 end
-% 方法曲线
+% Method curves
 curves = struct('m', {}, 'x', {}, 'y', {});
 for k = numel(meths):-1:1
     r = strcmp(smM, meths{k});
@@ -62,7 +62,7 @@ for k = numel(meths):-1:1
     h = max(hi(r), floorP);
     y = y(o);
     col = S.methodColor(meths{k});
-    % q 的天气年区间在下界处被截断为 P_inf 以下，不画区间带（区间见补充表）
+    % The lower bounds of q's weather-year intervals are clipped below P_inf; omit the bands (intervals are in the supplementary table)
     lw = 1.1;
     ms = 3.2;
     if strcmp(meths{k}, main)
@@ -76,7 +76,7 @@ end
 if isfield(th, 'cFine') && isfield(th, 'PF')
     plot(ax, th.cFine / Mc, max(th.PF, floorP), '--', 'Color', S.slate, 'LineWidth', 1.0);
 end
-% 参照质量
+% Reference masses
 refs = {th.M_LL / Mc, 'M_{LL}'; 1, 'M_{crit}'; th.M_eps / Mc, 'M_{crit}^{\epsilon}'};
 lastX = -inf;
 side = 'center';
@@ -86,7 +86,7 @@ for k = 1:size(refs, 1)
         plot(ax, [xv, xv], yl, ':', 'Color', [0.45, 0.45, 0.45], 'LineWidth', 0.8);
         side = 'center';
         if xv - lastX < 0.08 * diff(xl)
-            side = 'left';                       % 与前一条参照线过近：标签右移
+            side = 'left';                       % Too close to the previous reference line: shift the label right
         end
         text(ax, xv, yl(2), refs{k, 2}, 'HorizontalAlignment', side, 'VerticalAlignment', 'bottom', ...
             'FontSize', S.fs - 0.5, 'Color', S.ink);
@@ -96,7 +96,7 @@ for k = 1:size(refs, 1)
         lastX = xv;
     end
 end
-% 亮点：c ≈ M_crit 处两种方法的断供概率之比
+% Highlight: ratio of the two methods' interruption probabilities at c ≈ M_crit
 iM = find(strcmp({curves.m}, main), 1);
 iR = find(strcmp({curves.m}, 'M0'), 1);
 if ~isempty(iM) && ~isempty(iR)
@@ -104,7 +104,7 @@ if ~isempty(iM) && ~isempty(iR)
     [~, j] = min(abs(xm - 1));
     yR = interp1(curves(iR).x, curves(iR).y, xm(j), 'linear', NaN);
     yM = curves(iM).y(j);
-    if false && isfinite(yR) && yR > 1.5 * yM                        % 两种方法在该处相同，不标倍数
+    if false && isfinite(yR) && yR > 1.5 * yM                        % Both methods agree here; omit the ratio label
         xa = xm(j);
         plot(ax, [xa, xa], [yM * 1.25, yR / 1.25], '-', 'Color', S.ink, 'LineWidth', 0.8);
         plot(ax, xa, yM * 1.25, 'v', 'MarkerSize', 3.5, 'MarkerFaceColor', S.ink, 'MarkerEdgeColor', 'none');

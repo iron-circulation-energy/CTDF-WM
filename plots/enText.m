@@ -1,6 +1,6 @@
 function s = enText(s)
-%ENTEXT 把图中残留的中文（来自结果表或参数的标签）替换为英文，并把全角标点换成半角。
-%   s 为字符向量、字符串或元胞数组；替换顺序：完整短语 → 省份与站点名 → 全角标点 → 末尾“年”。
+%ENTEXT Replace remaining Chinese figure text (labels from result tables or parameters) with English, and convert full-width punctuation to half-width.
+%   s is a character vector, string, or cell array; replacement order: full phrases → province/site names → full-width punctuation → trailing year suffix.
 persistent D
 if isempty(D)
     D = dict();
@@ -23,7 +23,7 @@ if ~ischar(s) || isempty(s)
     if wasStr, s = string(s); end
     return;
 end
-if size(s, 1) > 1                                          % 多行字符矩阵
+if size(s, 1) > 1                                          % Multiline character matrix
     c = cellstr(s);
     s = char(enText(c));
     if wasStr, s = string(s); end
@@ -44,7 +44,7 @@ end
 
 function D = dict()
 ph = {
-    % E1 分项
+    % E1 components
     '新建并网接入（双方对称）', 'New grid connections'; '拆除费用推迟', 'Deferred decommissioning';
     '延寿改造投资', 'Life extension'; '保留机组固定运维', 'Retained-unit fixed O&M';
     '剔除弃电惩罚', 'Curtailment penalty removed'; '替代方案跨区域特高压输能', 'UHV for the alternative';
@@ -55,17 +55,17 @@ ph = {
     '消纳责任权重履约（绿证）', 'Green certificates';
     '替代方案复用原址并网接入', 'Grid-connection reuse by the alternative';
     '全面核算合计', 'Comprehensive total'; '基准核算', 'Base account';
-    % E5 要素
+    % E5 components
     '终端投影（训练相同，仅推理不同）', 'Terminal projection'; '速度投影', 'Velocity projection';
     'Dirichlet 源', 'Dirichlet source'; '时域课程', 'Horizon curriculum';
-    % E6 因素
+    % E6 factors
     '往返效率', 'Round-trip efficiency'; '还原氢耗', 'Reduction H_2 use'; '运输方式', 'Transport mode';
     '运输距离', 'Transport distance'; '改造成本', 'Retrofit cost'; '碳价', 'Carbon price'; '氢价', 'Hydrogen price';
-    % 站点
+    % Sites
     '荆州江陵枢纽', 'Jingzhou hub'; '岳阳华容枢纽', 'Yueyang hub'; '乌审旗', 'Uxin Banner'; '靖边', 'Jingbian';
     '杭锦旗', 'Hanggin Banner'; '华电江陵', 'Huadian Jiangling'; '华能荆门', 'Huaneng Jingmen';
     '华电常德', 'Huadian Changde'; '华能岳阳', 'Huaneng Yueyang'; '华润蒲圻', 'CR Puqi'; '国能九江', 'Guoneng Jiujiang';
-    % 其他
+    % Others
     '测试年', 'Test year'; '基准', 'Base'};
 zh = {'内蒙古自治区', '广西壮族自治区', '宁夏回族自治区', '新疆维吾尔自治区', '西藏自治区', ...
     '北京市', '天津市', '上海市', '重庆市', '河北省', '山西省', '辽宁省', '吉林省', '黑龙江省', '江苏省', '浙江省', ...
@@ -78,6 +78,6 @@ pr = [zh(:), pv(:)];
 punct = {'（', ' ('; '）', ')'; '；', '; '; '，', ', '; '：', ': '; '、', ', '; '。', '. '; '“', '"'; '”', '"'; ...
     '‘', ''''; '’', ''''; '【', '['; '】', ']'; '～', '–'; '％', '%'; '　', ' '};
 D = [ph; pr; punct];
-[~, o] = sort(cellfun(@numel, D(:, 1)), 'descend');      % 长短语优先，避免被短词截断
+[~, o] = sort(cellfun(@numel, D(:, 1)), 'descend');      % Long phrases first to avoid partial replacements by shorter terms
 D = D(o, :);
 end

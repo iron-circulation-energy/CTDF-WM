@@ -1,14 +1,14 @@
 function e5 = runE5Elements(C, gt, abl, lib, years, seeds, epDir)
-%RUNE5ELEMENTS E5 各要素贡献：CTDF-WM 与四个单要素对照模型，分别用于度量
-%   速度零空间投影、终端投影、Dirichlet 源与 γ 课程带来的提升。对每个模型与种子：
-%     守恒误差      最终样本（含该设置下的终端投影与否）的 max|1ᵀx − c|，单位 t（另报投影前的相对误差）；
-%     负值样本比例  含负物料分量（< −1e−9·c）的样本比例；
-%     分布距离      最终 γ 下的经验 W1 或 scaled_sliced 距离（模型坐标；算法另列）；
-%     断供风险      以该模型做风险感知 GPI 的闭环断供概率 pF（工况 p.exp.e5Scenarios，测试年份 × 种子）。
-%   abl：结构体数组，字段 name、label、factory（@(seed) 模型）、terminalProj（逻辑值或 []）。
-%   epDir（可选）：断点续跑的逐回合缓存目录（见 evalEpisodes；控制器名为 abl(a).name）。
-%   输出 e5.table（补充表 3，天气年份均值与 95% 置信区间）、e5.raw（逐种子结果），
-%   predictionRaw（逐状态预测记录）及 predictionSummary（先种子、再状态、再年份聚合）。
+%RUNE5ELEMENTS E5 component contributions: CTDF-WM and four single-component ablations, measuring gains from
+%   velocity null-space projection, terminal projection, Dirichlet source, and γ curriculum. For each model and seed:
+%     Conservation error      max|1ᵀx − c| of final samples (with or without terminal projection under that setting), in t (also report relative preprojection error);
+%     Negative-sample fraction  Fraction of samples with negative material components (< −1e−9·c);
+%     Distribution distance      Empirical W1 or scaled_sliced distance at final γ (model coordinates; algorithm listed separately);
+%     Supply-interruption risk      Closed-loop supply-interruption probability pF with this model's risk-aware GPI (conditions p.exp.e5Scenarios, test years × seeds).
+%   abl: structure array with name, label, factory (@(seed) model), terminalProj (logical or []).
+%   Optional epDir: per-episode cache directory for resuming (see evalEpisodes; controller name is abl(a).name).
+%   Outputs e5.table (Supplementary Table 3, means across weather years and 95% confidence intervals), e5.raw (per-seed results),
+%   predictionRaw (per-state prediction records), and predictionSummary (aggregate first across seeds, then states, then years).
 
 if nargin < 7
     epDir = '';
@@ -34,7 +34,7 @@ for a = 1:numel(abl)
         predictionTables{end+1}=P; %#ok<AGROW>
         PS=summarizePredictionAccuracy(P);
         if isfield(C, 'decision') && ~isempty(C.decision)
-            % 与 M1 相同的决策规则（公共随机数；分布式/集中式与价值校准按验证集选定），各对照模型分别标定
+            % Same decision rule as M1 (common random numbers; distributed/centralized mode and value calibration chosen on validation data); calibrate each ablation separately
             ctrl = makeDecisionController(C.decision, abl(a).name, model, lib, struct('K', p.ctdf.K, ...
                 'terminalProj', abl(a).terminalProj, 'key', sprintf('%s_s%d', abl(a).name, s)));
         else

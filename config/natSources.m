@@ -1,6 +1,6 @@
 function T = natSources(n)
-%NATSOURCES 全国评估的数据与参数来源表（论文全国层“数据与参数”表）。状态含义同 paramSources。
-%   T = natSources(n)，n = params_national()。文献编号对应 README“全国评估数据”的数据来源清单 [N1]—[N13]。
+%NATSOURCES National assessment data and parameter sources (national-level data and parameters table in the paper). Status definitions match paramSources.
+%   T = natSources(n), n = params_national(). References correspond to the data-source list [N1]—[N13] in the README's national assessment data section.
 
 f = @(v) strjoin(arrayfun(@(a) sprintf('%.4g', a), v(:)', 'UniformOutput', false), '/');
 rows = {

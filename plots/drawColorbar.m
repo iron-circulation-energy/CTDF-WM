@@ -1,9 +1,9 @@
 function ac = drawColorbar(fig, pos, cmap, lims, ticks, tickLabels, label, S, orient)
-%DRAWCOLORBAR 细色标（模板样式）：在 pos（图窗归一化）处用独立坐标轴绘制色带，无边框、刻度向外。
-%   cmap 为 K×3 色图，lims = [lo hi] 为色带两端对应的数值；ticks 为刻度数值（空时自动 5 个），tickLabels 为刻度文字
-%   （空时按 %g）；label 为色标标题；orient 为 'v'（缺省，刻度在右、标题竖排在右）、'vt'（刻度在右、标题在上）
-%   或 'h'（刻度在下，标题在上）。
-%   与 MATLAB colorbar 不同，本函数不依赖坐标轴的 colormap，可在同一图窗中放多个不同色图的色标。
+%DRAWCOLORBAR Thin colorbar (template style): draw a color band on separate axes at pos (normalized figure coordinates), without a border and with outward ticks.
+%   cmap is a K×3 colormap; lims = [lo hi] gives values at the color-band ends; ticks contains tick values (five automatically if empty), tickLabels contains tick text
+%   (default %g if empty); label is the colorbar title; orient is 'v' (default, ticks on right, vertical title on right), 'vt' (ticks on right, title above),
+%   or 'h' (ticks below, title above).
+%   Unlike MATLAB colorbar, this function is independent of the axes colormap, allowing multiple colorbars with different colormaps in one figure.
 
 if nargin < 9 || isempty(orient)
     orient = 'v';

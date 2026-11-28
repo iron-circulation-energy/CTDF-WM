@@ -1,15 +1,15 @@
 function lib = policyLibrary(p, topo, stats, seed)
-%POLICYLIBRARY 参数化基准库存型策略库。
-%   智能体：每座电厂、每个还原站、一个物流主体。各类智能体的子库由四种命名原型
-%   （保守囤铁型、积极发电型、均衡型、基准库存型）与拉丁超立方采样（p.policy.nLhs 个）组成。
-%   参数（单位）：（第五个命名原型 anticipatory 为前瞻补货型，其余命名原型 fwd = 0）
-%     电厂   kRes（储备，低风光日数，以 δ̄^D_i 为单位）、band（过渡带，低风光日数）、thNH3（掺氨阈值，储备比例）
-%     还原站 kapRho（计划还原比例）、kOx（锈目标，富余日数，以 δ̄^U_j 为单位）
-%     物流   omega（电厂补货目标，低风光日数）、psi（回运比例）、hubDays（枢纽周转库存，日数）、
-%            fwd（前瞻补货系数：电厂补货目标另加 fwd × 未来 H 日必需燃铁量预测，H = ⌈T_loop⌉）
-%   联合策略编号 id = [电厂子库编号(nP); 还原站子库编号(nR); 物流子库编号]，
-%   策略嵌入为各子库参数按取值范围归一化后的拼接（维数 3·nP + 2·nR + 4）。
-%   lib.candidates 为 GPI 候选联合策略（全体同原型 + p.ctdf.nRandCand 个随机组合，种子固定）。
+%POLICYLIBRARY Parameterized base-stock policy library.
+%   Agents: each plant, each reduction station, and one logistics agent. Each agent type's sublibrary contains four named prototypes
+%   (conservative iron hoarding, aggressive generation, balanced, base-stock) plus Latin-hypercube samples (p.policy.nLhs).
+%   Parameters (units): (the fifth named prototype, anticipatory, uses forward replenishment; other named prototypes use fwd = 0)
+%     Plants   kRes (reserve, low-wind/solar days in units of δ̄^D_i), band (transition band, low-wind/solar days), thNH3 (co-firing threshold, reserve fraction)
+%     Stations kapRho (planned reduction fraction), kOx (oxide target, surplus days in units of δ̄^U_j)
+%     Logistics omega (plant replenishment target, low-wind/solar days), psi (return fraction), hubDays (hub turnover inventory, days),
+%            fwd (forward replenishment coefficient: add fwd × predicted required iron burn over the next H days to the plant replenishment target, H = ⌈T_loop⌉)
+%   Joint-policy ID id = [plant sublibrary IDs(nP); station sublibrary IDs(nR); logistics sublibrary ID],
+%   policy embedding concatenates sublibrary parameters normalized by their ranges (dimension 3·nP + 2·nR + 4).
+%   lib.candidates contains GPI candidate joint policies (uniform prototypes + p.ctdf.nRandCand random combinations, fixed seed).
 
 if nargin < 4
     seed = p.seed;
@@ -40,7 +40,7 @@ lib.ranges = rg;
 lib.dimEmb = 3 * topo.nP + 2 * topo.nR + 4;
 lib.kB = kB;
 
-% GPI 候选：全体同原型 + 随机组合
+% GPI candidates: uniform prototypes + random combinations
 aligned = zeros(lib.nAgents, numel(names));
 for m = 1:numel(names)
     aligned(:, m) = m;
@@ -52,7 +52,7 @@ lib.alignedIds = aligned;
 end
 
 function X = lhsScaled(n, ranges, rs)
-% 拉丁超立方采样：每维分 n 层，层内均匀抖动，各维独立置换。
+% Latin-hypercube sampling: divide each dimension into n strata, jitter uniformly within strata, and permute dimensions independently.
 d = size(ranges, 1);
 X = zeros(n, d);
 if n == 0

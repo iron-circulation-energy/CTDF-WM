@@ -1,7 +1,7 @@
 function F24_reliabilityValue(e1, S, outBase, target)
-%F24_RELIABILITYVALUE 补充图：保留资产价值随循环铁质量（即改造情景可靠性）的变化（单图）。
-%   横轴为循环铁质量；左轴为保留资产价值（原核算与“核心 + 设计、2030 年成本”核算两条线），
-%   右轴为改造情景失负荷占负荷的比例；替代方案在每个质量点按该点的失负荷匹配（完全预见调度）。竖线为名义质量。
+%F24_RELIABILITYVALUE Supplementary figure: retained asset value versus circulating iron mass (retrofit reliability), single plot.
+%   X-axis: circulating iron mass; left axis: retained asset value (original accounting and core + design, 2030-cost accounting),
+%   right axis: retrofit unserved energy as a fraction of load; match the alternative to load shedding at each mass point (perfect-foresight dispatch). Vertical line marks nominal mass.
 if nargin < 4
     target = [];
 end
@@ -20,7 +20,7 @@ yC = T.RVdesign2030 / 1e8;
 lbC = 'Core + design (2030 costs)';
 if isfield(e1, 'acct') && isfield(e1.acct, 'summary') && isfield(e1.acct.summary, 'RV_all2030RailPolicy') ...
         && any(strcmp(T.Properties.VariableNames, 'RVall2030'))
-    % 全面核算：铁路边际成本与消纳责任权重两项按名义质量的取值平移（两项取决于输送电量，随质量变化很小）
+    % Comprehensive accounting: shift railway marginal cost and consumption-obligation weighting by their nominal-mass values (both depend on transmitted energy and vary little with mass)
     sh = (e1.acct.summary.RV_all2030RailPolicy - e1.acct.summary.RV_all2030) / 1e8;
     yC = T.RVall2030 / 1e8 + sh;
     lbC = 'Comprehensive account (2030 costs)';

@@ -1,5 +1,5 @@
 function styleColorbar(cb, S, label)
-%STYLECOLORBAR 色标样式：无边框、刻度向外、灰色刻度文字，标签深色。
+%STYLECOLORBAR Colorbar styling: no border, outward ticks, gray tick labels, dark label.
 
 cb.Box = 'off';
 cb.TickDirection = 'out';

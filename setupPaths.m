@@ -1,7 +1,7 @@
 function root = setupPaths()
-%SETUPPATHS 把工程各子目录加入 MATLAB 路径，并检查必需工具箱。
-%   必需：Deep Learning Toolbox（dlarray、dlgradient、adamupdate）、Optimization Toolbox（linprog）。
-%   可选：Gurobi（内层调度与随机 MPC 推荐）、YALMIP、Parallel Computing Toolbox、MATPOWER（仅 useDCPF 时）。
+%SETUPPATHS Add project subdirectories to the MATLAB path and check required toolboxes.
+%   Required: Deep Learning Toolbox (dlarray, dlgradient, adamupdate), Optimization Toolbox (linprog).
+%   Optional: Gurobi (recommended for inner dispatch and stochastic MPC), YALMIP, Parallel Computing Toolbox, MATPOWER (only with useDCPF).
 
 root = fileparts(mfilename('fullpath'));
 sub = {'config', 'topo', 'env', 'data', 'policies', 'ctdf', 'capacity', 'baselines', 'eval', 'plots', 'utils', 'tests', ...
@@ -14,10 +14,10 @@ names = {v.Name};
 req = {'Deep Learning Toolbox', 'Optimization Toolbox'};
 for k = 1:numel(req)
     if ~any(strcmp(names, req{k}))
-        warning('setupPaths:toolbox', '未检测到 %s，相关功能无法运行。', req{k});
+        warning('setupPaths:toolbox', '%s was not detected; dependent features are unavailable.', req{k});
     end
 end
 if exist('gurobi', 'file') < 2
-    fprintf('提示：未检测到 Gurobi，线性规划将使用 linprog（dual-simplex），随机 MPC 求解较慢。\n');
+    fprintf('Note: Gurobi was not detected. LPs will use linprog (dual-simplex); stochastic MPC solves will be slower.\n');
 end
 end

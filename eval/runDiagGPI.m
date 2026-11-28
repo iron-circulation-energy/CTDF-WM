@@ -1,15 +1,15 @@
 function dg = runDiagGPI(C, model, lib, w0, lam, years, seed, epDir)
-%RUNDIAGGPI CTDF-WM 决策层诊断（只用验证年份，不训练、不改模型参数）。
-%   A 闭环对比：验证年 × 常规工况 × 名义循环质量，比较
-%       M0          固定参考策略（候选集内验证成本最低者）
-%       M1dist      论文设置：分布式最优响应，K = p.ctdf.K，λ = 调参值
-%       M1cen       集中式：每日在全部候选联合策略中取 Q̃ − λR 最大者
-%       M1cenK4     集中式，K 取 4 倍（检验价值估计的抽样噪声）
-%     集中式候选集包含 M0 本身，若价值排序可靠，M1cen 不应差于 M0。
-%   B 价值排序探针：沿 M0 轨迹（第一个验证年）每隔 probeEvery 天取一个状态，对全部候选
-%     用两组独立随机流各估计一次 Q̃ 与 R，报告：两次排序的 Spearman 相关（价值排序可重复性）、
-%     候选间 Q̃ 的离散度与抽样标准误之比、M0 在候选中的名次、R 在候选间的极差（风险项是否饱和）。
-%   epDir：逐回合缓存目录（断点续跑）。输出 dg：closed（逐回合表）、closedSummary、probe（逐状态表）、probeSummary。
+%RUNDIAGGPI CTDF-WM decision-layer diagnostics (validation years only, no training or model-parameter changes).
+%   A Closed-loop comparison: validation years × normal conditions × nominal circulating mass, comparing
+%       M0          Fixed reference policy (lowest validation cost in the candidate set)
+%       M1dist      Paper setting: distributed best response, K = p.ctdf.K, λ = tuned value
+%       M1cen       Centralized: select the joint candidate maximizing Q̃ − λR each day
+%       M1cenK4     Centralized with 4 times K (test sampling noise in value estimates)
+%     The centralized candidate set includes M0 itself; reliable value ranking should make M1cen no worse than M0.
+%   B Value-ranking probe: sample one state every probeEvery days along the M0 trajectory (first validation year); estimate Q̃ and R for all candidates
+%     using two independent random streams and report: Spearman correlation between rankings (ranking reproducibility),
+%     ratio of cross-candidate Q̃ dispersion to sampling standard error, M0's candidate rank, and the cross-candidate range of R (whether the risk term saturates).
+%   epDir: per-episode cache directory (resumable execution). Output dg: closed (episode table), closedSummary, probe (state table), probeSummary.
 
 p = C.p;
 ctx = C.ctx;
@@ -18,7 +18,7 @@ c = C.cNominal;
 K = p.ctdf.K;
 specs = makeEvalSpecs(p, years, seed, {'normal'}, c);
 
-% ---------- A 闭环对比 ----------
+% ---------- A Closed-loop comparison ----------
 vars = struct('name', {'M0', 'M1dist', 'M1cen', 'M1cenK4'}, ...
     'ctrl', {makeController('fixed', 'M0', w0), ...
     makeController('gpi', 'M1dist', model, lib, struct('lambda', lam, 'K', K, 'mode', 'distributed')), ...
@@ -30,7 +30,7 @@ for v = 1:numel(vars)
     [~, T] = evalEpisodes(ctx, W, specs, vars(v).ctrl, [], epDir);
     T.variant = repmat({vars(v).name}, height(T), 1);
     Tall{end + 1} = T; %#ok<AGROW>
-    fprintf('诊断 A：%s 完成（%d 回合，%.1f min）。\n', vars(v).name, height(T), toc(t0) / 60);
+    fprintf('Diagnostic A: %s completed (%d episodes, %.1f min).\n', vars(v).name, height(T), toc(t0) / 60);
 end
 E = vertcat(Tall{:});
 dg.closed = E;
@@ -45,7 +45,7 @@ for v = 1:numel(nm)
 end
 dg.closedSummary = [table(nm, 'VariableNames', {'variant'}), array2table(S, 'VariableNames', mcols)];
 
-% ---------- B 价值排序探针 ----------
+% ---------- B Value-ranking probe ----------
 probeEvery = 12;
 sp = specs(1);
 [seg, cap] = buildEvalSegment(ctx, W, sp);
@@ -70,8 +70,8 @@ for t = 1:sp.len
         q1 = r1.Q(:);
         q2 = r2.Q(:);
         rho = spearman(q1, q2);
-        se = std(q1 - q2) / sqrt(2);                      % 单次估计的抽样标准误（候选间平均）
-        spread = std((q1 + q2) / 2);                      % 候选间价值离散度
+        se = std(q1 - q2) / sqrt(2);                      % Sampling standard error of a single estimate (averaged across candidates)
+        spread = std((q1 + q2) / 2);                      % Cross-candidate value dispersion
         qm = (q1 + q2) / 2;
         [~, ord] = sort(qm, 'descend');
         rk = NaN;

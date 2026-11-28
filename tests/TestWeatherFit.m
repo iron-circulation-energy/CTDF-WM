@@ -1,9 +1,9 @@
 classdef TestWeatherFit < matlab.unittest.TestCase
-    %TESTWEATHERFIT 实测数据接口（prepareRealData 链路）的一致性：
-    %   (1) fitWeatherModel 估计参数后，readWeatherCSV 反解的隐状态经 weatherEnergies 精确复现日电量（观测方程互逆），
-    %       转移矩阵为随机矩阵，季节均值等于训练年样本均值；
-    %   (2) windCF 的切入、额定、切出边界与单调性；
-    %   (3) era5ToHourly：闰年删除 2 月 29 日后为 24×365，光伏夜间为零、正午附近最大且不超过 1，风速密度修正方向正确。
+    %TESTWEATHERFIT Consistency of the measured-data interface (prepareRealData pipeline):
+    %   (1) After fitWeatherModel estimates parameters, weatherEnergies exactly reproduces daily energy from latent states inverted by readWeatherCSV (inverse observation equations),
+    %       with a stochastic transition matrix and seasonal mean equal to the training-year sample mean;
+    %   (2) windCF cut-in, rated, and cut-out boundaries and monotonicity;
+    %   (3) era5ToHourly: removing February 29 from leap years yields 24×365; PV is zero at night, peaks near noon, and does not exceed 1; wind-speed density correction has the correct direction.
 
     methods (Test)
         function testRoundTrip(tc)
@@ -41,7 +41,7 @@ classdef TestWeatherFit < matlab.unittest.TestCase
                 tc.verifyEqual(es, R(y).ES, 'RelTol', 1e-9, 'AbsTol', 1e-6);
                 tc.verifyEqual(el, R(y).EL, 'RelTol', 1e-9);
             end
-            % 最后一年只作尾部
+            % Final year is used only as a tail
             q.weather.csvLastIsTail = true;
             R2 = readWeatherCSV(f, q);
             tc.verifyNumElements(R2, Y - 1);
@@ -65,9 +65,9 @@ classdef TestWeatherFit < matlab.unittest.TestCase
             p = params_default('haoji');
             e = p.weather.era5;
             site = e.reSites(1);
-            t = datetime(2020, 1, 1, 0, 0, 0) + hours(0:8783)';     % 闰年
+            t = datetime(2020, 1, 1, 0, 0, 0) + hours(0:8783)';     % Leap year
             hr = hour(t);
-            G = 800 * max(0, sin(pi * (hr - 6) / 12));                 % 示意辐照（W/m²）
+            G = 800 * max(0, sin(pi * (hr - 6) / 12));                 % Schematic irradiance (W/m²)
             T = table(t, 8 * ones(8784, 1), 15 * ones(8784, 1), 850 * ones(8784, 1), G, 0.8 * G, 0.2 * G, ...
                 'VariableNames', {'time', 'wind_speed_100m', 'temperature_2m', 'surface_pressure', ...
                 'shortwave_radiation', 'direct_radiation', 'diffuse_radiation'});
@@ -79,7 +79,7 @@ classdef TestWeatherFit < matlab.unittest.TestCase
             tc.verifyTrue(hmax >= 11 && hmax <= 15);
             w = era5ToHourly(T, site, 'wind', e);
             tc.verifySize(w.U, [24, 365]);
-            rho = 850 * 100 / (287.05 * (15 + 273.15));                % 约 1.03 kg/m³（高原）
+            rho = 850 * 100 / (287.05 * (15 + 273.15));                % About 1.03 kg/m³ (plateau)
             tc.verifyEqual(w.U(1), 8 * (rho / 1.225) ^ (1 / 3), 'RelTol', 1e-12);
             tc.verifyLessThan(w.U(1), 8);
             m = era5ToHourly(T, site, 'temp', e);

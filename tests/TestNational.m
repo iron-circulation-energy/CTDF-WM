@@ -1,14 +1,14 @@
 classdef TestNational < matlab.unittest.TestCase
-    %TESTNATIONAL 全国评估模块：
-    %   (1) natCost 复现浩吉走廊三路线对比的基准数值（走廊运铁 3.041、西部就地 + 特高压 2.654、
-    %       西部氢储能 + 特高压 2.511（储氢 30 元/kWh）与 1.240（3 元/kWh））；
-    %   (2) natStorage 在方波风光序列上的解析解（电量平衡容量、序列峰值储能、放电利用小时）；
-    %   (3) natCapacityCheck 在方波序列上的临界循环质量构成：M_event − M_sp = δ^U·U_max，D_max 等于缺电持续天数；
-    %   (4) natLoadInputs 读取随代码提供的数据（31 省、燃煤电厂、特高压、盐穴）。
+    %TESTNATIONAL National-assessment module:
+    %   (1) natCost reproduces benchmark values from the Haoji corridor three-route comparison (corridor iron transport 3.041, local western use + UHV 2.654,
+    %       western hydrogen storage + UHV 2.511 (hydrogen storage 30 CNY/kWh) and 1.240 (3 CNY/kWh));
+    %   (2) natStorage analytical solution for square-wave wind/solar sequences (energy-balancing capacity, sequent-peak storage, discharge utilization hours);
+    %   (3) natCapacityCheck critical-circulating-mass decomposition for square waves: M_event − M_sp = δ^U·U_max, D_max equals energy-shortage duration in days;
+    %   (4) natLoadInputs reads bundled data (31 provinces, coal plants, UHV, salt caverns).
 
     methods (Test)
         function testCostReproducesRouteCompare(tc)
-            % 公式回归检验：参数取浩吉走廊三路线对比当时的取值（与当前基准参数无关）
+            % Formula regression check: use parameter values from the original Haoji corridor three-route comparison (independent of current baseline parameters).
             n = params_national();
             n.fe.etaSt = mean([0.43, 0.38, 0.38, 0.38, 0.44, 0.38]);
             n.fe.capRetro = 400;
@@ -42,7 +42,7 @@ classdef TestNational < matlab.unittest.TestCase
         end
 
         function testSequentPeakSquareWave(tc)
-            % 每 73 天：48 天出力 2、25 天出力 0；负荷恒为 1；η = 0.5
+            % Every 73 days: output 2 for 48 days and 0 for 25 days; constant load 1; η = 0.5.
             x = repmat([2 * ones(1, 48), zeros(1, 25)], 1, 10);
             r = reshape(x, 365, 2)';
             d = ones(2, 365);
@@ -75,11 +75,11 @@ classdef TestNational < matlab.unittest.TestCase
             n = params_national();
             N = natLoadInputs(n);
             tc.verifyEqual(height(N.prov), 31);
-            tc.verifyGreaterThan(sum(N.prov.gwAll), 850);          % GCPT 来源记录，31 省约 896 GW
+            tc.verifyGreaterThan(sum(N.prov.gwAll), 850);          % GCPT source records, approximately 896 GW across 31 provinces
             tc.verifyTrue(all(N.prov.phiW >= 0 & N.prov.phiW <= 1));
             tc.verifyTrue(all(N.prov.dLocal >= 50));
             tc.verifyTrue(all(N.prov.hydroShare >= 0 & N.prov.hydroShare < 0.8));
-            tc.verifyEqual(height(N.uhv), 30);          % 29 回线路，昆柳龙三端直流拆为两条记录
+            tc.verifyEqual(height(N.uhv), 30);          % 29 links; split the Kunliulong three-terminal DC link into two records.
             tc.verifyEqual(nnz(isfinite(N.prov.saltTier)), 11);
             tc.verifyEqual(size(N.dHub), [31, 31]);
             tc.verifyTrue(all(ismember(N.pts.kind, ["wind", "pv"])));

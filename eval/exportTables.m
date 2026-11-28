@@ -1,11 +1,11 @@
 function files = exportTables(res, p, outDir)
-%EXPORTTABLES 导出补充表（.csv 与 .md）。
-%   补充表 2：各方法在各工况下的测试年指标（均值与 95% 区间，区间按气象年聚类），另附年度汇总、配对差值与事件窗口；
-%   补充表 3：CTDF-WM 各要素带来的提升，另附逐工况年度汇总与逐状态预测记录；
-%   补充表 4：守恒与模型性质检查；
-%   补充表 6：模型参数与来源；
-%   补充表 8：符号表，附代码变量名。
-%   res 字段（缺失则跳过）：e3、e5、vp。输出 files：已写出的文件列表。
+%EXPORTTABLES Export supplementary tables (.csv and .md).
+%   Supplementary Table 2: test-year metrics by method and scenario (means and 95% intervals, clustered by weather year), plus annual summaries, paired differences, and event windows;
+%   Supplementary Table 3: improvements from CTDF-WM components, plus annual summaries by scenario and prediction records by state;
+%   Supplementary Table 4: conservation and model-property checks;
+%   Supplementary Table 6: model parameters and sources;
+%   Supplementary Table 8: symbol glossary with code variable names.
+%   res fields (skip if absent): e3, e5, vp. Output files: list of files written.
 
 if ~exist(outDir, 'dir')
     mkdir(outDir);

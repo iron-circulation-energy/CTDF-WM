@@ -1,5 +1,5 @@
 function finishFigure(fig, S, outBase, isPanel, note)
-%FINISHFIGURE 单图加注记并保存；正文面板由 paperFigures 统一保存。
+%FINISHFIGURE Annotate and save a standalone figure; main-text panels are saved centrally by paperFigures.
 if isPanel
     return;
 end

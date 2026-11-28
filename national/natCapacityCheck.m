@@ -1,16 +1,16 @@
 function t = natCapacityCheck(svc, r, n, loopDays)
-%NATCAPACITYCHECK 省级稳定供电单元的事件缓冲质量与序列峰值库存（每 1 MW 平均负荷，t/MW）。
+%NATCAPACITYCHECK Event-buffer mass and sequence-peak inventory for provincial firm-supply units (per 1 MW mean load, t/MW).
 %   t = natCapacityCheck(svc, r, n, loopDays)
-%   svc       natStorage 的输出（按铁路线往返效率计算），使用其日缺电量 de 与日充电量 ch（平均负荷 = 1）
-%   r         Y×365 风光组合日容量因子（划分低风光日、富余日）
-%             各行必须是相邻年；svc.years非空时校验真实历年。无年份的合成调用遵守相同行序约定。
-%   loopDays  闭环周转时间 T_loop（d）
-%   日必需燃铁 B_d = 24·de_d/(η_st·h_Fe)，日还原 A_d = 24·ch_d/e_red（t/d 每 MW 平均负荷），净耗 net = B − A；
-%   天气状态与区域层 classifyRegime 口径一致：r 与其一阶季节谐波基准之比 < regLow 为低风光日，> regHigh 为富余日；
-%   δ^D、δ^U、D_max、U_max 的分位数与 estimateStats 相同（params_default 的 p.stats）。
-%     M_event = Φ̄·T_loop + δ^D·D_max + δ^U·U_max                 （临界循环质量，不含安全库存）
-%     M_sp  = 24·S/(η_st·h_Fe) + Φ̄·T_loop                      （序列峰值储能能量折算的铁库存 + 在途量）
-%   二者之比反映单次最长事件缓冲与季节性累计亏欠的关系。
+%   svc       Output of natStorage (using the iron pathway's round-trip efficiency), supplying daily deficit de and daily charging ch (mean load = 1)
+%   r         Y×365 daily wind/solar portfolio capacity factors (for classifying low-wind/solar and surplus days)
+%             Rows must be consecutive years; verify actual calendar years when svc.years is nonempty. Synthetic calls without years follow the same row-order convention.
+%   loopDays  Closed-loop turnover time T_loop (d)
+%   Daily required iron burn B_d = 24·de_d/(η_st·h_Fe), daily reduction A_d = 24·ch_d/e_red (t/d per MW mean load), net consumption net = B − A;
+%   weather regimes follow regional classifyRegime: r divided by its first seasonal-harmonic baseline < regLow denotes low wind/solar, > regHigh denotes surplus;
+%   quantiles for δ^D, δ^U, D_max, U_max match estimateStats (p.stats in params_default).
+%     M_event = Φ̄·T_loop + δ^D·D_max + δ^U·U_max                 (critical circulating mass, excluding safety inventory)
+%     M_sp  = 24·S/(η_st·h_Fe) + Φ̄·T_loop                      (iron inventory converted from sequence-peak stored energy + in-transit mass)
+%   Their ratio relates buffering for the single longest event to cumulative seasonal deficits.
 
 f = n.fe;
 eOut = f.etaSt * f.hFe;

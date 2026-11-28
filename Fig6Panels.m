@@ -1,7 +1,7 @@
 function files = Fig6Panels()
-%FIG6PANELS 单独生成正文图 6 的四个面板（a 路线地图、b LCOS 曲线、c 情景热图、d 储能组合），各存为一个文件。
-%   只读取已有的全国评估结果，不重新计算。输出到 results\paper\<时间戳>\figures\Fig6a—Fig6d（.pdf/.png/.fig）。
-%   用法：Fig6Panels
+%FIG6PANELS Generate the four panels of main-text Fig. 6 separately (a technology-route map, b LCOS curves, c scenario heatmap, d storage portfolio), saving each to its own file.
+%   Read existing national assessment results only; do not recompute. Output to results\paper\<timestamp>\figures\Fig6a—Fig6d (.pdf/.png/.fig).
+%   Usage: Fig6Panels
 root = setupPaths();
 f = fullfile(root, 'results', 'main_progress_paper.mat');
 L = load(f, 'pr');
@@ -21,9 +21,9 @@ for k = 1:size(jobs, 1)
     try
         jobs{k, 2}(o);
         files{end + 1} = [o, '.pdf']; %#ok<AGROW>
-        fprintf('已生成 %s\n', o);
+        fprintf('Generated %s\n', o);
     catch err
-        warning('Fig6Panels:fail', '%s 生成失败：%s（%s 第 %d 行）', jobs{k, 1}, err.message, err.stack(1).name, err.stack(1).line);
+        warning('Fig6Panels:fail', 'Failed to generate %s: %s (%s, line %d)', jobs{k, 1}, err.message, err.stack(1).name, err.stack(1).line);
     end
 end
 end

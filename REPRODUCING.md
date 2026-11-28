@@ -2,6 +2,50 @@
 
 This source snapshot accompanies the manuscript **Cross-regional iron circulation bridges the low-carbon transition of coal power and the growth of renewables**. It has not been validated as a complete reproduction of the manuscript's numerical results.
 
+## Choose a path
+
+| Purpose | Entry point | Inputs and evidence |
+| --- | --- | --- |
+| Inspect paper outputs | [Figure/table index](docs/FIGURE_INDEX.md) | Availability and dependencies for each output; an existing image is distinct from verified regeneration. |
+| Redraw a saved result | [Saved-result example](examples/README.md) | Included E2 result, original plotting function, PNG/PDF/FIG outputs. No model fitting or trajectory evaluation. |
+| Check configuration and code | Commands below | Recovered selected design, static protocol report and existing test manifest. |
+| Recompute experiments | `main(struct('debug', true))`, after restoring its inputs | Weather preparation, training, evaluation and figure stages. Full independent reproduction remains unverified. |
+
+## 1. Redraw the included E2 result
+
+From the repository root in MATLAB:
+
+```matlab
+addpath('examples');
+files = redraw_saved_result();
+```
+
+The example reads `artifacts/paper/e2_results.mat` and writes `results/examples/mass_risk_curve.{png,pdf,fig}`. Compare the result with the [validation record](VALIDATION.md). The figure corresponds to Fig. 2c: its x coordinate is `c/Mcrit`, and its y coordinate is `q = (P - Pinf)/(1 - Pinf)`, displayed with a lower limit of `1e-4`. `eventFloor` estimates `Pinf` using the high-mass interval `[Mcrit, 2*Mcrit]`. Raw event starvation probabilities are therefore not the plotted y values.
+
+Source filenames, exact hashes and terms are in the [artifact manifest](artifacts/paper/manifest.csv) and [artifact README](artifacts/paper/README.md). This example establishes a saved-result plotting path; it does not rerun the experiment that produced the data.
+
+## 2. Check configuration and run the tests
+
+From the repository root in MATLAB:
+
+```matlab
+setupPaths;
+p = params_paper();
+report = paperProtocolPreflight(p, [], ...
+    struct('mode', 'static', 'throwOnError', true));
+disp(report.checks);
+
+listed = strtrim(splitlines(fileread('tests/TEST_MANIFEST.txt')));
+listed = listed(~cellfun(@isempty, listed));
+testResults = runtests(fullfile('tests', strcat(listed, '.m')));
+disp(table(testResults));
+assert(all([testResults.Passed]), 'Tests failed or were incomplete.');
+```
+
+The static mode checks configuration without downloading or preparing weather. It does not establish data readiness. The manifest currently contains 39 test classes and 177 tests. Record the environment, elapsed time, results and commit; see [VALIDATION.md](VALIDATION.md) for executed checks and their limits.
+
+For saved E2/E3 data, summary comparisons must use the existing `statsUtils('summaryTable', ...)` convention: aggregate within each weather year first, then calculate statistics across years. E2 uses `method/c` groups; E3 uses `method/scenario`. Match group keys and missing values, and account for CSV rounding when comparing with the included summary files. Treating all seeds as independent weather years changes the uncertainty estimate.
+
 ## Required environment
 
 - MATLAB R2023b or later, Deep Learning Toolbox and Optimization Toolbox.
@@ -33,7 +77,9 @@ Preserve downloaded inputs, query metadata, SHA256 records, processed inputs and
 
 Map-based figures additionally require separately provided, permitted geographic assets. The original `plots/geo/china_map.mat` and `china_provinces.geojson` files are excluded pending provenance confirmation. This also affects regeneration of the national tables from raw GPPD data. The supplied numeric CSVs remain available for model input. See [geographic inputs](plots/geo/README.md).
 
-Once the prerequisites are restored, use the test command in [README.md](README.md), followed by `main(struct('debug', true))`. Inspect the returned summary and saved progress, not just the shell exit code. Single-stage calls still obey dependencies and may report that a prerequisite is pending.
+Once the prerequisites are restored, use the test command above, followed by `main(struct('debug', true))`. Inspect the returned summary and saved progress, not just the shell exit code. Single-stage calls still obey dependencies and may report that a prerequisite is pending.
+
+`main(struct('case', 'smoke', ...))` uses synthetic data but still runs shared tests, model training and evaluation. It is not the lightweight saved-result example. The `figures` stage of `main` collects outputs through pipeline dependencies, and `reproduceRun` re-evaluates stored-run experiments; neither should be treated as a pure plotting command. Use `examples/redraw_saved_result.m` for the included direct redraw.
 
 The default pipeline may train several models and run substantial optimization workloads. No runtime guarantee is made. Full numerical reproduction has not been run as part of repository packaging.
 
@@ -44,4 +90,4 @@ The default pipeline may train several models and run substantial optimization w
 - Generated supplementary Tables 2, 3, 4, 6 and 8.
 - Figure 1, Supplementary Figure 15 and the remaining tables are separate manuscript materials.
 
-Preserve the exact code commit, MATLAB/toolbox versions, solver version, seeds, selected design, input hashes and evaluation outputs for a release archive. No project Zenodo DOI or article DOI is claimed by this snapshot.
+Preserve the exact code commit, MATLAB/toolbox versions, solver version, seeds, selected design, input hashes and evaluation outputs for a release archive. No verified archive DOI or article DOI is claimed for this iron-circulation snapshot. A later archive should state which commit and which artifact versions it preserves.

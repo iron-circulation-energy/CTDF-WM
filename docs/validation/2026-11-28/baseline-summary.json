@@ -1,0 +1,19 @@
+{
+  "total": 177,
+  "passed": 177,
+  "failed": 0,
+  "incomplete": 0,
+  "elapsed_seconds": 65.56715329166667,
+  "matlab_version": "23.2.0.2380103 (R2023b) Update 1",
+  "platform": "MACA64",
+  "static_checks": 144,
+  "static_passed": true,
+  "date": "2026-11-28",
+  "source_commit": "14fc9df4c9f9f7af45693d13f71ecb4cdbf188f3",
+  "scope": "Existing scientific source and test manifest; no full-paper rerun",
+  "solver": "linprog",
+  "toolboxes": [
+    "Deep Learning Toolbox",
+    "Optimization Toolbox"
+  ]
+}

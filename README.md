@@ -1,99 +1,75 @@
-# CTDF-WM: cross-regional iron circulation for coal-plant retrofits and renewable storage
+# CTDF-WM
 
-MATLAB code for the manuscript *Cross-regional iron circulation bridges the low-carbon transition of coal power and the growth of renewables*.
+**Cross-regional iron circulation for coal-plant reuse and long-duration renewable storage**
 
-Authors: Yuqian Liu, Guojian Sun, Peng Sun, Mao Yang and Zhe Chen.
+Iron can carry renewable energy between regions: surplus electricity regenerates returning iron oxide, retrofitted coal plants burn the iron using their retained steam cycles, and the captured oxide returns for the next charge. This repository models that material loop, its storage capacity and reliability, and the coordination needed when transport takes days to weeks.
 
-**Status: research-code publication with a recovered design configuration.** `config/design_point.mat` has been recovered from a supplied saved run configuration; all 177 unit tests pass in the local validation recorded on 2026-11-16. See [design provenance](config/DESIGN_POINT.md) and [validation](VALIDATION.md). This is not yet a verified reproduction of all manuscript results: original design-scan records, complete weather inputs and trained checkpoints are not included, and map-based figures require separate geographic inputs. Read [REPRODUCING.md](REPRODUCING.md) before running. An article DOI and a project Zenodo archive are not yet available.
+It accompanies **“Cross-regional iron circulation bridges the low-carbon transition of coal power and the growth of renewables”** by Yuqian Liu, Guojian Sun, Peng Sun, Mao Yang and Zhe Chen. Maintained by the [Iron Circulation Energy organization](https://github.com/iron-circulation-energy).
 
-Maintained by the [Iron Circulation Energy organization](https://github.com/iron-circulation-energy).
+| Start here | What you can do |
+| --- | --- |
+| [Paper figures and tables](docs/FIGURE_INDEX.md) | Find the experiment, plotting function, inputs and availability for a paper output. |
+| [Saved-result example](examples/README.md) | Redraw the mass–risk curve in Fig. 2c from the small included E2 result. |
+| [Reproduction guide](REPRODUCING.md) | Check the environment, run tests and understand prerequisites for fresh experiments. |
+| [Validation record](VALIDATION.md) | See exactly which checks were run and what they establish. |
+| [Contributing](CONTRIBUTING.md) | Report a problem or propose a change with the research team. |
+
+## Research overview
+
+The study connects coal-plant reuse and renewable storage at three levels:
+
+- **A circulating storage system.** A daily iron–oxide model links reduction stations, transfer hubs, retrofitted plants and delayed rail/water transport. Material inventories are measured in tonnes of iron equivalent.
+- **Capacity and reliability.** Critical circulating mass describes aggregate shortage risk. Charging and logistics capacity constrain the range in which this mass can be used effectively; sufficient aggregate mass alone does not eliminate local shortages.
+- **Anticipatory coordination.** The conservation-constrained temporal difference flow world model (**CTDF-WM**) predicts future-state distributions across the material turnover and selects joint operating policies. Its comparisons use common information, test years and random-number streams.
+
+The Haoji railway–Yangtze River corridor supplies the operational case study. A separate 31-province assessment compares storage routes and their least-cost combinations. The manuscript reports iron leading the **single-route comparison in 22 provinces** and entering the **joint storage mix in 29**. The corridor's reported saving of approximately **1.7 × 10⁸ CNY/year** is conditional on the comprehensive accounting assumptions, including 2030 electrolysis/reduction costs and marginal rail freight; it is not an unconditional retrofit benefit. See the [figure index](docs/FIGURE_INDEX.md) and [data and scenario boundaries](DATA_SOURCES.md).
+
+## Try a saved-result example
 
 ```sh
 git clone https://github.com/iron-circulation-energy/CTDF-WM.git
 cd CTDF-WM
 ```
 
-The code implements
-
-- the daily multi-plant iron–rust loop model with timed rail and waterway transit (`env`, `topo`);
-- the critical circulating mass, event-risk tail and design point (`capacity`, `designScan.m`, `designSelect.m`);
-- the conservation-constrained temporal difference flow world model CTDF-WM and its decision rule (`ctdf`, `policies`);
-- the benchmarks: fixed joint policy, stochastic model predictive control, stepwise world model and unconstrained flow (`baselines`);
-- the Haoji railway–Yangtze River corridor experiments E1–E7 and model checks (`eval`);
-- the 31-province route assessment and storage mix (`national`);
-- main Figures 2–6 and supplementary Figures 1–14, 16–17 (`plots`); Figure 1 and Supplementary Figure 15 are separate schematics.
-
-## Requirements
-
-- MATLAB R2023b or later
-- Deep Learning Toolbox and Optimization Toolbox
-- Gurobi with its MATLAB interface is recommended for hourly dispatch and stochastic MPC; `linprog` is used otherwise
-- Internet access on first run to download ERA5 data through the Open-Meteo historical weather API (no key required)
-
-A GPU is used automatically when available (`p.ctdf.useGPU = 'auto'`).
-
-## Setup and tests
-
-Open MATLAB in the repository root. To run the existing test manifest with explicit failure reporting:
+In MATLAB, with the repository as the current folder:
 
 ```matlab
-setupPaths;
-listed = strtrim(splitlines(fileread('tests/TEST_MANIFEST.txt')));
-listed = listed(~cellfun(@isempty, listed));
-testResults = runtests(fullfile('tests', strcat(listed, '.m')));
-disp(table(testResults));
-assert(all([testResults.Passed]), 'Tests failed or were incomplete.');
+addpath('examples');
+files = redraw_saved_result();
 ```
 
-The manifest contains 39 test classes and 177 tests. The selected design is included; see [VALIDATION.md](VALIDATION.md) for the tested environment and scope.
+The example uses the included [paper artifacts](artifacts/paper/README.md) and the existing plotting function. It writes `results/examples/mass_risk_curve.png`, `.pdf` and `.fig`. It does not download weather, train a model or rerun the underlying experiments. See [example requirements and output checks](examples/README.md).
 
-## Pipeline entry points
+![Mass-attributable starvation against circulating mass, redrawn from the supplied E2 results](docs/assets/mass_risk_curve.png)
 
-The selected design configuration is included. The paper pipeline additionally requires its weather inputs and processing stages:
+*Saved-result illustration for Fig. 2c. The horizontal axis is mass relative to the critical mass; the vertical axis removes the estimated local-shortage floor from event starvation probability. This is a redraw of supplied results, not a new simulation.*
 
-```matlab
-main(struct('case', 'smoke', 'debug', true)) % synthetic diagnostic; still runs the shared test suite
-main(struct('debug', true))                  % paper pipeline; resumes completed stages
-```
+## Availability and validation
 
-`main` runs the stages `download`, `import`, `tests`, `train`, `proposed`, `comparison`, `national` and `figures`, and records progress after each stage. Single stages can be run with
+This repository snapshot includes research code, the recovered selected design configuration, and a small E2/E3 result package with [file hashes and provenance](artifacts/paper/manifest.csv). The [validation record](VALIDATION.md) separates unit tests, saved-data consistency and figure redrawing.
 
-```matlab
-main(struct('stages', {{'figures'}}))   % redraw main figures 2–6 and collect supplementary figures and tables
-Fig6Panels                               % draw the four panels of Fig. 6 as separate files
-SFig12                                   % redraw Supplementary Fig. 12
-```
+Full independent reproduction of the manuscript remains unverified. Original design-scan records, complete weather inputs/provenance and trained checkpoints are not included in this snapshot. Map-based figures require separately sourced geographic inputs. These requirements are listed beside the affected outputs in the [figure index](docs/FIGURE_INDEX.md) and explained in [REPRODUCING.md](REPRODUCING.md).
 
-Outputs are written to `results/` (experiment results, tables and figures) and `data_real/` (downloaded and processed weather data). Main figures and supplementary figures and tables are collected in `results/paper/<run stamp>/`.
+## Environment and code
 
-`debug=true` propagates stage errors to batch callers. Without it, `main` records failed stages and continues independent work; a zero process exit code does not establish a successful run. Smoke timings and full-paper timings have not been established for this snapshot.
+The project targets **MATLAB R2023b or later**, with the **Deep Learning Toolbox** and **Optimization Toolbox** for tests and experiments. Gurobi is optional; dispatch and stochastic MPC fall back to `linprog`. GPU use is optional. Weather acquisition requires network access; the saved-result example uses local inputs.
 
-## Reproducibility
+| Location | Purpose |
+| --- | --- |
+| [`env/`](env), [`topo/`](topo) | Daily material balances and delayed logistics |
+| [`capacity/`](capacity), [`config/`](config) | Critical mass, configuration and selected design |
+| [`ctdf/`](ctdf), [`policies/`](policies), [`baselines/`](baselines) | CTDF-WM, operating policies and comparison methods |
+| [`eval/`](eval), [`tests/`](tests) | Experiments E1–E7, statistics and tests |
+| [`national/`](national) | Provincial route assessment and storage portfolios |
+| [`plots/`](plots) | Main and supplementary figure functions |
+| [`artifacts/paper/`](artifacts/paper), [`examples/`](examples) | Curated saved results and their redraw entry point |
 
-- All experiments use fixed random-number streams; test years, seeds and scenarios are set in `config/params_paper.m` and `config/params_default.m`.
-- Comparisons between methods are paired on identical test years and random-number streams.
-- `tests/` contains the unit tests run by the `tests` stage, listed in `tests/TEST_MANIFEST.txt`.
-- `reproduceRun.m` re-evaluates a stored run from its saved configuration.
-- The selected design artifact is included with a recovery record. Weather downloads, trained checkpoints, original design-scan records and complete paper results are not included in this source snapshot.
-- Generated supplementary tables are Tables 2, 3, 4, 6 and 8; remaining tables and the two schematics require separate manuscript materials.
+Fresh experiments use [`main.m`](main.m), whose stages cover data preparation, tests, training, evaluation, national assessment and figures. Read the [reproduction guide](REPRODUCING.md) before running this pipeline: a stage-selection command is not necessarily a standalone redraw command.
 
-## Data sources
+## Cite and contribute
 
-- ERA5 hourly reanalysis (Hersbach et al., 2020) through Open-Meteo.
-- Global Power Plant Database v1.3.0 (World Resources Institute).
-- Provincial wind and solar statistics of the National Energy Administration of China, 2019.
-- Province boundaries and their MAT plotting cache are excluded from this public repository pending source and redistribution confirmation. See [the geographic-input instructions](plots/geo/README.md) for affected functions and expected inputs.
+Use [CITATION.cff](CITATION.cff) for software attribution and record the exact commit used (`git rev-parse HEAD`). No article or archive DOI has yet been verified for this iron-circulation project. The [artifact README](artifacts/paper/README.md) explains attribution for the included saved results.
 
-See [DATA_SOURCES.md](DATA_SOURCES.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for file-level attribution and outstanding source records. Optional regeneration of the national CSV inputs uses Python with NumPy and Matplotlib; Python is not needed to read the supplied CSVs in MATLAB.
+Issues are welcome for installation, data and reproducibility problems. Pull requests should explain their scientific impact and validation. See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md) for the shared maintenance workflow.
 
-## Collaboration
-
-Use issues for reproducibility reports and pull requests for changes. See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md) for the shared maintenance workflow.
-
-## Citation
-
-See [CITATION.cff](CITATION.cff) for software attribution. Cite the article once its publication metadata is available. Until a release is archived, record the commit identifier used in an analysis.
-
-## License
-
-Original software and documentation use the MIT License, see [LICENSE](LICENSE). Third-party data retain their own terms; the MIT license does not override them.
+Original software and documentation use the [MIT License](LICENSE). Research outputs and third-party inputs have their own applicable terms; see [artifact terms](artifacts/paper/README.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

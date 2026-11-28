@@ -18,4 +18,6 @@ The checks establish the identity of the saved outputs. Their correspondence to 
 
 ## Applicable terms
 
-These supplied research outputs are published with permission for inclusion in this repository. This publication assigns no additional reuse licence or DOI to the outputs. The repository's [MIT licence](../../LICENSE) applies to original project code and documentation. Research outputs and any underlying third-party data have separate terms. See [data sources](../../DATA_SOURCES.md) and [third-party notices](../../THIRD_PARTY_NOTICES.md) for the source terms documented by the project.
+These five files were also checked byte for byte against [dataset v1.0.0, DOI 10.5281/zenodo.24053519](https://doi.org/10.5281/zenodo.24053519). Within its `CTDF-WM-data/` root, `e2_results.mat` is `results/E2/20261106_131641/results.mat`; the four CSVs keep their filenames in the corresponding E2 or E3 directory at the same run stamp.
+
+The dataset record and its `LICENSE_AND_ATTRIBUTION.txt` specify [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the authors' original data and results. Cite Yuqian Liu, Guojian Sun, Peng Sun, Mao Yang and Zhe Chen, the dataset title and DOI, link the licence, and identify modifications. Third-party material retains its own terms. The repository's [MIT licence](../../LICENSE) applies to original project code and documentation. See [data sources](../../DATA_SOURCES.md) and [third-party notices](../../THIRD_PARTY_NOTICES.md) for those separate inputs.

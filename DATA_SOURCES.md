@@ -6,7 +6,9 @@ This document records what can be established from the supplied code and data. O
 
 The repository includes one [saved E2 MATLAB result](artifacts/paper/e2_results.mat) and four CSVs with episode and summary metrics for E2 and E3. The [artifact manifest](artifacts/paper/manifest.csv) identifies the source filenames, SHA-256 hashes, figure and table uses, and terms for all five files. The [artifact notes](artifacts/paper/README.md) explain the source checks. The [figure and table index](docs/FIGURE_INDEX.md) identifies other required inputs and the verification status for each manuscript item.
 
-The [selected regional design](config/DESIGN_POINT.md) was recovered from matching saved configurations. The original validation scan table `T` and its episode records are missing. The figure and table attachments, other saved experiment structures, and processed case-weather snapshot remain local. A complete historical run would require the weather input chain, trained checkpoints, and a verified match between the saved run and its source revision. The repository identifies these results by file checksum and Git revision. A public CTDF-WM archival DOI has yet to be verified.
+The [selected regional design](config/DESIGN_POINT.md) was recovered from matching saved configurations. The original validation scan table `T` and its episode records are missing. The [dataset v1.0.0 archive](https://doi.org/10.5281/zenodo.24053519) provides weather inputs and processed products, E1–E7 experiment structures, national results and figure/table exports. See [installation paths](REPRODUCING.md#3-install-the-zenodo-data). The five included E2/E3 artifacts are byte-identical to their corresponding archived files. A complete historical run still requires trained checkpoints, reconciliation of weather provenance and a verified match between saved results and their generating source revision.
+
+The [software v1.0.0 archive](https://doi.org/10.5281/zenodo.24053372) and dataset are maintained as fixed versions; GitHub may contain later changes. [Archive versions and terms](docs/ARCHIVING.md) distinguish the version DOIs from their all-version concept DOIs.
 
 ## Bundled national inputs
 
@@ -29,7 +31,7 @@ Several source entries use `[N1]`–`[N13]`. The complete item-by-item mapping b
 
 ## Weather and derived time series
 
-The data preparation stage downloads hourly ERA5 reanalysis through the Open-Meteo historical API with its `era5` model selected. Downloaded caches under `data_real/` are excluded from version control. [Download implementation](data/fetchERA5OpenMeteo.m) · [Open-Meteo source and licence notice](https://open-meteo.com/en/licence) · [C3S ERA5 catalogue](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels)
+The data preparation stage downloads hourly ERA5 reanalysis through the Open-Meteo historical API with its `era5` model selected. Downloaded caches under `data_real/` are excluded from Git; the versioned dataset separately includes the supplied regional and national weather files. [Download implementation](data/fetchERA5OpenMeteo.m) · [Open-Meteo source and licence notice](https://open-meteo.com/en/licence) · [C3S ERA5 catalogue](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels)
 
 The regional configuration uses 1995–2024 weather, with 2025 reserved for the trailing forecast window. The declared split is 1995–2014 for weather-model fitting, 2015–2019 for validation, and 2020–2024 for evaluation. External 2019 provincial statistics provide structural calibration. The national configuration specifies 2014–2023. [Paper settings](config/params_paper.m) · [Regional defaults](config/params_default.m) · [National settings](config/params_national.m)
 

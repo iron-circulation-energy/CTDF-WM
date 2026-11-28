@@ -53,6 +53,63 @@ For saved E2/E3 data, summary comparisons must use the existing `statsUtils('sum
 - Optional GPU support requires a compatible MATLAB GPU environment. CPU execution is supported.
 - Network access for historical weather acquisition; API availability and quotas affect downloads.
 
+## 3. Install the Zenodo data
+
+Download `CTDF-WM_Dataset_v1.0.0.zip` from the [versioned dataset record](https://doi.org/10.5281/zenodo.24053519). The verified file is 196,475,713 bytes with MD5 `cac9f3e5d7534a3d305d6924eb5fd914`; the ZIP also contains `SHA256SUMS.txt` and `MANIFEST.json` for its payload. Its top-level directory is `CTDF-WM-data/`.
+
+Use a fresh Git clone or the [software v1.0.0 archive](https://doi.org/10.5281/zenodo.24053372), whose top-level directory is `CTDF-WM/`. Merge the following directories without replacing the rest of the code tree:
+
+| From the extracted dataset | Destination relative to the code repository root |
+| --- | --- |
+| `CTDF-WM-data/data_real/` | `data_real/` |
+| `CTDF-WM-data/results/` | `results/` |
+| `CTDF-WM-data/config/design_point.mat` | `config/design_point.mat` — already bundled and byte-identical; no replacement needed |
+| `CTDF-WM-data/data/national/*.csv` | `data/national/` — already bundled and byte-identical; no replacement needed |
+
+The recovered design MAT file and six national CSVs were checked against the archive and match the repository. Keep the dataset's README, manifest, design-provenance documents and `LICENSE_AND_ATTRIBUTION.txt` with your downloaded copy; its archive-specific provenance documents do not need to replace the GitHub documentation. The resulting layout includes:
+
+```text
+CTDF-WM/
+  main.m
+  config/design_point.mat
+  data_real/era5/raw/
+  data_real/era5/haoji_daily.csv
+  data_real/national/raw/
+  data_real/national/national_results.mat
+  results/common/20261106_131641/results_all.mat
+  results/E2/20261106_131641/results.mat
+  results/paper/20261106_131641/figures/
+  results/paper/20261106_131641/tables/
+```
+
+The archive includes supplied regional/national weather files and historical results. Cache reuse still requires the metadata and variable checks in the code; filenames alone do not establish compatibility. Original configurations and provenance retain historical machine paths. Preserve them as records, and use the current repository's relative configuration paths for a new local run. Do not load an old `p` structure into a new run unchanged.
+
+The dataset is **not a portable training-resume cache**: it does not contain `results/main_progress_paper.mat` or the trained model checkpoints. Original design-scan table `T` and permitted map inputs remain separate requirements. Supplying the archived data does not establish a full clean-machine numerical reproduction.
+
+To inspect the existing archived figures without a new simulation:
+
+```matlab
+setupPaths;
+showFigures(fullfile(pwd, 'results', 'paper', '20261106_131641', 'figures'));
+```
+
+## 4. Run and resume the paper workflow
+
+With the repository root as MATLAB's current folder:
+
+```matlab
+out = main;
+out.summary
+```
+
+`main.m` calls `setupPaths` internally and runs the paper stages in this order: `download`, `import`, `tests`, `train`, `proposed`, `comparison`, `national`, `figures`. The download/import stages reuse compatible weather files and prepare local inputs; training and evaluation then run the configured methods, national assessment and figure/table export. The remaining input requirements described here still apply.
+
+Rerun `out = main;` after resolving an interruption or stage failure. With compatible settings, the workflow reads `results/main_progress_paper.mat`, skips completed stages except `figures`, and saves progress after each attempted stage. The figure stage refreshes exports. Training and evaluation also save compatible intermediate work under `results/cache/<cache-timestamp>/`; this is local progress from your run, distinct from the archived outputs.
+
+Inspect `out.summary` for failed or waiting stages and the diary at `results/main_paper.log`. Independent stages can continue after a failure, so a successful shell exit is not proof of a completed paper run. To stop on a stage error, use `out = main(struct('debug', true));`. Final collected outputs go to `results/paper/<timestamp>/`.
+
+A subset such as `main(struct('stages', {{'download', 'import'}}))` does not automatically run missing dependencies. `main(struct('restart', true))` starts new workflow progress while compatible downloaded inputs and model caches may still be reused; it is not a command to erase all caches. Changes to source or parameters require checking compatibility and which completed stages must be recomputed, rather than assuming a resumed run has refreshed every result.
+
 ## Recovered design configuration
 
 `config/params_paper.m` reads `config/design_point.mat`. The original source ZIP omitted this file. It is now included, recovered by copying the complete `p.design` structure from the supplied run's `config.mat`. Ten separately supplied configurations contain exactly the same design structure. See [the recovery record](config/DESIGN_POINT.md) for values, hashes and limitations.
@@ -73,7 +130,7 @@ The corridor protocol uses 1995–2014 training, 2015–2019 validation and 2020
 
 Preserve downloaded inputs, query metadata, SHA256 records, processed inputs and configuration alongside each run. Partial national calculations can be produced from fewer available years; check complete coverage and final stage status before comparing them with the manuscript's ten-year results. See `data/writeWeatherProvenance.m`, `eval/paperProtocolPreflight.m` and [DATA_SOURCES.md](DATA_SOURCES.md).
 
-## Run and inspect
+## Remaining inputs and run interpretation
 
 Map-based figures additionally require separately provided, permitted geographic assets. The original `plots/geo/china_map.mat` and `china_provinces.geojson` files are excluded pending provenance confirmation. This also affects regeneration of the national tables from raw GPPD data. The supplied numeric CSVs remain available for model input. See [geographic inputs](plots/geo/README.md).
 
@@ -90,4 +147,4 @@ The default pipeline may train several models and run substantial optimization w
 - Generated supplementary Tables 2, 3, 4, 6 and 8.
 - Figure 1, Supplementary Figure 15 and the remaining tables are separate manuscript materials.
 
-Preserve the exact code commit, MATLAB/toolbox versions, solver version, seeds, selected design, input hashes and evaluation outputs for a release archive. No verified archive DOI or article DOI is claimed for this iron-circulation snapshot. A later archive should state which commit and which artifact versions it preserves.
+Preserve the exact code commit, MATLAB/toolbox versions, solver version, seeds, selected design, input hashes and evaluation outputs for a release archive. The verified [software v1.0.0](https://doi.org/10.5281/zenodo.24053372) and [dataset v1.0.0](https://doi.org/10.5281/zenodo.24053519) are fixed archives; the live repository contains later examples and documentation. No article DOI is claimed. See [manual archive maintenance](docs/ARCHIVING.md) for subsequent versions and precise citation.

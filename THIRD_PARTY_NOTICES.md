@@ -4,7 +4,7 @@ The MIT licence covers the authors' original project code and documentation. Sav
 
 ## Saved CTDF-WM outputs
 
-The five files listed in the artifact manifest are supplied research outputs shared with permission for inclusion in this repository. Further reuse terms remain unspecified. The manifest records original names and hashes, and the artifact notes describe the scope of permission and the limits of historical provenance. [Saved paper outputs](artifacts/paper/README.md#applicable-terms) · [Artifact manifest](artifacts/paper/manifest.csv)
+The five files listed in the artifact manifest match the [published dataset v1.0.0](https://doi.org/10.5281/zenodo.24053519). That record and its attribution file apply CC BY 4.0 to the authors' original data and results, while preserving third-party terms. Cite the dataset creators, title and version DOI, link the licence and identify changes. The manifest records original names and hashes; the historical generating revision remains unresolved. [Saved paper outputs](artifacts/paper/README.md#applicable-terms) · [Artifact manifest](artifacts/paper/manifest.csv)
 
 ## WRI Global Power Plant Database
 
@@ -18,7 +18,7 @@ The project retrieves ERA5 reanalysis from the Copernicus Climate Change Service
 
 Project attribution can read “Weather data via Open-Meteo, from ERA5 reanalysis by C3S. CTDF-WM applies capacity-factor conversion, calibration and daily aggregation, and reconstructs load from temperature under scenario assumptions.” [Open-Meteo](https://open-meteo.com/) · [Project data preparation](data/prepareRealData.m)
 
-The code cites Hersbach et al. (2020), *Quarterly Journal of the Royal Meteorological Society*, volume 146, pages 1999–2049, for ERA5. API access conditions and quotas are separate from the data licence. Downloaded weather caches remain local. [Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api)
+The code cites Hersbach et al. (2020), *Quarterly Journal of the Royal Meteorological Society*, volume 146, pages 1999–2049, for ERA5. API access conditions and quotas are separate from the data licence. Weather caches are excluded from Git; supplied weather files are available in the dataset archive. [Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api)
 
 ## Provincial boundaries
 

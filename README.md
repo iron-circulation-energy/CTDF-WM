@@ -7,7 +7,7 @@
 
 Iron can carry renewable energy between regions: surplus electricity regenerates returning iron oxide, retrofitted coal plants burn the iron using their retained steam cycles, and the captured oxide returns for the next charge. This repository models that material loop, its storage capacity and reliability, and the coordination needed when transport takes days to weeks.
 
-It accompanies **“Cross-regional iron circulation bridges the low-carbon transition of coal power and the growth of renewables”** by Yuqian Liu, Guojian Sun, Peng Sun, Mao Yang and Zhe Chen. Maintained by the [Iron Circulation Energy organization](https://github.com/iron-circulation-energy).
+It accompanies **“Cross-regional iron circulation bridges the low-carbon transition of coal power and the growth of renewables”** by Yuqian Liu, Guojian Sun, Peng Sun, Mao Yang, Yun Teng and Zhe Chen. Maintained by the [Iron Circulation Energy organization](https://github.com/iron-circulation-energy).
 
 | Start here | What you can do |
 | --- | --- |
@@ -84,7 +84,9 @@ The paper workflow runs `download → import → tests → train → proposed �
 
 ## Cite and contribute
 
-Use [CITATION.cff](CITATION.cff) for software attribution: [software v1.0.0](https://doi.org/10.5281/zenodo.24053372) and [dataset v1.0.0](https://doi.org/10.5281/zenodo.24053519) are archived on Zenodo. These are version-specific DOIs. The live GitHub repository contains later documentation, examples and English annotation/message edits; also record the exact commit used (`git rev-parse HEAD`). No article DOI is claimed. The [artifact README](artifacts/paper/README.md) explains attribution for the included saved results.
+Use [CITATION.cff](CITATION.cff) to cite [CTDF-WM v1.0.1](https://github.com/iron-circulation-energy/CTDF-WM/releases/tag/v1.0.1). Author shorthand: **(Liu, Sun, Sun, Yang, Teng & Chen)**. This release is published on GitHub and has not been deposited on Zenodo.
+
+The historical [software v1.0.0](https://doi.org/10.5281/zenodo.24053372) and [dataset v1.0.0](https://doi.org/10.5281/zenodo.24053519) archives retain their version-specific DOIs and existing contents. Cite those DOIs when using the corresponding archives; for later GitHub changes, record the release tag or exact commit (`git rev-parse HEAD`). No article DOI is claimed. The [artifact README](artifacts/paper/README.md) explains attribution for the included saved results.
 
 Archives are maintained manually through **New version** on the existing Zenodo records. See [archive versions and maintenance](docs/ARCHIVING.md) for the all-version concept DOIs, reciprocal links and the release checklist.
 

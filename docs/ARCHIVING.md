@@ -7,15 +7,15 @@ The project maintains its existing Zenodo deposits manually. GitHub is the devel
 | Software | [10.5281/zenodo.24053372](https://doi.org/10.5281/zenodo.24053372) | [10.5281/zenodo.24053371](https://doi.org/10.5281/zenodo.24053371) | MIT |
 | Dataset | [10.5281/zenodo.24053519](https://doi.org/10.5281/zenodo.24053519) | [10.5281/zenodo.24053518](https://doi.org/10.5281/zenodo.24053518) | CC BY 4.0, with third-party terms retained |
 
-The README badges and software citation point to the specific v1.0.0 records. A concept DOI represents the version family and resolves to the latest version. For reproducibility, cite the version actually used; if a revision uses a newer archive, update that version citation. An unchanged concept DOI does not make an older version DOI identify newer files. [Zenodo DOI versioning](https://zenodo.org/help/versioning)
+The README DOI badges point to the specific v1.0.0 records. [CITATION.cff](../CITATION.cff) identifies the GitHub v1.0.1 release, which has no assigned Zenodo DOI. A concept DOI represents the version family and resolves to the latest version. For reproducibility, cite the version actually used; if a revision uses a newer archive, update that version citation. An unchanged concept DOI does not make an older version DOI identify newer files. [Zenodo DOI versioning](https://zenodo.org/help/versioning)
 
 ## Relationship to GitHub
 
 The software ZIP contains 297 MATLAB/Python/numeric-input/selected-design files that are byte-identical to their counterparts in the GitHub upgrade at `861c0a8`. The live repository additionally contains later documentation, the small E2/E3 example package, the redraw/verification entry points and English annotation/message edits. The existing Zenodo v1.0.0 DOI does not archive those later additions. The exact historical Git commit that originally produced the experimental results remains unresolved.
 
-The root [LICENSE](../LICENSE) matches the archived software's MIT text. The dataset record declares CC BY 4.0; preserve its attribution and third-party notices. A software licence does not replace data-source terms.
+The root [LICENSE](../LICENSE) retains the archived software's MIT terms, with its copyright line updated to the six current authors. The GitHub [saved-data licence](../artifacts/paper/LICENSE) records the same six authors under the existing CC BY 4.0 terms. The dataset record declares CC BY 4.0; preserve its attribution and third-party notices. A software licence does not replace data-source terms.
 
-The current English cleanup is synchronized to GitHub only. A new manual Zenodo version is deferred until external review has passed; the existing software and dataset archives remain unchanged.
+GitHub [v1.0.1](https://github.com/iron-circulation-energy/CTDF-WM/releases/tag/v1.0.1) updates the author metadata and attribution. The checked-in [.zenodo.json](../.zenodo.json) is a local metadata file; adding it does not edit a Zenodo record. This release does not update Zenodo metadata or files. A new manual Zenodo version remains deferred until external review has passed; the existing software and dataset archives remain unchanged.
 
 ## Publish a subsequent version
 

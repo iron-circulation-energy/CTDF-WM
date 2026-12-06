@@ -1,6 +1,6 @@
 # Release notes draft — repository upgrade
 
-Prepared on 2026-11-28. This is a draft for a future versioned archive; it does not announce a new paper publication, software tag or DOI.
+Prepared on 2026-11-28. This historical draft describes the repository upgrade and does not announce a new paper publication or DOI. The subsequent GitHub-only release is documented in [v1.0.1 release notes](releases/v1.0.1.md).
 
 ## Research materials and navigation
 
@@ -24,6 +24,6 @@ The scientific executable content, model parameters, numerical inputs and test a
 
 ## Archive boundary
 
-Before issuing a formal release, record the exact integrated commit, archive file hashes, software version and applicable artifact terms. The current [citation file](../CITATION.cff) links the verified software v1.0.0 archive. That earlier archive does not contain this GitHub upgrade's added examples, documentation or English annotation/message edits. The current cleanup is published to GitHub only; the next manual Zenodo update is deferred until external review has passed. Use [New version on the existing deposits](ARCHIVING.md) when archiving this upgrade; do not present the existing v1.0.0 DOI as its archive.
+Before issuing a formal release, record the exact integrated commit, archive file hashes, software version and applicable artifact terms. The verified software v1.0.0 archive remains linked in [the archive record](ARCHIVING.md); the current [citation file](../CITATION.cff) cites the GitHub v1.0.1 release. That earlier archive does not contain this GitHub upgrade's added examples, documentation or English annotation/message edits. The current cleanup is published to GitHub only; the next manual Zenodo update is deferred until external review has passed. Use [New version on the existing deposits](ARCHIVING.md) when archiving this upgrade; do not present the existing v1.0.0 DOI as its archive.
 
 Full independent reproduction remains unverified. Original design-scan evidence, complete weather provenance, trained checkpoints and permitted map inputs remain outstanding. The [figure index](FIGURE_INDEX.md) also records caption/renderer differences that require author reconciliation before a full figure release. This upgrade establishes a saved-result redraw and code checks; it does not regenerate all manuscript experiments.

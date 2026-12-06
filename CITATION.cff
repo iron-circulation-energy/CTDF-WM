@@ -1,9 +1,10 @@
 cff-version: 1.2.0
-message: "Cite the archived software v1.0.0 DOI below. For later GitHub changes, also record the exact commit used. Add the associated article citation when published."
+message: "Cite this GitHub software release, v1.0.1. Historical Zenodo archives are listed in README.md and docs/ARCHIVING.md; they do not archive this release. Add the associated article citation when published."
 type: software
-doi: "10.5281/zenodo.24053372"
+version: "1.0.1"
+date-released: "2026-12-06"
 repository-code: "https://github.com/iron-circulation-energy/CTDF-WM"
-url: "https://github.com/iron-circulation-energy/CTDF-WM"
+url: "https://github.com/iron-circulation-energy/CTDF-WM/releases/tag/v1.0.1"
 title: "CTDF-WM: source code for cross-regional iron circulation bridging the low-carbon transition of coal power and the growth of renewables"
 abstract: "Research code for cross-regional circulating-iron storage, coal-plant reuse, conservation-constrained forecasting and a 31-province storage-route assessment. The repository includes a small saved-result example; full independent reproduction of the manuscript has not been verified."
 keywords:
@@ -15,12 +16,20 @@ keywords:
 authors:
   - family-names: Liu
     given-names: Yuqian
+    affiliation: "Northeast Electric Power University"
   - family-names: Sun
     given-names: Guojian
+    affiliation: "Jiangxi University of Finance and Economics"
   - family-names: Sun
     given-names: Peng
+    affiliation: "Northeast Electric Power University"
   - family-names: Yang
     given-names: Mao
+    affiliation: "Northeast Electric Power University"
+  - family-names: Teng
+    given-names: Yun
+    affiliation: "School of Electrical Engineering, Shenyang University of Technology"
   - family-names: Chen
     given-names: Zhe
+    affiliation: "Aalborg University"
 license: MIT

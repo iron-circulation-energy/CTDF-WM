@@ -1,5 +1,5 @@
-[![Code DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24053372.svg)](https://doi.org/10.5281/zenodo.24053372)
-[![Data DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24053519.svg)](https://doi.org/10.5281/zenodo.24053519)
+[![Code DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25116077.svg)](https://doi.org/10.5281/zenodo.25116077)
+[![Data DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25116167.svg)](https://doi.org/10.5281/zenodo.25116167)
 
 # CTDF-WM
 
@@ -51,7 +51,7 @@ The example uses the included [paper artifacts](artifacts/paper/README.md) and t
 
 This repository snapshot includes research code, the recovered selected design configuration, and a small E2/E3 result package with [file hashes and provenance](artifacts/paper/manifest.csv). The [validation record](VALIDATION.md) separates unit tests, saved-data consistency and figure redrawing.
 
-The [dataset archive](https://doi.org/10.5281/zenodo.24053519) provides additional weather files, experiment structures and figure/table exports; follow the [installation paths](REPRODUCING.md#3-install-the-zenodo-data). Full independent reproduction remains unverified. Original design-scan records, historical training checkpoints and gaps in weather provenance remain outstanding; map-based figures require separately sourced geographic inputs. These conditions are listed beside the affected outputs in the [figure index](docs/FIGURE_INDEX.md).
+The [dataset v1.0.1 archive](https://doi.org/10.5281/zenodo.25116167) provides additional weather files, experiment structures and figure/table exports; follow the [installation paths](REPRODUCING.md#3-install-the-zenodo-data). Full independent reproduction remains unverified. Original design-scan records, historical training checkpoints and gaps in weather provenance remain outstanding; map-based figures require separately sourced geographic inputs. These conditions are listed beside the affected outputs in the [figure index](docs/FIGURE_INDEX.md).
 
 ## Data sources
 
@@ -84,7 +84,9 @@ The paper workflow runs `download → import → tests → train → proposed �
 
 ## Cite and contribute
 
-Use [CITATION.cff](CITATION.cff) to cite [CTDF-WM v1.0.1](https://github.com/iron-circulation-energy/CTDF-WM/releases/tag/v1.0.1). Author shorthand: **(Liu, Sun, Sun, Yang, Teng & Chen)**. This release is published on GitHub and has not been deposited on Zenodo.
+Use [CITATION.cff](CITATION.cff) to cite [CTDF-WM v1.0.1](https://github.com/iron-circulation-energy/CTDF-WM/releases/tag/v1.0.1). Author shorthand: **(Liu, Sun, Sun, Yang, Teng & Chen)**. The [software v1.0.1 archive](https://doi.org/10.5281/zenodo.25116077) preserves all 378 files at the release tag, commit `76a0791f6f04f0d6233e259b5372bbb58e913135`. The live repository includes subsequent archive-link documentation updates; the tag and archived source snapshot remain fixed.
+
+The [dataset v1.0.1](https://doi.org/10.5281/zenodo.25116167) updates attribution and archive documentation while retaining every scientific data/result file and all 75 historical figure files unchanged. Its figures retain the earlier layout; they are not new exports of the revised Figures 2–6 plotting code.
 
 The historical [software v1.0.0](https://doi.org/10.5281/zenodo.24053372) and [dataset v1.0.0](https://doi.org/10.5281/zenodo.24053519) archives retain their version-specific DOIs and existing contents. Cite those DOIs when using the corresponding archives; for later GitHub changes, record the release tag or exact commit (`git rev-parse HEAD`). No article DOI is claimed. The [artifact README](artifacts/paper/README.md) explains attribution for the included saved results.
 

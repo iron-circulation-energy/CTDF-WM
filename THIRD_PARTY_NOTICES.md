@@ -4,7 +4,7 @@ The MIT licence covers the authors' original project code and documentation. Sav
 
 ## Saved CTDF-WM outputs
 
-The five files listed in the artifact manifest match the [published dataset v1.0.0](https://doi.org/10.5281/zenodo.24053519). That record and its attribution file apply CC BY 4.0 to the authors' original data and results, while preserving third-party terms. Cite the dataset creators, title and version DOI, link the licence and identify changes. The manifest records original names and hashes; the historical generating revision remains unresolved. [Saved paper outputs](artifacts/paper/README.md#applicable-terms) · [Artifact manifest](artifacts/paper/manifest.csv)
+The five files listed in the artifact manifest match the [dataset v1.0.1](https://doi.org/10.5281/zenodo.25116167). That record and its attribution file apply CC BY 4.0 to the authors' original data and results, while preserving third-party terms. Cite the dataset creators, title and version DOI, link the licence and identify changes. The manifest records original names and hashes; the historical generating revision remains unresolved. [Saved paper outputs](artifacts/paper/README.md#applicable-terms) · [Artifact manifest](artifacts/paper/manifest.csv)
 
 ## WRI Global Power Plant Database
 

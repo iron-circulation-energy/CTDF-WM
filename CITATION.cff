@@ -1,7 +1,8 @@
 cff-version: 1.2.0
-message: "Cite this GitHub software release, v1.0.1. Historical Zenodo archives are listed in README.md and docs/ARCHIVING.md; they do not archive this release. Add the associated article citation when published."
+message: "Cite this software v1.0.1 archive using its version DOI. It preserves GitHub tag v1.0.1 at commit 76a0791f6f04f0d6233e259b5372bbb58e913135. Cite the companion dataset separately when used. Add the associated article citation when published."
 type: software
 version: "1.0.1"
+doi: "10.5281/zenodo.25116077"
 date-released: "2026-12-06"
 repository-code: "https://github.com/iron-circulation-energy/CTDF-WM"
 url: "https://github.com/iron-circulation-energy/CTDF-WM/releases/tag/v1.0.1"

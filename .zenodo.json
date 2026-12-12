@@ -38,5 +38,13 @@
     "coal-plant reuse",
     "world model",
     "MATLAB"
+  ],
+  "doi": "10.5281/zenodo.25116077",
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25116167",
+      "relation": "isSupplementTo",
+      "resource_type": "dataset"
+    }
   ]
 }

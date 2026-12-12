@@ -1,6 +1,12 @@
 # Validation record
 
-Latest validation: **2026-11-28**. These checks cover the existing test manifest and the included saved-result path. They do not establish full independent reproduction of the manuscript.
+Latest MATLAB runtime validation: **2026-11-28**. Those checks cover the existing test manifest and the included saved-result path. They do not establish full independent reproduction of the manuscript.
+
+## 2026-12-12: archive integrity
+
+The software v1.0.1 ZIP was compared file by file with GitHub tag `v1.0.1`, commit `76a0791f6f04f0d6233e259b5372bbb58e913135`: all 378 files match their tracked Git blobs. Dataset v1.0.1 changes only three attribution/description files and two integrity manifests; its other 1,037 members, including all 75 historical figure files, match v1.0.0 byte for byte. Both ZIPs pass CRC checks. See [archive scope and checksums](docs/ARCHIVING.md).
+
+This is file-integrity and metadata verification only. MATLAB was not run for this archive update, and the earlier runtime results below do not validate the December plotting changes or a full-paper rerun.
 
 ## 2026-11-28: English annotations and independent messages
 
@@ -10,7 +16,7 @@ All 291 MATLAB files parse and match the pre-cleanup executable source after res
 
 The existing manifest passed **177/177 tests** in **63.14 seconds**, with **144/144 static protocol checks**. E2/E3 saved summaries and all 430 Fig. 2c curve points passed the existing checks; PNG, PDF and FIG exports were produced. The environment is the same MATLAB R2023b Update 1 setup documented below. See [the cleanup evidence and checked-file manifest](docs/validation/2026-11-28-english/README.md).
 
-This check covers an annotation/message change, not a full experiment rerun. Historical fingerprints and cache checks remain intact. The current cleanup is synchronized to GitHub only; the existing Zenodo software and dataset archives remain unchanged pending external review.
+This check covers an annotation/message change, not a full experiment rerun. Historical fingerprints and cache checks remain intact. At the time of this check, the cleanup was synchronized to GitHub only and the Zenodo v1.0.0 archives remained unchanged. The later software v1.0.1 archive includes the cleanup; its separate archive-integrity check is recorded above.
 
 ## 2026-11-28: repository upgrade
 

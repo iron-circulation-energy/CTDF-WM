@@ -1,6 +1,6 @@
 # Release notes draft — repository upgrade
 
-Prepared on 2026-11-28. This historical draft describes the repository upgrade and does not announce a new paper publication or DOI. The subsequent GitHub-only release is documented in [v1.0.1 release notes](releases/v1.0.1.md).
+Prepared on 2026-11-28. This historical draft describes the repository upgrade and does not announce a new paper publication or DOI. The subsequent GitHub release and its later Zenodo deposit are documented in [v1.0.1 release notes](releases/v1.0.1.md).
 
 ## Research materials and navigation
 
@@ -24,6 +24,6 @@ The scientific executable content, model parameters, numerical inputs and test a
 
 ## Archive boundary
 
-Before issuing a formal release, record the exact integrated commit, archive file hashes, software version and applicable artifact terms. The verified software v1.0.0 archive remains linked in [the archive record](ARCHIVING.md); the current [citation file](../CITATION.cff) cites the GitHub v1.0.1 release. That earlier archive does not contain this GitHub upgrade's added examples, documentation or English annotation/message edits. The current cleanup is published to GitHub only; the next manual Zenodo update is deferred until external review has passed. Use [New version on the existing deposits](ARCHIVING.md) when archiving this upgrade; do not present the existing v1.0.0 DOI as its archive.
+At the time of this draft, the software v1.0.0 archive did not include the upgrade's added examples, documentation or English annotation/message edits, and a later Zenodo version was deferred. The subsequent [software v1.0.1 archive](https://doi.org/10.5281/zenodo.25116077) preserves GitHub tag `v1.0.1` at commit `76a0791f6f04f0d6233e259b5372bbb58e913135`, including those changes and the later figure patch. The [archive record](ARCHIVING.md) documents the exact snapshot, file hashes and separate dataset update; the [citation file](../CITATION.cff) now identifies that software version DOI. Earlier archives remain available under their original identifiers.
 
 Full independent reproduction remains unverified. Original design-scan evidence, complete weather provenance, trained checkpoints and permitted map inputs remain outstanding. The [figure index](FIGURE_INDEX.md) also records caption/renderer differences that require author reconciliation before a full figure release. This upgrade establishes a saved-result redraw and code checks; it does not regenerate all manuscript experiments.

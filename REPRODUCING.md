@@ -55,9 +55,9 @@ For saved E2/E3 data, summary comparisons must use the existing `statsUtils('sum
 
 ## 3. Install the Zenodo data
 
-Download `CTDF-WM_Dataset_v1.0.0.zip` from the [versioned dataset record](https://doi.org/10.5281/zenodo.24053519). The verified file is 196,475,713 bytes with MD5 `cac9f3e5d7534a3d305d6924eb5fd914`; the ZIP also contains `SHA256SUMS.txt` and `MANIFEST.json` for its payload. Its top-level directory is `CTDF-WM-data/`.
+Download `CTDF-WM_Dataset_v1.0.1.zip` from the [versioned dataset record](https://doi.org/10.5281/zenodo.25116167). The file is 196,412,204 bytes with MD5 `58824b5735471a31f40485746468b122` and SHA-256 `b95586c55a9b481a2c9c39c3f58b948fbfe38c03d4bf34e769060e77b65795ae`; the ZIP also contains `SHA256SUMS.txt` and `MANIFEST.json` for its payload. Its top-level directory is `CTDF-WM-data/`. Version 1.0.1 updates attribution and archive documentation only: all scientific inputs, saved results and 75 historical figure files retain their v1.0.0 bytes. The archived figures use the earlier layout, not the December 2026 Figures 2–6 redraw.
 
-Use a fresh Git clone or the [software v1.0.0 archive](https://doi.org/10.5281/zenodo.24053372), whose top-level directory is `CTDF-WM/`. Merge the following directories without replacing the rest of the code tree:
+Use the [software v1.0.1 archive](https://doi.org/10.5281/zenodo.25116077), whose top-level directory is `CTDF-WM/`, or a Git checkout of tag `v1.0.1` (commit `76a0791f6f04f0d6233e259b5372bbb58e913135`) for the exact archived source. The live `main` branch also includes subsequent archive-link documentation updates. Merge the following directories without replacing the rest of the code tree:
 
 | From the extracted dataset | Destination relative to the code repository root |
 | --- | --- |
@@ -147,4 +147,4 @@ The default pipeline may train several models and run substantial optimization w
 - Generated supplementary Tables 2, 3, 4, 6 and 8.
 - Figure 1, Supplementary Figure 15 and the remaining tables are separate manuscript materials.
 
-Preserve the exact code commit, MATLAB/toolbox versions, solver version, seeds, selected design, input hashes and evaluation outputs for a release archive. The verified [software v1.0.0](https://doi.org/10.5281/zenodo.24053372) and [dataset v1.0.0](https://doi.org/10.5281/zenodo.24053519) are fixed archives; the live repository contains later examples, documentation and English annotation/message edits. No article DOI is claimed. See [manual archive maintenance](docs/ARCHIVING.md) for subsequent versions and precise citation.
+Preserve the exact code commit, MATLAB/toolbox versions, solver version, seeds, selected design, input hashes and evaluation outputs for a release archive. The [software v1.0.1](https://doi.org/10.5281/zenodo.25116077) preserves the exact GitHub release tag, and [dataset v1.0.1](https://doi.org/10.5281/zenodo.25116167) preserves the existing scientific payload with updated attribution. These are fixed archives; the live repository may contain later documentation or development changes. Historical v1.0.0 identifiers remain listed in the archive record. No article DOI is claimed. See [manual archive maintenance](docs/ARCHIVING.md) for subsequent versions and precise citation.
